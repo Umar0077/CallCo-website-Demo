@@ -1,0 +1,194 @@
+import { test, expect } from '@playwright/test'
+import data from '../content/site.json'
+const pages = ['/', '/about', '/services', '/campaigns', '/careers', '/contact', '/privacy', '/terms']
+test('site routes, responsive layouts, metadata, contact links and visual fallbacks', async ({
+  page,
+  request,
+}) => {
+  const errors: string[] = [],
+    titles = new Set()
+  const hashes = new Set<string>(),
+    ids = new Set<string>()
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text().slice(0, 150))
+  })
+  for (const path of pages) {
+    const r = await page.goto(path)
+    expect(r?.status()).toBe(200)
+    expect(r?.headers()['x-content-type-options']).toBe('nosniff')
+    await expect(page.locator('h1')).toHaveCount(1)
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.{30}/)
+    const canonical = await page.locator('link[rel=canonical]').getAttribute('href')
+    expect(new URL(canonical!).pathname).toBe(path)
+    titles.add(await page.title())
+    const links = await page.locator('a').evaluateAll((ls) => ls.map((a) => a.getAttribute('href')!))
+    for (const id of await page.locator('[id]').evaluateAll((nodes) => nodes.map((n) => n.id)))
+      ids.add(path + '#' + id)
+    for (const href of links.filter((l) => l.startsWith('/') || l.startsWith('#'))) {
+      const u = new URL(href, page.url())
+      expect(pages).toContain(u.pathname)
+      if (u.hash) hashes.add(u.pathname + u.hash)
+    }
+    expect(links).toEqual(
+      expect.arrayContaining([
+        ...Object.values(data.socials),
+        'mailto:' + data.email,
+        'https://wa.me/923392014408',
+      ]),
+    )
+    if (path === '/contact') {
+      for (const phone of data.phones) expect(links).toContain('tel:' + phone.replaceAll(' ', ''))
+      await page.route('https://www.google.com/**', (route) =>
+        route.fulfill({ body: 'Map test', contentType: 'text/html' }),
+      )
+      await page.getByText('Load Google Maps').click()
+      await expect(page.locator('iframe[title^="Google map"]')).toHaveAttribute('src', /Silk%20Center/)
+    }
+    if (path === '/') {
+      await expect(page.locator('.intro')).toBeHidden()
+      await expect(page.locator('.core canvas')).toHaveCount(0)
+      await expect(page.locator('.core img')).toBeVisible()
+    }
+    for (const width of [1440, 1024, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth), {
+          message: path + ' at ' + width,
+          timeout: 2000,
+        })
+        .toBeLessThanOrEqual(width)
+    }
+  }
+  expect(titles.size).toBe(pages.length)
+  expect([...hashes].filter((h) => !ids.has(h))).toEqual([])
+  expect(errors).toEqual([])
+  const sitemap = await request.get('/sitemap.xml')
+  expect((await sitemap.text()).match(/<loc>/g)?.length).toBe(pages.length)
+  expect((await request.get('/robots.txt')).ok()).toBeTruthy()
+})
+test('mobile navigation, campaign filters, search and inquiry context', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: 'Open menu' })
+  await toggle.click()
+  await expect(page.locator('dialog[open]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(toggle).toBeFocused()
+  await toggle.click()
+  await page.getByRole('dialog').getByText('Campaigns').click()
+  await expect(page).toHaveURL(/campaigns$/)
+  await page.getByRole('button', { name: 'Healthcare' }).click()
+  await expect(page.locator('.campaign-list li')).toHaveCount(2)
+  const search = page.getByRole('searchbox')
+  await search.fill('none')
+  await page.getByText('Clear filters and search').click()
+  await expect(page.locator('.campaign-list li')).toHaveCount(6)
+  await search.fill('medicare')
+  await page.locator('.campaign-list a').click()
+  await expect(page.locator('select[name=inquiryType]')).toHaveValue('Campaigns')
+  await expect(page.locator('textarea')).toHaveValue(/Medicare/)
+})
+test('career preferences persist, can be cleared and prefill the application', async ({ page }) => {
+  await page.goto('/careers')
+  await page.getByRole('searchbox').fill('ACA')
+  await page.getByRole('button', { name: 'Save ACA Agent' }).click()
+  await page.reload()
+  await page.getByRole('button', { name: 'Saved' }).click()
+  await expect(page.locator('.role')).toHaveCount(1)
+  await page.getByRole('link', { name: 'Register interest in ACA Agent' }).click()
+  await expect(page.locator('[name=position]')).toHaveValue('ACA Agent')
+  await page.locator('[name=position]').selectOption('General interest')
+  await page.getByRole('link', { name: 'Register interest in ACA Agent' }).click()
+  await expect(page.locator('[name=position]')).toHaveValue('ACA Agent')
+  await page.getByText('Hold to clear saved roles').focus()
+  await page.keyboard.down('Space')
+  await page.waitForTimeout(1250)
+  await page.keyboard.up('Space')
+  await expect(page.locator('.role')).toHaveCount(0)
+  await page.locator('summary').first().click()
+  await expect(page.locator('details[open]')).toHaveCount(1)
+})
+test('gallery, keyboard and previous focus', async ({ page }) => {
+  await page.goto('/')
+  const btn = page.locator('.photos button').first()
+  await btn.focus()
+  await btn.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.gallery-nav')).toContainText('2 / 3')
+  await page.getByLabel('Previous image').click()
+  await expect(page.locator('.gallery-nav')).toContainText('1 / 3')
+  await page.keyboard.press('Escape')
+  await expect(btn).toBeFocused()
+})
+test('intro, adaptive renderer, motion switch and scroll cue', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.intro')).toBeHidden()
+  async function checkRenderer() {
+    const core = page.locator('.core')
+    await expect(core).toHaveAttribute('data-renderer', /^(webgl|poster)$/)
+    if ((await core.getAttribute('data-renderer')) === 'webgl') {
+      await expect(core.locator('canvas')).toBeVisible()
+      await expect(core.locator('img')).toBeHidden()
+    } else {
+      await expect(core.locator('canvas')).toHaveCount(0)
+      await expect(core.locator('img')).toBeVisible()
+      await expect
+        .poll(() => core.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0)
+    }
+  }
+  await checkRenderer()
+  await page.mouse.move(980, 370)
+  await expect(page.locator('.hero .motion-toggle')).toHaveCount(0)
+  await page.locator('footer').getByLabel('Pause motion').click()
+  await expect(page.locator('html')).toHaveAttribute('data-paused', '')
+  await expect(page.locator('.core canvas')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByLabel('Play motion')).toBeVisible()
+  await expect(page.locator('.intro')).toBeHidden()
+  await page.getByLabel('Play motion').click()
+  await page.getByLabel('Back to top').click()
+  await expect(page.locator('.hero')).toBeInViewport()
+  await checkRenderer()
+  await page.locator('.scroll').click()
+  await expect(page.locator('#about')).toBeInViewport()
+})
+
+test('touch layout with WebGL unavailable, swipe controls and service deep link', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    localStorage.setItem('callco-intro', 'seen')
+    const original = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value(this: HTMLCanvasElement, name: string, options: unknown) {
+        return name === 'webgl2' ? null : Reflect.apply(original, this, [name, options])
+      },
+    })
+  })
+  await page.goto('/')
+  await page.locator('.hero').dispatchEvent('pointerdown', { pointerType: 'touch' })
+  await expect(page.locator('.core img')).toBeVisible()
+  const gallery = page.locator('.photos button').first()
+  await gallery.click()
+  const dialog = page.locator('.culture dialog')
+  await dialog.evaluate((el) => {
+    for (const [type, x] of [
+      ['touchstart', 300],
+      ['touchend', 110],
+    ] as const) {
+      const touches = [{ clientX: x }]
+      el.dispatchEvent(
+        Object.assign(new Event(type, { bubbles: true }), { touches, changedTouches: touches }),
+      )
+    }
+  })
+  await expect(page.locator('.gallery-nav')).toContainText('2 / 3')
+  await page.getByRole('button', { name: 'Close gallery' }).click()
+  await page.locator('.service-tiles a').nth(1).click()
+  await expect(page).toHaveURL(/services#service-1$/)
+  await expect(page.locator('#service-1')).toBeInViewport()
+})

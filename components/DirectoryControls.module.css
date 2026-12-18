@@ -1,0 +1,80 @@
+/* Reserve the expanded field's footprint so focus never wraps a filter row.
+   Slide the icon and placeholder separately to keep the text at its native scale. */
+.toolbar .search {
+  transition: border-color 0.16s ease-out;
+}
+.toolbar .search:is(:hover, :focus-within) {
+  border-color: var(--cyan);
+}
+@media (min-width: 981px) {
+  .toolbar .search,
+  .toolbar .search:focus-within {
+    --field: 300;
+    --inset: 72;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    width: calc(1px * var(--field));
+    border: none;
+    outline: none;
+    background: transparent;
+    cursor: text;
+  }
+  .toolbar .search::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--deep);
+    border-radius: inherit;
+    border: 1px solid #577599;
+    transform-origin: right center;
+    transition:
+      transform 0.32s var(--ease),
+      border-color 0.16s ease-out;
+  }
+  .toolbar .search:is(:hover, :focus-within)::before {
+    border-color: var(--cyan);
+  }
+  .toolbar .search:focus-within::before {
+    box-shadow: inset 0 0 0 1px var(--cyan);
+  }
+  .toolbar .search input {
+    width: 100%;
+    min-width: 0;
+  }
+  .toolbar .search svg {
+    flex: none;
+  }
+  .toolbar .search :is(svg, input) {
+    transition: transform 0.32s var(--ease);
+  }
+  .toolbar .search:not(:focus-within):has(input:placeholder-shown)::before {
+    transform: scaleX(calc(1 - var(--inset) / var(--field)));
+  }
+  .toolbar .search:not(:focus-within):has(input:placeholder-shown) :is(svg, input) {
+    transform: translateX(calc(1px * var(--inset)));
+  }
+}
+@media (min-width: 981px) and (max-width: 1160px) {
+  .toolbar .search,
+  .toolbar .search:focus-within {
+    --field: 235;
+    --inset: 20;
+  }
+}
+@media (forced-colors: active) {
+  .toolbar .search:focus-within {
+    outline: 2px solid Highlight;
+  }
+}
+.result,
+.directory li {
+  animation: reveal 0.2s var(--ease);
+}
+@keyframes reveal {
+  from {
+    opacity: 0.65;
+    transform: translateY(4px);
+  }
+}

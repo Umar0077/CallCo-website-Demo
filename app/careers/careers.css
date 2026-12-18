@@ -1,0 +1,372 @@
+.career-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: radial-gradient(ellipse 44% 64% at 82% 52%, #163445, transparent);
+}
+.career-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #a6f3ef46 0.9px, transparent 1px) center / 24px 24px;
+  mask-image: radial-gradient(ellipse 50% 55% at 82% 55%, black 28%, transparent 85%);
+  z-index: -1;
+}
+.career-hero {
+  padding-block: clamp(150px, 13vw, 240px) var(--space);
+  align-items: center;
+}
+.career-hero > div {
+  grid-column: span 7;
+}
+.career-hero h1 {
+  font-size: clamp(40px, 4.7vw, 92px);
+}
+.career-hero h1 span {
+  display: block;
+}
+.career-hero h1 .ink {
+  width: fit-content;
+  padding-right: 0.05em;
+  background-image: linear-gradient(108deg, #a0f6e3, #5edaed 42%, #569dff);
+}
+.career-hero .lead {
+  margin-top: 25px;
+  max-width: 42ch;
+}
+.career-hero figure {
+  grid-column: span 5;
+  position: relative;
+  aspect-ratio: 0.88;
+  border-radius: 26px;
+  min-width: 0;
+}
+.career-portrait {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--deep);
+  box-shadow: 0 18px 68px #0004;
+}
+.career-hero figure img {
+  object-fit: cover;
+  object-position: 52%;
+  transform-origin: 50% 16%;
+}
+.career-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid #adf6ff38;
+  background: linear-gradient(20deg, #080d1cc4, transparent 28%);
+  pointer-events: none;
+}
+.career-wave {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  bottom: 5%;
+  left: 6%;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.85;
+}
+.career-wave i {
+  width: 3px;
+  border-radius: 10px;
+  background: linear-gradient(#cbfff2, #6edfee);
+  box-shadow: 0 0 10px #7efff555;
+}
+.career-orbits {
+  position: absolute;
+  inset: -6%;
+  z-index: -1;
+  pointer-events: none;
+}
+.career-orbits i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #9edef54d;
+  border-radius: 49%;
+  transform: rotate(var(--angle));
+  --angle: 34deg;
+}
+.career-orbits i:nth-child(2) {
+  --angle: -38deg;
+  inset: 3% -6%;
+  border-color: #85ebd23d;
+}
+.career-orbits i:last-child {
+  --angle: -9deg;
+  inset: -3% -9%;
+  border-style: dashed;
+  border-color: #9ae7fd29;
+}
+.career-orbits i::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 3px);
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  background: #d1fff8;
+  border-radius: 50%;
+  box-shadow: 0 0 12px 2px #61ead5a6;
+}
+.career-orbits i:nth-child(2)::before {
+  top: auto;
+  bottom: -3px;
+}
+.career-hero .action {
+  overflow: clip;
+}
+.career-hero .action::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 28%, #c3f4ff60, transparent 72%);
+  transform: translateX(-110%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .career-hero :is(.eyebrow, h1 span, .lead, .actions) {
+    animation: career-rise 0.72s var(--ease) var(--wait, 0s) backwards;
+  }
+  .career-hero h1 span:nth-child(1) {
+    --wait: 0.06s;
+  }
+  .career-hero h1 span:nth-child(2) {
+    --wait: 0.16s;
+  }
+  .career-hero h1 span:nth-child(3) {
+    --wait: 0.26s;
+  }
+  .career-hero .lead {
+    --wait: 0.36s;
+  }
+  .career-hero .actions {
+    --wait: 0.44s;
+  }
+  html:not([data-paused]) .career-portrait {
+    animation: career-focus 1s var(--ease) 0.08s backwards;
+  }
+  html:not([data-paused]) .career-orbits i {
+    animation: career-orbit 1.25s var(--ease);
+  }
+  html:not([data-paused]) .career-wave i {
+    animation: career-beat 0.8s ease-in-out infinite alternate;
+  }
+  .career-stage[data-offscreen] i {
+    animation-play-state: paused !important;
+  }
+  html:not([data-paused]) .career-hero .action:is(:hover, :focus-visible)::before {
+    animation: career-glint 0.75s var(--ease);
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-paused]) .career-stage {
+      view-timeline-name: --career;
+    }
+    html:not([data-paused]) .career-orbits {
+      animation: career-shift linear both;
+      animation-timeline: --career;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .career-portrait img,
+    .career-wave {
+      transition: transform 0.75s var(--ease);
+    }
+    html:not([data-paused]) .career-portrait:hover img {
+      transform: scale(1.05);
+    }
+    html:not([data-paused]) .career-portrait:hover .career-wave {
+      transform: translateX(6px) scale(1.12);
+    }
+  }
+}
+@keyframes career-rise {
+  from {
+    opacity: 0.15;
+    transform: translate3d(0, 24px, 0);
+  }
+}
+@keyframes career-focus {
+  from {
+    opacity: 0.35;
+    transform: translate3d(0, 16px, 0) scale(0.95);
+  }
+}
+@keyframes career-orbit {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--angle) - 18deg));
+  }
+}
+@keyframes career-beat {
+  0%,
+  12% {
+    transform: scaleY(0.3);
+    opacity: 0.6;
+  }
+  90%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes career-glint {
+  to {
+    transform: translateX(110%);
+  }
+}
+@keyframes career-shift {
+  to {
+    transform: translate3d(0, -14%, 0) rotate(-12deg);
+  }
+}
+.career-faq > div:first-child {
+  grid-column: span 5;
+}
+.career-faq > div:last-child {
+  grid-column: 7/-1;
+}
+.career-faq details {
+  border-block-start: 1px solid var(--line);
+  position: relative;
+}
+.career-faq details::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, #81e9d8, #7bd9fb44);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.44s var(--ease);
+}
+.career-faq details:is(:hover, :focus-within, [open])::before {
+  transform: scaleX(1);
+}
+.career-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: clamp(18px, 1.4vw, 26px);
+  line-height: 1.3;
+  padding: 24px 0;
+  letter-spacing: -0.025em;
+  transition: color 0.24s;
+}
+.career-faq details[open] summary,
+.career-faq summary:is(:hover, :focus-visible) {
+  color: #a4eee5;
+}
+.career-faq summary::-webkit-details-marker {
+  display: none;
+}
+.career-faq svg {
+  color: #94e8f1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-sizing: content-box;
+  padding: 8px;
+  background: #72dae714;
+  transition:
+    rotate 0.35s var(--ease),
+    color 0.24s,
+    background-color 0.24s;
+}
+.career-faq summary:is(:hover, :focus-visible) svg,
+.career-faq [open] svg {
+  background-color: #a4eee5;
+  color: var(--bg);
+}
+.career-faq [open] svg {
+  rotate: 45deg;
+}
+.career-faq details p {
+  color: #b6c7dd;
+  padding: 0 28px 26px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .career-faq details[open] p {
+    animation: answer-in 0.36s var(--ease);
+  }
+  @supports (interpolate-size: allow-keywords) {
+    html:not([data-paused]) .career-faq details::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      transition:
+        height 0.34s var(--ease),
+        content-visibility 0.34s allow-discrete;
+    }
+    html:not([data-paused]) .career-faq details[open]::details-content {
+      height: auto;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-paused]) .application {
+      view-timeline-name: --app;
+    }
+    html:not([data-paused]) .application h2::after {
+      content: '';
+      display: block;
+      height: 2px;
+      margin-top: 26px;
+      background: linear-gradient(90deg, #87ead8, #49b3fa, transparent);
+      transform-origin: left;
+      animation: application-line linear both;
+      animation-timeline: --app;
+      animation-range: entry 30% exit 30%;
+    }
+  }
+}
+@keyframes application-line {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (min-width: 1200px) and (min-aspect-ratio: 17/10) {
+  .career-hero {
+    padding-top: clamp(140px, 16vh, 190px);
+  }
+}
+@media (min-width: 380px) and (max-width: 520px) {
+  .career-hero .actions {
+    gap: 10px;
+  }
+  .career-hero .action {
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .career-hero {
+    padding-top: 120px;
+    gap: 38px;
+  }
+  .career-hero figure {
+    aspect-ratio: 1.2;
+  }
+  .career-hero h1 {
+    font-size: clamp(34px, 9vw, 58px);
+  }
+  .career-faq {
+    gap: 32px;
+  }
+}

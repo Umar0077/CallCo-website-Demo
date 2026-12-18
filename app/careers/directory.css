@@ -1,0 +1,365 @@
+.role-directory {
+  --saved: #ffa69a;
+  background: linear-gradient(145deg, #0a1a32, #070e1f);
+  border-block: 1px solid var(--line);
+}
+.role-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4%;
+}
+.role-wave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 29%;
+  height: clamp(80px, 9vw, 156px);
+  background: radial-gradient(ellipse, #00d6ea12, transparent 69%);
+}
+.role-wave i {
+  width: 1.7%;
+  border-radius: 20px;
+  background: linear-gradient(#81f8cc, #52d8fb 52%, #388dff);
+}
+.role-cats button[data-saved]::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--saved);
+  box-shadow: 0 0 10px #ff807977;
+}
+.role-controls,
+.role-cats,
+.role-controls label,
+.role,
+.role-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.role-controls,
+.role {
+  justify-content: space-between;
+}
+.role-controls {
+  flex-wrap: wrap;
+  margin: 45px 0 30px;
+}
+.role-cats {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.role-cats button,
+.clear-roles {
+  position: relative;
+  isolation: isolate;
+  padding: 11px 22px;
+  border-radius: 40px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+  min-height: 46px;
+  transition: border-color 0.16s ease-out;
+}
+.role-cats button:is(:hover, :focus-visible),
+.clear-roles:is(:hover, :focus-visible) {
+  border-color: #65ccfe;
+}
+.role-cats span,
+.clear-roles:before {
+  position: absolute;
+  inset: 0;
+  background: #0754d9;
+  z-index: -1;
+  border-radius: inherit;
+}
+.role-controls label {
+  padding: 12px 19px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 40px;
+}
+.role-controls input {
+  width: 136px;
+  color: white;
+  outline: none;
+}
+.role-controls label:focus-within {
+  border-color: var(--cyan);
+}
+.role {
+  position: relative;
+  isolation: isolate;
+  --role-accent: #6ae9e0;
+  padding: 30px 0;
+  border-top: 1px solid var(--line);
+}
+.role[data-saved='true'] {
+  --role-accent: var(--saved);
+}
+.role::before,
+.role::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: left;
+  transition:
+    opacity 0.22s ease-out,
+    transform 0.45s var(--ease);
+}
+.role::before {
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--role-accent) 10%, transparent),
+    transparent 86%
+  );
+}
+.role::after {
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--role-accent), transparent);
+}
+.role:is(:hover, :focus-within)::before,
+.role:is(:hover, :focus-within)::after {
+  opacity: 1;
+}
+.role .micro {
+  color: var(--role-accent);
+  transition: color 0.24s;
+}
+.role > div:first-child {
+  transition: transform 0.36s var(--ease);
+}
+.role-actions .text-link {
+  position: relative;
+  transition:
+    color 0.2s,
+    transform 0.28s var(--ease);
+}
+.role-actions .text-link::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 4px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  transform-origin: left;
+  transition:
+    opacity 0.24s,
+    transform 0.34s var(--ease);
+}
+.role-actions .text-link:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+.role-empty > svg {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 17px;
+  color: var(--muted);
+  stroke-width: 1.5;
+}
+.role-empty > .lucide-heart {
+  color: var(--saved);
+}
+.role h3 {
+  margin-top: 8px;
+}
+.role dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 30px;
+  margin-top: 20px;
+}
+.role dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.role-actions {
+  gap: 32px;
+  flex-shrink: 0;
+}
+.like {
+  position: relative;
+  transition:
+    background-color 0.22s,
+    color 0.22s,
+    border-color 0.22s,
+    transform 0.25s var(--ease);
+}
+.like:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: #ff938c19;
+  color: var(--saved);
+  border-color: #ffa69a87;
+}
+.like svg + svg {
+  position: absolute;
+  color: var(--saved);
+  clip-path: ellipse(80% 0 at 50% 100%);
+  transition: clip-path 0.4s var(--ease);
+}
+.like[aria-pressed='true'] svg + svg {
+  clip-path: ellipse(90% 130% at 50% 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .role:not(:hover, :focus-within)::before {
+    transform: scaleX(0.7);
+  }
+  html:not([data-paused]) .role:not(:hover, :focus-within)::after,
+  html:not([data-paused]) .role-actions a:not(:hover, :focus-visible)::after {
+    transform: scaleX(0);
+  }
+  html:not([data-paused]) .role:is(:hover, :focus-within) > div:first-child {
+    transform: translateX(clamp(5px, 0.9vw, 14px));
+  }
+  html:not([data-paused]) .role-actions .text-link:is(:hover, :focus-visible) svg {
+    transform: translate(3px, 3px);
+  }
+  html:not([data-paused]) .role-actions .text-link:active {
+    transform: scale(0.97);
+  }
+  html:not([data-paused]) .like:is(:hover, :focus-visible) {
+    transform: scale(1.08);
+  }
+  html:not([data-paused]) .like:active {
+    transform: scale(0.92);
+  }
+  html:not([data-paused]) .like[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    animation: save-ring 0.54s ease-out both;
+  }
+  html:not([data-paused]) .like[aria-pressed='true'] svg,
+  html:not([data-paused]) .role-cats button[data-saved]::after,
+  html:not([data-paused]) .role-empty > svg {
+    animation: save-pop 0.46s var(--ease);
+  }
+}
+@keyframes save-ring {
+  from {
+    opacity: 0.85;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.52);
+  }
+}
+@keyframes save-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  55% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+    html:not([data-paused]) .role-wave {
+      view-timeline-name: --roles;
+    }
+    html:not([data-paused]) .role-wave i {
+      animation: career-wave linear both;
+      animation-timeline: --roles;
+      animation-range: entry 0% exit 100%;
+    }
+    html:not([data-paused]) .role-wave i:nth-child(3n) {
+      animation-direction: reverse;
+    }
+    html:not([data-paused]) .role-wave i:nth-child(3n + 1) {
+      animation-range: entry 70% exit 30%;
+    }
+  }
+}
+@keyframes career-wave {
+  0%,
+  63% {
+    transform: scaleY(0.35);
+    opacity: 0.65;
+  }
+  28%,
+  80% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.6);
+    opacity: 0.75;
+  }
+}
+.clear-roles {
+  user-select: none;
+  overflow: hidden;
+}
+.clear-roles:before {
+  content: '';
+  transform: translateX(-100%);
+}
+.clear-roles.holding:before {
+  transform: none;
+  transition: transform 0.95s linear;
+}
+.application > div:first-child {
+  grid-column: span 5;
+  align-self: start;
+  position: sticky;
+  top: 140px;
+}
+.application > div:last-child {
+  grid-column: 7/-1;
+  min-width: 0;
+}
+.application {
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 980px) {
+  .application {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .application > div:first-child,
+  .application > div:last-child {
+    position: static;
+    grid-column: 1;
+  }
+}
+@media (max-width: 760px) {
+  .role-wave {
+    display: none;
+  }
+  .role {
+    align-items: start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .role-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .role-cats button {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .role-controls label,
+  .role-controls input,
+  .role-controls input:focus {
+    width: 100%;
+    min-width: 0;
+  }
+  .role-controls {
+    margin-top: 30px;
+  }
+}

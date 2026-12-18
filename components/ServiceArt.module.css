@@ -1,0 +1,101 @@
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :global(html:not([data-paused])) :global(.service-tiles > li:is(:hover, :focus-within)) .slices,
+  :global(html:not([data-paused])) :global(.service-list article:is(:hover, :focus-within)) .slices {
+    --amplitude: 1.08;
+    --separation: 1;
+  }
+
+  .ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .wave {
+    transform-origin: 180px 125px;
+    transform: translateY(-13px) scaleY(var(--amplitude, 1));
+    transition: transform 440ms var(--ease);
+  }
+  :global(html:not([data-paused])) :global(.service-tiles > li:is(:hover, :focus-within)) .pulse,
+  :global(html:not([data-paused])) :global(.service-list article:is(:hover, :focus-within)) .pulse {
+    animation: transfer 900ms linear;
+  }
+  :global(html:not([data-paused])) :global(.service-tiles > li:is(:hover, :focus-within)) .ripple,
+  :global(html:not([data-paused])) :global(.service-list article:is(:hover, :focus-within)) .ripple {
+    animation: transmit 860ms cubic-bezier(0.3, 0.03, 0.34, 1);
+  }
+
+  /* Individual translate composes with the existing SVG layer positions. */
+  .layer {
+    transition: translate 420ms var(--ease);
+  }
+  .layer:first-child {
+    translate: calc(-7px * var(--separation, 0)) calc(-9px * var(--separation, 0));
+  }
+  .layer:last-child {
+    translate: calc(7px * var(--separation, 0)) calc(9px * var(--separation, 0));
+    transition-delay: 45ms;
+  }
+}
+
+/* Follow one strand of the wave in the SVG's own coordinate system. */
+@keyframes transfer {
+  0% {
+    transform: translate(-10px, 120px);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(29px, 112px);
+    opacity: 1;
+  }
+  18% {
+    transform: translate(58px, 99px);
+  }
+  25% {
+    transform: translate(87px, 96px);
+  }
+  35% {
+    transform: translate(125px, 114px);
+  }
+  45% {
+    transform: translate(161px, 137px);
+  }
+  51% {
+    transform: translate(183px, 142px);
+  }
+  56% {
+    transform: translate(203px, 128px);
+  }
+  64% {
+    transform: translate(231px, 96px);
+  }
+  72% {
+    transform: translate(263px, 77px);
+  }
+  80% {
+    transform: translate(293px, 85px);
+  }
+  89% {
+    transform: translate(327px, 97px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(370px, 93px);
+    opacity: 0;
+  }
+}
+
+@keyframes transmit {
+  0% {
+    transform: translateX(0) scale(0.9);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 0.84;
+  }
+  100% {
+    transform: translateX(174px) scale(4.55, 5.1);
+    opacity: 0;
+  }
+}

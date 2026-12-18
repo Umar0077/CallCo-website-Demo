@@ -1,0 +1,258 @@
+.photos {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  grid-template-rows: repeat(2, clamp(195px, 18vw, 340px));
+  gap: 18px;
+  margin-top: 44px;
+}
+.photos button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  text-align: left;
+  background: var(--deep);
+}
+.photos button:first-child {
+  grid-row: span 2;
+}
+.photo-drift {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.photos img {
+  object-fit: cover;
+  pointer-events: none;
+}
+.photo-caption {
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 62px clamp(16px, 2vw, 32px) clamp(16px, 1.55vw, 28px);
+  font-size: clamp(17px, 1.4vw, 23px);
+  font-weight: 520;
+  letter-spacing: -0.025em;
+  background: linear-gradient(transparent, #03091578 45%, #030915ed);
+}
+.photo-title {
+  position: relative;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.photo-title::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -9px;
+  height: 2px;
+  background: var(--cyan);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.photo-expand {
+  width: 42px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #fff7;
+  background: #05112366;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.photos button:is(:hover, :focus-visible, :active) .photo-expand {
+  color: var(--bg);
+  background-color: var(--ice, #e9f5ff);
+  border-color: transparent;
+}
+.culture dialog {
+  width: min(98vw, 105dvh, 1220px);
+  max-height: 100dvh;
+  padding: 10px;
+  text-align: center;
+  background: transparent;
+}
+.culture dialog > .icon-button {
+  margin: 0 0 12px auto;
+  display: grid;
+}
+.gallery-focus {
+  aspect-ratio: 3 / 2;
+  max-height: calc(100dvh - 150px);
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(12px, 1.6vw, 24px);
+  background: var(--deep);
+  touch-action: pan-y pinch-zoom;
+}
+.gallery-focus img {
+  object-fit: contain;
+  pointer-events: none;
+  background: inherit;
+  opacity: 0;
+}
+.gallery-focus img[data-ready] {
+  opacity: 1;
+}
+.gallery-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: clamp(14px, 2vw, 21px);
+}
+.gallery-nav .icon-button {
+  flex-shrink: 0;
+}
+.gallery-nav span {
+  display: block;
+  line-height: 1.35;
+}
+
+/* The scroll layer and pointer zoom compose without cancelling one another. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-paused]) .photos button {
+      view-timeline: --photo block;
+    }
+    html:not([data-paused]) .photo-drift {
+      animation: photo-drift linear both;
+      animation-timeline: --photo;
+      animation-range: entry 0% exit 100%;
+    }
+    html:not([data-paused]) .photos button:nth-child(2) .photo-drift {
+      animation-direction: reverse;
+    }
+  }
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    html:not([data-paused]) .photos button {
+      view-timeline-axis: inline;
+    }
+    html:not([data-paused]) .photo-drift {
+      animation-name: photo-pan;
+    }
+  }
+}
+@keyframes photo-drift {
+  from {
+    transform: translateY(-2.6%) scale(1.06);
+  }
+  to {
+    transform: translateY(2.6%) scale(1.1);
+  }
+}
+@keyframes photo-pan {
+  from {
+    transform: translateX(-2.5%) scale(1.06);
+  }
+  to {
+    transform: translateX(2.5%) scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .photos img {
+    transition: transform 0.64s var(--ease);
+  }
+  html:not([data-paused]) .photo-title,
+  html:not([data-paused]) .photo-title::after,
+  html:not([data-paused]) .photo-expand svg,
+  html:not([data-paused]) .culture .icon-button svg {
+    transition: transform 0.36s var(--ease);
+  }
+  html:not([data-paused]) .photos button:is(:focus-visible, :active) {
+    --photo-active: 1;
+  }
+  .photos img {
+    transform: scale(calc(1 + 0.055 * var(--photo-active, 0)));
+  }
+  .photo-title {
+    transform: translateY(calc(-4px * var(--photo-active, 0)));
+  }
+  .photo-title::after {
+    transform: scaleX(var(--photo-active, 0));
+  }
+  .photo-expand svg {
+    transform: scale(calc(1 + 0.14 * var(--photo-active, 0)));
+  }
+  html:not([data-paused]) .culture dialog[open] {
+    animation: gallery-open 0.32s var(--ease);
+  }
+  html:not([data-paused]) .culture dialog[open]::backdrop {
+    animation: gallery-dim 0.26s ease-out;
+  }
+  .gallery-focus[data-direction='1'] {
+    --gallery-x: 2%;
+  }
+  .gallery-focus[data-direction='-1'] {
+    --gallery-x: -2%;
+  }
+  html:not([data-paused]) .gallery-focus img[data-ready][aria-hidden='false'] {
+    animation: gallery-image 0.45s var(--ease);
+  }
+  html:not([data-paused]) .gallery-nav span span {
+    animation: gallery-open 0.28s var(--ease);
+  }
+  html:not([data-paused]) .gallery-nav button:first-child:is(:hover, :focus-visible) svg {
+    transform: translateX(-3px);
+  }
+  html:not([data-paused]) .gallery-nav button:last-child:is(:hover, :focus-visible) svg {
+    transform: translateX(3px);
+  }
+  html:not([data-paused]) .culture dialog > button:is(:hover, :focus-visible) svg {
+    transform: rotate(90deg);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .photos button:hover {
+    --photo-active: 1;
+  }
+}
+@keyframes gallery-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+@keyframes gallery-dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gallery-image {
+  from {
+    opacity: 0;
+    transform: translateX(var(--gallery-x, 0%)) scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@media (max-width: 760px) {
+  .photos {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding: 5px;
+    scrollbar-width: thin;
+    scrollbar-color: #456895 transparent;
+  }
+  .photos button {
+    flex: 0 0 88%;
+    aspect-ratio: 4/5;
+    scroll-snap-align: center;
+  }
+  .photos button:focus-visible {
+    outline-offset: 2px;
+  }
+}

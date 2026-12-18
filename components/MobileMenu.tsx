@@ -1,0 +1,103 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
+import { nav, site } from '@/lib/content'
+import { WaveIcon } from './ui'
+import styles from './MobileMenu.module.css'
+
+function ToggleLines() {
+  return (
+    <span aria-hidden="true" className={styles.lines}>
+      <i />
+      <i />
+      <i />
+    </span>
+  )
+}
+
+export default function MobileMenu() {
+  const path = usePathname()
+  const id = useId()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    dialog.current?.close()
+  }, [path])
+  useEffect(() => {
+    const desktop = matchMedia('(min-width: 981px)')
+    const closeOnDesktop = () => {
+      if (desktop.matches) dialog.current?.close()
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
+
+  return (
+    <>
+      <button
+        type="button"
+        ref={trigger}
+        className={`menu-toggle icon-button ${styles.toggle}`}
+        aria-label="Open menu"
+        aria-controls={id}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => {
+          dialog.current?.showModal()
+          setOpen(true)
+        }}
+      >
+        <ToggleLines />
+      </button>
+      <dialog
+        id={id}
+        className={`menu-panel ${styles.panel}`}
+        ref={dialog}
+        aria-label="Navigation"
+        onClose={() => {
+          // A queued close event can arrive after a second tap has reopened the menu.
+          if (dialog.current?.open) return
+          setOpen(false)
+          if (document.activeElement === document.body) trigger.current?.focus({ preventScroll: true })
+        }}
+      >
+        <div className={styles.top}>
+          <span>
+            <WaveIcon />
+            {site.name}
+          </span>
+          <button
+            type="button"
+            className={`icon-button ${styles.toggle}`}
+            aria-label="Close menu"
+            onClick={() => dialog.current?.close()}
+          >
+            <ToggleLines />
+          </button>
+        </div>
+        <nav className={styles.links} aria-label="Mobile">
+          {nav.map(({ label, href }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path === href ? 'page' : undefined}
+              onClick={() => dialog.current?.close()}
+            >
+              <span>{label}</span>
+              <ArrowUpRight size={24} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+        <a className={styles.email} href={'mailto:' + site.email}>
+          {site.email}
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+      </dialog>
+    </>
+  )
+}

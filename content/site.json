@@ -1,0 +1,145 @@
+{
+  "name": "CallCo BPO",
+  "partner": "Bali Tech",
+  "city": "Rawalpindi",
+  "country": "Pakistan",
+  "founded": 2024,
+  "address": "Office 21, Lower Ground, Silk Center, near Rehmanabad Metro Station, Murree Road, Rawalpindi, Pakistan.",
+  "map": "Silk Center, Rehmanabad, Murree Road, Rawalpindi, Pakistan",
+  "email": "hrcallcobporwp@gmail.com",
+  "phones": ["+92 339 2014408", "+92 315 5700700", "+92 318 1524373"],
+  "socials": {
+    "Facebook": "https://www.facebook.com/CALLCORWP/",
+    "LinkedIn": "https://www.linkedin.com/company/callcobpo123",
+    "Instagram": "https://www.instagram.com/callcobpo/"
+  },
+  "home": {
+    "headline": ["Conversations", "That Connect.", "Results That Matter."],
+    "description": "CallCo brings people, communication and business opportunities together through professional customer engagement, outreach and BPO services.",
+    "about": "People First. Performance Focused.",
+    "intro": "Based in Rawalpindi, Pakistan, CallCo BPO by Bali Tech connects businesses with the people behind international customer engagement campaigns.",
+    "careers": "Your Next Opportunity Starts Here.",
+    "closing": "Let’s Start a Conversation."
+  },
+  "services": [
+    {
+      "title": "Customer Engagement",
+      "icon": "headphones",
+      "summary": "Give customers a clear next step when they reach out with a question.",
+      "details": "For teams managing customer conversations, the starting point is a clear brief. Tell us what customers ask most often, which questions an agent can answer and when a specialist should step in."
+    },
+    {
+      "title": "Outbound Outreach",
+      "icon": "phone",
+      "summary": "Start relevant conversations with people who expect to hear from your business.",
+      "details": "For marketing and sales teams, a useful call starts with a specific reason to get in touch. We can discuss your audience, contact permissions, follow-up questions and how to pass an interested customer to the right person."
+    },
+    {
+      "title": "Business Process Outsourcing",
+      "icon": "network",
+      "summary": "Connect the work behind a call with the teams responsible for follow-up.",
+      "details": "For businesses coordinating an international campaign, we can explore which repeatable tasks to delegate. Bring a sample workflow and outline what your team needs to know at each handover."
+    }
+  ],
+  "campaigns": [
+    {
+      "title": "Affordable Care Act",
+      "short": "ACA",
+      "category": "Healthcare",
+      "icon": "heart",
+      "text": "Customer outreach and routing questions about ACA campaigns to the appropriate team."
+    },
+    {
+      "title": "Final Expense",
+      "short": "Final Expense",
+      "category": "Insurance",
+      "icon": "shield",
+      "text": "Introductory calls and follow-up coordination for final expense insurance campaigns."
+    },
+    {
+      "title": "Medicare",
+      "short": "Medicare",
+      "category": "Healthcare",
+      "icon": "activity",
+      "text": "Phone conversations and referral support for Medicare-related inquiries."
+    },
+    {
+      "title": "Hospital Indemnity",
+      "short": "Hospital Indemnity",
+      "category": "Insurance",
+      "icon": "hospital",
+      "text": "Capturing customer questions about hospital indemnity and coordinating a follow-up."
+    },
+    {
+      "title": "Amazon Virtual Assistant",
+      "short": "Amazon VA",
+      "category": "Business Support",
+      "icon": "store",
+      "text": "Virtual assistance with the day-to-day work of sellers on the Amazon marketplace."
+    },
+    {
+      "title": "Human Resources",
+      "short": "HR Support",
+      "category": "Recruitment",
+      "icon": "users",
+      "text": "Candidate communication, interview coordination and recruitment support."
+    }
+  ],
+  "process": [
+    [
+      "Understand the Requirement",
+      "Start with the audience, the reason for calling and what a helpful conversation would accomplish."
+    ],
+    [
+      "Plan the Campaign",
+      "Outline the call flow, contact permissions, escalation points and coverage hours."
+    ],
+    ["Prepare the Team", "Walk through likely questions and practise handovers before the first call."],
+    ["Execute and Support", "Make calls, record outcomes and flag questions that need a specialist."],
+    ["Review and Improve", "Use feedback from real conversations to refine the next round of calls."]
+  ],
+  "interests": [
+    "Call Center Agent",
+    "Customer Service Representative",
+    "ACA Agent",
+    "Sales Representative",
+    "Human Resources",
+    "Amazon Virtual Assistant"
+  ],
+  "jobs": [],
+  "gallery": [
+    {
+      "src": "/images/agent.webp",
+      "alt": "A customer service professional listening through a headset",
+      "title": "Listening closely"
+    },
+    {
+      "src": "/images/team.webp",
+      "alt": "Three colleagues reviewing a laptop together",
+      "title": "Learning together"
+    },
+    {
+      "src": "/images/desk.webp",
+      "alt": "An office headset next to blue-lit computer screens",
+      "title": "Behind the call"
+    }
+  ],
+  "faq": [
+    [
+      "Can I apply without an open position?",
+      "Yes. Choose an area of interest or send a general application. This lets the recruitment team consider you for relevant future opportunities."
+    ],
+    [
+      "Are there remote or night shift roles?",
+      "CallCo has recruited for remote and office-based work, including night shifts. Arrangements depend on the campaign. Tell us your preference in the application."
+    ],
+    [
+      "Do I need call center experience?",
+      "Requirements vary by role. Describe your experience honestly, including any practice with customer conversations, languages or sales. You can also tell us you’re new to the field."
+    ],
+    [
+      "What should I include in my résumé?",
+      "Share your skills, work history and preferred contact details in a PDF up to 3 MB. Leave out identity numbers, financial details and medical information."
+    ]
+  ]
+}

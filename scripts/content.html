@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Website editor | CallCo</title>
+    <link rel="stylesheet" href="/content.css" />
+    <script type="module" src="/content-ui.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <strong>Call<span>Co</span></strong>
+      <p aria-live="polite" id="status">Opening local content…</p>
+      <button type="button" id="save" disabled>Save changes</button>
+    </header>
+    <main hidden>
+      <aside>
+        <h2>Website editor</h2>
+        <nav aria-label="Content sections"></nav>
+      </aside>
+      <section>
+        <p class="kicker">Local workspace</p>
+        <h1 tabindex="-1"></h1>
+        <p id="note"></p>
+        <div id="fields"></div>
+        <button id="add" type="button" hidden></button>
+        <p class="hint">
+          Changes are saved to content/site.json on this computer. Review the website before rebuilding and
+          deploying.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
