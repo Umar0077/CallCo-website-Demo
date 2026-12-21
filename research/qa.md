@@ -4,7 +4,9 @@ Tests run against the production build on a loopback address using Node 24, Next
 
 ## Local results
 
-The production build and TypeScript check passed. All 42 browser tests passed across Chromium, Firefox and WebKit. The suite checks adaptive rendering, the footer motion control, scrolling, stable hover targets, campaign highlights, process step interactions, Services artwork, the careers banner, gallery controls, navigation highlights, mobile menus and forms. An offline WebGL render verified that the optimized scene produces a visible frame. This uses software GL with a simulated capable device and does not measure physical GPU performance.
+The production build and TypeScript check passed. All 45 browser checks passed across Chromium, Firefox and WebKit, including the rerun of the three wordmark checks after the header selector was narrowed to exclude the copy inside the mobile menu. The suite checks the new logo, adaptive rendering, the footer motion control, scrolling, stable hover targets, campaign highlights, process step interactions, Services artwork, the careers banner, gallery controls, navigation highlights, mobile menus and forms.
+
+A separate check in Chromium and WebKit confirmed that the seven looping animations in the Services hero paused when it left the viewport. The offline Chromium WebGL fixture captured the headset mid-turn and then switched back to the poster under sustained software rendering load. This fixture does not measure performance on a physical GPU.
 
 The process connectors follow the reader's position in browsers that support CSS view timelines. Other browsers keep all steps visible with static connectors. The operating system's reduced motion setting takes priority over the footer control.
 
@@ -21,7 +23,9 @@ The initial scrolling optimization was measured at 1440 × 900 in headless Chrom
 
 After the visual updates, a separate run of the extended script at the same resolution measured 17 ms median and 17 ms at the 95th percentile for each of the 12 interactions. It covered the homepage hero, service cards, campaign list, process, reasons, recruitment banner, gallery, glass navigation and Careers portrait, including wheel scrolling on Home and Careers. The final adjustments confined live blur to the compact header, limited pointer parallax on the fallback render to the headset area, and moved the portrait orbits on entry and scroll.
 
-These results measure animation scheduling in a single local run. They do not establish the frame rate on other devices. The 4K check evaluated layout only. Check the deployed page with a physical mouse, trackpad and touch screen.
+With the updated wordmark and reactive waves, switching the two voice meters to CSS bars reduced layout passes during the hero button test from 49 to zero and during hero scrolling from 73 to 13. The final headless Chromium run with the poster recorded 17 ms median frame intervals across the 12 interactions. The 95th percentile reached 50 ms during hero scrolling and the recruitment button hover. The service card hover and scroll both recorded 17 ms at the 95th percentile.
+
+These results measure animation scheduling on one machine. They do not establish the frame rate on other devices. The 4K check evaluated layout only. Check the deployed page with a physical mouse, trackpad and touch screen.
 
 ## Initial release checks
 

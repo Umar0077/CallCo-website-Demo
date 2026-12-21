@@ -55,6 +55,37 @@
 .about-preview-copy h2 {
   max-width: 14ch;
 }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .about-preview img {
+    transition: scale .82s var(--ease);
+  }
+  html:not([data-paused]) .about-preview:has(:is(figure:hover, a:hover, a:focus-visible)) img {
+    scale: 1.045;
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-paused]) .about-preview .workplace-image {
+      view-timeline-name: --about-photo;
+    }
+    html:not([data-paused]) .about-preview img {
+      animation: portrait-in linear both;
+      animation-timeline: --about-photo;
+      animation-range: entry 0% cover 74%;
+    }
+    html:not([data-paused]) .about-preview [data-photo] {
+      animation: open-portrait var(--ease) both;
+      animation-timeline: --about-photo;
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes portrait-in {
+  from { transform: translateY(-3%) scale(1.15); }
+  to { transform: translateY(1%) scale(1.025); }
+}
+@keyframes open-portrait {
+  from { clip-path: inset(4% 18% 4% 0 round 32px); }
+  to { clip-path: inset(0 round 0); }
+}
 .company-facts {
   display: grid;
   grid-template-columns: 0.85fr 1.55fr 1fr;
@@ -174,6 +205,15 @@
   border: 1px solid var(--line);
   border-radius: inherit;
 }
+.service-tiles a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform: translateX(-105%);
+  background: linear-gradient(112deg, transparent 34%, #e1fbff17 49%, transparent 66%);
+}
 .service-tiles a::after,
 .service-list .service-visual::after {
   content: '';
@@ -230,6 +270,9 @@
   outline-color: var(--accent);
 }
 @media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .service-tiles a:is(:hover, :focus-visible)::before {
+    animation: service-glint .92s var(--ease);
+  }
   html:not([data-paused]) .service-tile-body {
     translate: 0 calc(-5px * var(--lit));
     transition: translate 0.42s var(--ease);
@@ -246,9 +289,9 @@
   html:not([data-paused]) .service-list .service-visual::before {
     animation: detail-field 9s linear infinite;
   }
-  html:not([data-paused]) .service-list [data-offscreen] .service-visual::before {
-    animation-play-state: paused;
-  }
+}
+@keyframes service-glint {
+  to { transform: translateX(105%); }
 }
 @keyframes detail-field {
   to {
@@ -305,6 +348,19 @@
 }
 .service-body .text-link {
   position: relative;
+}
+.service-body .micro::after {
+  content: '';
+  height: 1px;
+  width: min(26%, 126px);
+  background: linear-gradient(90deg, var(--accent), transparent);
+  transform: scaleX(calc(.32 + var(--lit) * .68));
+  transform-origin: left;
+  transition: transform .65s var(--ease);
+}
+.service-body h2 {
+  transition: color .36s;
+  color: color-mix(in srgb, #f5f9ff, var(--accent) calc(42% * var(--lit)));
 }
 .service-body .text-link::before {
   content: '';

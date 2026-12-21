@@ -2,7 +2,9 @@
 
 A Next.js App Router site with TypeScript, Geist, Tailwind and custom CSS. The home page uses an original Three.js headset model with GLSL studio lighting. Capable desktops start the live scene automatically. Touch devices wait for a tap on the headset. Software graphics, data saver and reduced motion use a matching render. Desktop wheel steps glide with Lenis. Precision gestures and touch scrolling use browser inertia. CSS timelines, viewport observers, Web Animations and Motion handle section and directory transitions.
 
-The footer motion control saves the visitor’s preference across pages. The site also respects the operating system’s reduced motion setting. Hover effects keep the target in place, including the animated primary navigation and gallery. The mobile menu and photo viewer support keyboard dismissal. On browsers without CSS view timelines, static artwork and the copy remain available.
+The home page uses the supplied CallCo by Bali Tech wordmark in the header, intro and footer. The original PNG is in `public/callco.png`. The CSS framing in `app/shell.css` and the color filter in `app/layout.tsx` fit this particular image. The browser tab uses a simplified crescent in `app/icon.svg`.
+
+Move the pointer over the headset or tap a wave to change its shape. The Spin headset control appears when the 3D renderer is active. The footer motion control saves the visitor’s preference across pages. The site also respects the operating system’s reduced motion setting. Hover effects keep the target in place, including the animated primary navigation and gallery. The mobile menu and photo viewer support keyboard dismissal. On browsers without CSS view timelines, static artwork and the copy remain available.
 
 ## Run locally
 
@@ -22,7 +24,7 @@ Run `npm run content` and follow the private link in the terminal. The [editor g
 ## Deploy
 
 1. Use a Node service that supports worker threads and persistent PostgreSQL or a private persistent filesystem. Run from the project root. Deploy the source, package files, public assets, content and runtime scripts together. Exclude local credentials, test outputs and databases. Avoid static export.
-2. Configure the environment using [.env.example](.env.example) as a template. Set `SITE_URL` to the final HTTPS origin at **build and run time**. Without it the preview requests no indexing and defaults to localhost metadata. Set `DATABASE_URL` for PostgreSQL or `CALLCO_DATA_DIR` for single-host SQLite. The production server rejects writes if both are absent. Keep private volumes outside the synced website folder.
+2. Configure the environment using [.env.example](.env.example) as a template. Set `SITE_URL` to the final HTTPS origin at **build and run time**. Without it the demo requests no indexing and uses Vercel’s production domain for metadata, falling back to localhost outside Vercel. Set `DATABASE_URL` for PostgreSQL or `CALLCO_DATA_DIR` for single-host SQLite. The production server rejects writes if both are absent. Keep private volumes outside the synced website folder.
 3. Run the commands below from the release directory. Use your host's service manager to keep the final command running. The CLI initializes tables on first access. On hosts with a secret manager inject the same variables into both processes.
 
    ```sh

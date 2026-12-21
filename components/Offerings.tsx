@@ -31,7 +31,7 @@ export function AboutPreview() {
   return (
     <section className="section wrap grid12 about-preview" id="about">
       <WorkplaceImage index={0} />
-      <div className="about-preview-copy" data-reveal>
+      <div className="about-preview-copy" data-reveal="sequence">
         <Label>About CallCo</Label>
         <h2>{site.home.about}</h2>
         <p className="lead">{site.home.intro}</p>
@@ -102,7 +102,7 @@ export function ServicesList() {
             <div className="service-visual" data-reveal>
               <ServiceArt shape={service.icon} />
             </div>
-            <div className="service-body" data-reveal>
+            <div className="service-body" data-reveal="sequence">
               <div className="micro">
                 <Icon size={22} aria-hidden="true" /> Service {String(index + 1).padStart(2, '0')}
               </div>

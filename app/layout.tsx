@@ -11,7 +11,6 @@ import { Footer } from '@/components/Footer'
 export const metadata: Metadata = {
   metadataBase: origin,
   title: { default: 'CallCo BPO', template: '%s | CallCo BPO' },
-  icons: { icon: '/callco.png' },
   robots: process.env.SITE_URL ? undefined : { index: false, follow: false },
 }
 const org = {
@@ -51,6 +50,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         />
       </head>
       <body id="top">
+        {/* The supplied artwork is orange and white on navy. Use its red channel
+            as a matte so the original wordmark sits on glass without a box. */}
+        <svg width="0" height="0" aria-hidden="true" className="absolute">
+          <defs>
+            <filter id="wordmark" colorInterpolationFilters="sRGB">
+              <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.35 0 0 0 -.085" />
+            </filter>
+          </defs>
+        </svg>
         <a href="#main" className="skip">
           Skip to content
         </a>

@@ -4,73 +4,122 @@ import styles from './ServiceArt.module.css'
 const ice = ['#246ffe', '#26d9ff', '#e6faff', '#43dbff', '#235cda']
 const mint = ['#267ac8', '#40d1c5', '#e2fff7', '#65e4cd', '#2378bb']
 const periwinkle = ['#436de6', '#9baaff', '#f2edff', '#bfb6ff', '#547ce4']
+const orange = '#ff922e'
+const plate = 'M-111 -13 -14 -56 Q0 -62 14 -56 L111 -13 Q125 -6 111 1 L14 44 Q0 50 -14 44 L-111 1 Q-125 -6 -111 -13Z'
+
+// The light and the ink use the exact same curve in viewBox units.
+function strand(i: number) {
+  return `M-10 ${124 - i * 0.66} C52 ${124 - i * 1.15} 64 ${34 + i * 6} 125 ${102 + i * 2} ` +
+    `S184 ${198 - i * 8} 231 ${85 + i * 1.9} S304 ${125 - i * 0.9} 370 ${86 + i * 1.2}`
+}
+
+function Beacon({ color = orange }: { color?: string }) {
+  return (
+    <g stroke="none" fill={color}>
+      <circle r="13" opacity=".1" />
+      <circle r="7.5" opacity=".25" />
+      <circle r="4.5" />
+      <circle r="1.9" fill="white" />
+    </g>
+  )
+}
 
 // Each line is a slice of the same signal at a different depth.
 function SignalSlices({ shape }: { shape: string }) {
   if (shape === 'headphones') {
     return (
-      <g className={styles.wave}>
-        {Array.from({ length: 30 }, (_, i) => (
-          <path
-            key={i}
-            opacity={0.35 + i / 47}
-            strokeWidth={i === 29 ? 2 : 1}
-            d={`M-10 ${124 - i * 0.66} C52 ${124 - i * 1.15} 64 ${34 + i * 6} 125 ${102 + i * 2}
-              S184 ${198 - i * 8} 231 ${85 + i * 1.9} S304 ${125 - i * 0.9} 370 ${86 + i * 1.2}`}
-          />
-        ))}
-        <g className={styles.pulse} stroke="none" opacity="0">
-          <circle r="12" fill="#83eaff" opacity=".2" />
-          <circle r="4" fill="#f3fdff" />
+      <g transform="translate(0 -12)">
+        <g className={styles.wave}>
+          {[0, 10, 20].map((depth) => (
+            <g key={depth} className={styles.band}>
+              {Array.from({ length: 10 }, (_, j) => {
+                const i = depth + j
+                return <path key={i} opacity={0.35 + i / 47} strokeWidth={i === 29 ? 2 : 1} d={strand(i)} />
+              })}
+              {depth !== 10 && (
+                <g className={styles.packet} style={{ offsetPath: `path("${strand(depth + 5)}")` }}>
+                  <Beacon color={depth === 0 ? orange : '#58ecff'} />
+                </g>
+              )}
+            </g>
+          ))}
         </g>
       </g>
     )
   }
   if (shape === 'phone') {
     return (
-      <g transform="translate(-12 33) rotate(-24 180 110)">
-        {Array.from({ length: 26 }, (_, i) => (
-          <ellipse
-            key={i}
-            cx={95 + i * 6.9}
-            cy={110}
-            rx={12 + i * 1.68}
-            ry={18 + i * 2.95}
-            strokeWidth={i === 25 ? 2 : 1.1}
-            opacity={0.96 - i * 0.02}
-          />
-        ))}
-        <circle cx="72" cy="110" r="5" fill="#d2fff5" />
-        <path d="M72 110h270" stroke="#aaffef" strokeDasharray="2 5" />
-        <ellipse
-          className={styles.ripple}
-          cx="95"
-          cy="110"
-          rx="12"
-          ry="18"
-          opacity="0"
-          stroke="#edfff9"
-          strokeWidth="2.4"
-          vectorEffect="non-scaling-stroke"
-        />
+      <g transform="translate(-12 32) rotate(-24 180 110)">
+        <g className={styles.aperture}>
+          <g className={styles.cone}>
+            {Array.from({ length: 26 }, (_, i) => (
+              <ellipse
+                key={i}
+                cx={95 + i * 6.9}
+                cy={110}
+                rx={12 + i * 1.68}
+                ry={18 + i * 2.95}
+                strokeWidth={i === 25 ? 2 : 1.1}
+                opacity={0.96 - i * 0.02}
+              />
+            ))}
+            <path d="M72 110h270" stroke="#aaffef" strokeDasharray="2 5" />
+            {['#e9fff9', '#71ffe2'].map((stroke) => (
+              <ellipse
+                key={stroke}
+                className={styles.ripple}
+                cx="95"
+                cy="110"
+                rx="12"
+                ry="18"
+                opacity="0"
+                stroke={stroke}
+                strokeWidth="2.2"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+            <g transform="translate(72 110)">
+              <g className={styles.beam}>
+                <path d="M-33 0H0" stroke={orange} strokeWidth="1.7" />
+                <Beacon />
+              </g>
+              <Beacon />
+            </g>
+          </g>
+        </g>
       </g>
     )
   }
   return (
     <g transform="translate(180 110) rotate(-7) scale(.91)">
       {[-40, 0, 40].map((layer, n) => (
-        <g key={layer} transform={`translate(0 ${layer})`} className={styles.layer}>
-          {Array.from({ length: 10 }, (_, i) => (
-            <path
-              key={i}
-              opacity={0.97 - 0.055 * i}
-              transform={`translate(0 ${i * 1.5})`}
-              fill={i === 0 ? '#283c856b' : undefined}
-              strokeWidth={i === 0 ? 2 : 0.85}
-              d="M-111 -13 -14 -56 Q0 -62 14 -56 L111 -13 Q125 -6 111 1 L14 44 Q0 50 -14 44 L-111 1 Q-125 -6 -111 -13Z"
-            />
-          ))}
-          <circle cx={n === 1 ? -80 : 80} cy="15" r="3.5" fill="white" />
+        <g key={layer} transform={`translate(0 ${layer})`} className={styles.deck}>
+          <g className={styles.unfold}>
+            <g className={styles.layer}>
+              {Array.from({ length: 10 }, (_, i) => (
+                <path
+                  key={i}
+                  opacity={0.97 - 0.055 * i}
+                  transform={`translate(0 ${i * 1.5})`}
+                  fill={i === 0 ? '#283c856b' : undefined}
+                  strokeWidth={i === 0 ? 2 : 0.85}
+                  d={plate}
+                />
+              ))}
+              <path
+                className={styles.trace}
+                d={plate}
+                stroke={n === 1 ? orange : '#ecfaff'}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                pathLength="100"
+                strokeDasharray="7 93"
+              />
+              <g transform={`translate(${n === 1 ? -80 : 80} 15) scale(.75)`}>
+                <Beacon color={n === 1 ? orange : '#e1f2ff'} />
+              </g>
+            </g>
+          </g>
         </g>
       ))}
     </g>

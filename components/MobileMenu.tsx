@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { nav, site } from '@/lib/content'
-import { WaveIcon } from './ui'
+import { BrandMark } from './ui'
 import styles from './MobileMenu.module.css'
 
 function ToggleLines() {
@@ -47,7 +47,9 @@ export default function MobileMenu() {
         aria-controls={id}
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={() => {
+        onClick={(event) => {
+          // WebKit can open the dialog without first focusing the tapped button.
+          event.currentTarget.focus({ preventScroll: true })
           dialog.current?.showModal()
           setOpen(true)
         }}
@@ -63,14 +65,14 @@ export default function MobileMenu() {
           // A queued close event can arrive after a second tap has reopened the menu.
           if (dialog.current?.open) return
           setOpen(false)
-          if (document.activeElement === document.body) trigger.current?.focus({ preventScroll: true })
+          const focused = document.activeElement
+          if (!focused || focused === document.body || dialog.current?.contains(focused)) {
+            trigger.current?.focus({ preventScroll: true })
+          }
         }}
       >
         <div className={styles.top}>
-          <span>
-            <WaveIcon />
-            {site.name}
-          </span>
+          <BrandMark />
           <button
             type="button"
             className={`icon-button ${styles.toggle}`}

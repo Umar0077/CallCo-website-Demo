@@ -1,9 +1,8 @@
 'use client'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, useRef } from 'react'
-import Image from 'next/image'
 import { Pause, Play } from 'lucide-react'
-import { site } from '@/lib/content'
+import { BrandMark } from './ui'
 import { revealSections } from './reveals'
 import './motion.css'
 
@@ -41,16 +40,8 @@ export function Intro() {
         <i />
       </div>
       <div className="intro-logo">
-        <Image src="/callco.png" alt={site.name} width={196} height={196} sizes="196px" />
+        <BrandMark />
       </div>
-      <div aria-label="CallCo" className="intro-title">
-        {Array.from('CallCo').map((c, i) => (
-          <span key={i} aria-hidden style={{ animationDelay: 0.65 + i * 0.055 + 's' }}>
-            {c}
-          </span>
-        ))}
-      </div>
-      <p>Powered by {site.partner}</p>
       <button type="button" onClick={endIntro}>
         Skip intro
       </button>
@@ -93,15 +84,30 @@ export function Motion() {
     let stopDesktop: (() => void) | undefined
     let stopReveals: (() => void) | undefined
     let revision = 0
+    // A route can still be hydrating when the layout becomes interactive.
+    // Pause the actual loops without mutating attributes on server-rendered nodes.
+    const backgrounds = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        for (const loop of target.getAnimations({ subtree: true })) {
+          if (loop.effect?.getTiming().iterations !== Infinity) continue
+          if (isIntersecting && loop.playState === 'paused') loop.play()
+          else if (!isIntersecting && loop.playState === 'running') loop.pause()
+        }
+      }
+    })
     function setup() {
       const id = ++revision
       stopDesktop?.()
       stopDesktop = undefined
+      backgrounds.disconnect()
       if (media.matches || document.documentElement.hasAttribute(flag)) {
         stopReveals?.()
         stopReveals = undefined
         return
       }
+      document
+        .querySelectorAll('footer, .hero, .closer, .service-intro, .service-list article, .career-stage')
+        .forEach((section) => backgrounds.observe(section))
       stopReveals ??= revealSections()
       if (desktop.matches) {
         void import('./animate').then(({ animateDesktop }) => {
@@ -109,19 +115,7 @@ export function Motion() {
         })
       }
     }
-    const backgrounds = new IntersectionObserver((entries) => {
-      for (const entry of entries) entry.target.toggleAttribute('data-offscreen', !entry.isIntersecting)
-    })
-    const frame = requestAnimationFrame(() => {
-      document
-        .querySelectorAll(
-          'footer, .hero, .closer, .process, .page > header, .service-intro, .service-list article, .career-stage',
-        )
-        .forEach((section) => {
-          backgrounds.observe(section)
-        })
-      setup()
-    })
+    const frame = requestAnimationFrame(setup)
     document.addEventListener('callco-motion', setup)
     media.addEventListener('change', setup)
     desktop.addEventListener('change', setup)

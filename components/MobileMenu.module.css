@@ -100,7 +100,6 @@
   }
 }
 .top,
-.top > span,
 .email,
 .links a {
   display: flex;
@@ -109,14 +108,9 @@
 }
 .top {
   justify-content: space-between;
-  color: #c5d9e8;
-  font-size: 12px;
-  font-weight: 550;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
 }
-.top svg {
-  color: #9aebde;
+.top > span {
+  width: 100px;
 }
 .links {
   display: grid;

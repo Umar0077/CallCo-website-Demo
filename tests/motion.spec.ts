@@ -2,6 +2,39 @@ import { expect, test } from '@playwright/test'
 
 test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } })
 
+test('the new wordmark fits the navigation and live waves respect motion settings', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('callco-intro', 'seen')
+    Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 })
+    Object.defineProperty(navigator, 'deviceMemory', { value: 8 })
+  })
+  await page.goto('/')
+  const logo = page.locator('.brand-mark img')
+  await expect(logo).toHaveCount(4)
+  await expect.poll(() => logo.evaluateAll((images) => images.every((image) =>
+    image instanceof HTMLImageElement && image.naturalWidth === 600 && image.naturalHeight === 400,
+  ))).toBe(true)
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const bar = await page.locator('.bar').boundingBox()
+    const mark = await page.locator('.bar > .brand .brand-mark').boundingBox()
+    const action = await page.locator('.bar .action').boundingBox()
+    expect(mark!.y).toBeGreaterThan(bar!.y)
+    expect(mark!.y + mark!.height).toBeLessThan(bar!.y + bar!.height)
+    expect(mark!.x + mark!.width).toBeLessThan(action!.x)
+  }
+  const wave = page.locator('.voice-wave')
+  await expect(wave).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(wave).toBeHidden()
+  await expect(page.locator('.hero > .signal')).toBeVisible()
+  await expect(page.locator('.spin-headset')).toBeHidden()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(wave).toBeVisible()
+  await page.getByLabel('Pause motion').click()
+  await expect(wave).toBeHidden()
+})
+
 test('hover keeps the CTA and tilt container stable, and a page change resets scroll', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('callco-intro', 'seen'))
   await page.goto('/')

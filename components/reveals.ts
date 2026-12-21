@@ -28,6 +28,21 @@ export function revealSections() {
           continue
         }
         if (boundingClientRect.top < innerHeight * 0.84 || target.matches(':focus-within')) continue
+        if (target.getAttribute('data-reveal') === 'sequence') {
+          // Leave the link hit area stationary while the copy settles above it.
+          Array.from(target.children).forEach((child, index) => {
+            const enter = child.animate(
+              [
+                { opacity: 0.35, transform: child.matches('a') ? 'none' : 'translateY(28px)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              { duration: 560, delay: index * 90, fill: 'backwards', easing: 'cubic-bezier(.2,.75,.25,1)' },
+            )
+            animations.add(enter)
+            enter.onfinish = () => animations.delete(enter)
+          })
+          continue
+        }
         const photo = target.hasAttribute('data-photo')
         const tile = target.hasAttribute('data-stagger')
         const art = target.classList.contains('service-visual')

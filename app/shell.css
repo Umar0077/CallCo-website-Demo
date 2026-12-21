@@ -117,34 +117,29 @@
   align-items: center;
   width: max-content;
 }
-.brand > span {
+.brand {
+  width: 110px;
+}
+/* Frame the 416 × 226 artwork in its original 600 × 400 canvas. */
+.brand-mark {
   display: block;
   position: relative;
   overflow: hidden;
-  width: 42px;
-  height: 56px;
+  width: 100%;
+  aspect-ratio: 416 / 226;
+  filter: url(#wordmark);
 }
-.brand img {
+.brand-mark img {
   position: absolute;
   max-width: none;
-  width: 200%;
+  width: 144.23%;
   height: auto;
-  top: -1%;
-  left: -50%;
-}
-.brand strong {
-  font-weight: 680;
-  font-size: 31px;
-  letter-spacing: -0.06em;
-  line-height: 1;
-  margin-left: 8px;
-}
-.brand strong span {
-  color: #39ceff;
+  top: -38.05%;
+  left: -22.12%;
 }
 .footer-grid a.full-logo {
-  width: 165px;
-  margin: -12px 0 8px -9px;
+  width: min(182px, 100%);
+  margin: 0 0 20px;
 }
 .bar > nav {
   position: relative;
@@ -251,10 +246,10 @@
 }
 @keyframes brand-turn {
   35% {
-    transform: rotate(-10deg) scale(1.1);
+    transform: rotate(-3deg) scale(1.065);
   }
   68% {
-    transform: rotate(5deg) scale(1.04);
+    transform: rotate(1.5deg) scale(1.025);
   }
 }
 @keyframes talk-shine {
@@ -279,6 +274,14 @@
 }
 .bar.compact .bar-glass {
   transform: scale(var(--bar-scale), 0.85);
+}
+@media (min-width: 761px) {
+  .bar.compact .brand-mark {
+    scale: 0.88;
+  }
+  .bar .brand-mark {
+    transition: scale 0.41s var(--ease);
+  }
 }
 @media (min-width: 981px) {
   .bar.compact > .brand {
@@ -388,13 +391,8 @@ footer a:hover,
   .bar.compact .bar-glass {
     transform: none;
   }
-  .brand > span {
-    width: 31px;
-    height: 42px;
-  }
-  .brand strong {
-    font-size: 24px;
-    margin-left: 4px;
+  .brand {
+    width: 90px;
   }
   .bar .action {
     font-size: 13px;
@@ -437,8 +435,5 @@ footer a:hover,
   }
   .bar .action {
     padding: 0 10px;
-  }
-  .brand strong {
-    font-size: 22px;
   }
 }

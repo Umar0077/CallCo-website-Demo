@@ -1,11 +1,35 @@
 .hero {
+  --cue: 0s;
   position: relative;
   overflow: hidden;
   isolation: isolate;
   background:
+    radial-gradient(ellipse 27% 42% at 92% 28%, #f5831921, transparent 90%),
     radial-gradient(ellipse 34% 47% at 76% 51%, #11458b99 0, #102a5375 47%, transparent 100%),
     radial-gradient(ellipse 60% 85% at 85% 25%, #0e203c, transparent 87%),
     linear-gradient(145deg, #080c15 4%, #070c18 78%, #0b1526);
+}
+[data-intro] .hero {
+  --cue: 1.28s;
+}
+.voice-wave {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 23%;
+  right: 0;
+  width: 66%;
+  height: 57%;
+  mask-image: linear-gradient(90deg, transparent 15%, #0002 27%, black 42%);
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .voice-wave[data-ready] {
+    visibility: visible;
+  }
+  html:not([data-paused]) .hero:has(.voice-wave[data-ready]) > .signal {
+    display: none;
+  }
 }
 .hero:before {
   content: '';
@@ -46,6 +70,48 @@
   width: 100%;
   height: 100%;
 }
+.spin-headset {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  right: max(var(--gutter), calc(50% - 820px));
+  bottom: max(13%, 82px);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #10243bc4;
+  border: 1px solid #8bd7ff6b;
+  color: #aeecff;
+  place-items: center;
+  transition: background .3s, color .3s;
+}
+.core[data-renderer='webgl'] + .spin-headset {
+  display: grid;
+  animation: lead-arrive .5s var(--ease) backwards;
+}
+.spin-headset:is(:hover, :focus-visible) {
+  color: #101827;
+  background: #ffb661;
+}
+.spin-headset::before {
+  content: attr(aria-label);
+  position: absolute;
+  right: calc(100% + 10px);
+  border-radius: 24px;
+  background: #071321e8;
+  padding: 5px 12px;
+  color: white;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 5px 0;
+  transition: opacity .2s, translate .32s var(--ease);
+}
+.spin-headset:is(:hover, :focus-visible)::before {
+  opacity: 1;
+  translate: 0;
+}
 .hero-inner {
   display: flex;
   align-items: center;
@@ -63,9 +129,19 @@
   gap: 14px;
   margin-bottom: clamp(22px, 2vw, 38px);
 }
-.hero-id svg {
-  color: var(--cyan);
-  filter: drop-shadow(0 0 10px #05c8f75e);
+.voice-meter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 32px;
+}
+.voice-meter > span {
+  width: 2px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.hero-id .voice-meter {
+  color: #ffa049;
 }
 .hero-id i {
   height: 13px;
@@ -82,6 +158,11 @@
   display: block;
   width: max-content;
   padding-right: 0.045em;
+}
+.hero h1 .ink {
+  background-image: linear-gradient(101deg, #ffcf86, #ff9a32 48%, #ff802e);
+  padding-bottom: .05em;
+  margin-bottom: -.05em;
 }
 .hero .lead {
   max-width: 28em;
@@ -124,9 +205,99 @@
   background: var(--cyan);
   box-shadow: 0 0 12px var(--cyan);
 }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .hero h1 span {
+    transform-origin: 20% 90%;
+    animation: lift-line .82s var(--ease) calc(var(--cue) + var(--line-delay, 0s)) backwards;
+  }
+  .hero h1 span:nth-child(2) { --line-delay: .095s; }
+  .hero h1 span:nth-child(3) { --line-delay: .19s; }
+  html:not([data-paused]) .hero .core {
+    animation: headset-arrive 1s var(--ease) var(--cue) backwards;
+  }
+  html:not([data-paused]) .hero .core[data-renderer='poster'] img {
+    animation: headset-idle 5s ease-in-out infinite alternate;
+  }
+  html:not([data-paused]) .hero .lead {
+    animation: lead-arrive .65s var(--ease) calc(var(--cue) + .31s) backwards;
+  }
+  html:not([data-paused]) .hero-id .voice-meter > span {
+    animation: meter .83s ease-in-out var(--beat, 0s) infinite alternate;
+  }
+  .hero-id .voice-meter > span:nth-child(2n) { --beat: -.33s; }
+  .hero-id .voice-meter > span:nth-child(3n) { --beat: -.62s; }
+  .hero-id .voice-meter > span:nth-child(5) { --beat: -.94s; }
+  .hero .action {
+    overflow: clip;
+  }
+  .hero .action::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translateX(-105%);
+    background: linear-gradient(110deg, transparent 18%, #fff6, transparent 70%);
+  }
+  html:not([data-paused]) .hero .action:is(:hover, :focus-visible)::before {
+    animation: talk-shine .74s var(--ease);
+  }
+}
+@keyframes lift-line {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 90%);
+    transform: perspective(850px) rotateX(-38deg) translateY(.56em);
+  }
+  to {
+    clip-path: inset(-.08em);
+    transform: perspective(850px) rotateX(0) translateY(0);
+  }
+}
+@keyframes lead-arrive {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes headset-arrive {
+  from { opacity: 0; scale: .75; rotate: 12deg; }
+  68% { opacity: 1; scale: 1.025; rotate: -1deg; }
+}
+@keyframes headset-idle {
+  from { transform: translateY(-.8%); }
+  to { transform: translateY(1.1%); }
+}
+@keyframes meter {
+  0%, 100% { transform: scaleY(.5); }
+  36% { transform: scaleY(1.05); }
+  55% { transform: scaleY(.68); }
+  78% { transform: scaleY(.93); }
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 981px) and (prefers-reduced-motion: no-preference) {
+    html:not([data-paused]) .hero .core {
+      animation: headset-arrive 1s var(--ease) var(--cue) backwards, headset-exit linear both;
+      animation-timeline: auto, --hero;
+      animation-range: normal, exit 0% exit 100%;
+    }
+    html:not([data-paused]) .voice-wave {
+      animation: signal-exit linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes headset-exit {
+  to { transform: translate(-45%, -38%) rotate(11deg) scale(.84); }
+}
+@keyframes signal-exit {
+  to { transform: translateY(-20%) scaleY(1.4); }
+}
 @media (min-width: 1940px) {
   .hero .core {
     left: calc(50% + 480px);
+  }
+  .voice-wave {
+    width: min(66%, 1600px);
+    left: calc(50% - 310px);
+    mask-image: linear-gradient(90deg, transparent 6%, black 38% 77%, transparent);
   }
 }
 @media (min-width: 981px) and (max-height: 800px) {
@@ -164,6 +335,13 @@
   }
 }
 @media (max-width: 760px) {
+  .voice-wave {
+    width: 100%;
+    top: auto;
+    bottom: 68px;
+    height: 80vw;
+    mask-image: none;
+  }
   .hero > .signal {
     animation: signal-drift 6s ease-in-out infinite alternate;
   }
@@ -189,7 +367,7 @@
     letter-spacing: 0.12em;
     margin-bottom: 16px;
   }
-  .hero-id svg {
+  .hero-id .voice-meter {
     width: 26px;
   }
   .hero .lead {

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import wordmark from '@/public/callco.png'
 import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -23,41 +24,27 @@ export function TextLink({ href, children }: LinkProps) {
 export function Label({ children }: { children: ReactNode }) {
   return <p className="eyebrow">{children}</p>
 }
+export function BrandMark() {
+  return (
+    <span className="brand-mark">
+      <Image src={wordmark} alt="CallCo by Bali Tech" unoptimized loading="eager" />
+    </span>
+  )
+}
+
 export function Logo({ full = false }: { full?: boolean }) {
   return (
     <Link href="/" aria-label="CallCo BPO home" className={full ? 'full-logo' : 'brand'}>
-      <span>
-        <Image
-          src="/callco.png"
-          alt="CallCo BPO, powered by Bali Tech"
-          width={600}
-          height={600}
-          sizes={full ? '165px' : '84px'}
-        />
-      </span>
-      {!full && (
-        <strong aria-hidden>
-          Call<span>Co</span>
-        </strong>
-      )}
+      <BrandMark />
     </Link>
   )
 }
 export function WaveIcon() {
   return (
-    <svg
-      aria-hidden="true"
-      width="32"
-      height="24"
-      viewBox="0 0 32 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.3"
-      strokeLinecap="round"
-    >
-      {[4, 10, 18, 12, 22, 14, 8, 4].map((v, i) => (
-        <path key={i} d={'M' + (2 + i * 4) + ' ' + (12 - v / 2) + 'v' + v} />
+    <span className="voice-meter" aria-hidden="true">
+      {[6, 12, 20, 14, 24, 16, 10, 6].map((height, i) => (
+        <span key={i} style={{ height }} />
       ))}
-    </svg>
+    </span>
   )
 }

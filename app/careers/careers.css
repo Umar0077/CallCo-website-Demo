@@ -158,9 +158,6 @@
   html:not([data-paused]) .career-wave i {
     animation: career-beat 0.8s ease-in-out infinite alternate;
   }
-  .career-stage[data-offscreen] i {
-    animation-play-state: paused !important;
-  }
   html:not([data-paused]) .career-hero .action:is(:hover, :focus-visible)::before {
     animation: career-glint 0.75s var(--ease);
   }

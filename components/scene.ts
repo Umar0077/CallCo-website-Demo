@@ -106,7 +106,7 @@ export function startScene(el: HTMLDivElement, context: WebGL2RenderingContext, 
       const dot = new T.Group()
       dot.add(new T.Mesh(new T.SphereGeometry(0.029, 16, 12), new T.MeshBasicMaterial({ color: 0xceffff })))
       flare(dot, 0.44, 0, 0, 0, 1)
-      tracks.push({ dot, curve, speed: i ? -0.012 : 0.014, phase })
+      tracks.push({ dot, curve, speed: i ? -0.042 : 0.052, phase })
       routes.add(dot)
     }
   }
@@ -165,15 +165,21 @@ export function startScene(el: HTMLDivElement, context: WebGL2RenderingContext, 
     veryLateFrames = 0,
     progress = Math.min(1, Math.max(0, scrollY / innerHeight)),
     targetProgress = progress,
+    turn = 1,
     ripple = 0,
     targetRipple = 0
   const pointer = (e: PointerEvent) => {
     if (!running || e.pointerType === 'touch') return
-    targetX = (e.clientX / innerWidth - 0.58) * 0.4
-    targetY = (e.clientY / innerHeight - 0.5) * 0.32
+    targetX = (e.clientX / innerWidth - 0.58) * 0.68
+    targetY = (e.clientY / innerHeight - 0.5) * 0.48
     activeUntil = performance.now() + 640
     if (e.clientX > innerWidth * 0.55)
       targetRipple = Math.min(0.032, Math.hypot(e.movementX, e.movementY) * 0.002)
+  }
+  function spin() {
+    if (turn < 1) return
+    turn = 0
+    activeUntil = performance.now() + 1800
   }
   function draw(now: number) {
     if (!running) return
@@ -211,18 +217,22 @@ export function startScene(el: HTMLDivElement, context: WebGL2RenderingContext, 
     targetRipple *= Math.exp(-7 * dt)
     for (const uniform of reflections) uniform.value = ripple
     progress += (targetProgress - progress) * (1 - Math.exp(-7 * dt))
+    // Pull the camera back as the microphone swings toward the viewer.
+    turn = Math.min(1, turn + dt / 1.7)
+    const orbit = turn * turn * (3 - 2 * turn)
+    const lift = Math.sin(Math.PI * orbit)
     model.rotation.set(
-      0.12 + y + Math.sin(t * 0.36) * 0.04,
-      -0.935 + x + 0.082 * Math.sin(t * 0.47) + progress * 0.57,
-      -0.24 + 0.024 * Math.sin(t * 0.55) - progress * 0.26,
+      0.12 + y + Math.sin(t * 0.58) * 0.065 - lift * 0.18,
+      -0.935 + x + 0.16 * Math.sin(t * 0.56) + progress * 0.57 + Math.PI * 2 * orbit,
+      -0.24 + 0.042 * Math.sin(t * 0.72) - progress * 0.26 + lift * 0.31,
       'YXZ',
     )
     model.position.set(0.05, 0.08 + 0.064 * Math.sin(0.87 * t) + progress * 0.38, 0)
-    routes.rotation.set(0.08 + y * 0.7, x * 0.7, 0.018 * Math.sin(t * 0.6) + progress * 0.51)
+    routes.rotation.set(0.08 + y * 0.7, x * 0.7, 0.1 * Math.sin(t * 0.6) + progress * 0.51 - lift * 0.4)
     for (const { dot, curve, speed, phase } of tracks)
       curve.getPointAt((((phase + t * speed) % 1) + 1) % 1, dot.position)
     particles.rotation.z = t * 0.006
-    camera.position.z = 9.15 + progress * 1.45
+    camera.position.z = 9.15 + progress * 1.45 + lift * 1.55
     renderer.render(scene, camera)
     frame = requestAnimationFrame(draw)
   }
@@ -258,7 +268,7 @@ export function startScene(el: HTMLDivElement, context: WebGL2RenderingContext, 
     // Keep the poster visible until the first real frame has been drawn.
     el.appendChild(canvas)
     window.addEventListener('pointermove', pointer, { passive: true })
-    return { setRunning, dispose }
+    return { setRunning, dispose, spin }
   } catch (error) {
     dispose()
     throw error

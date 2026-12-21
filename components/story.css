@@ -144,12 +144,6 @@
       animation: process-highlight linear both;
       animation-timeline: --step;
     }
-    .process[data-offscreen] .process-traces,
-    .process[data-offscreen] li::after,
-    .process[data-offscreen] .step-number::before,
-    .process[data-offscreen] .step-copy::before {
-      animation-play-state: paused !important;
-    }
   }
 }
 @keyframes process-drift {
@@ -412,11 +406,7 @@
       animation-timeline: --recruit;
     }
   }
-  .recruit .eyebrow path {
-    transform-origin: center;
-    transform-box: fill-box;
-  }
-  html:not([data-paused]) .recruit:focus-within .eyebrow path {
+  html:not([data-paused]) .recruit:focus-within .voice-meter > span {
     animation: voice-level 0.54s ease-in-out var(--beat, 0ms) 3;
   }
   html:not([data-paused]) .recruit .action:focus-visible::before {
@@ -429,20 +419,20 @@
     html:not([data-paused]) .recruit:is(:hover, :focus-within) img {
       scale: 1.036;
     }
-    html:not([data-paused]) .recruit:hover .eyebrow path {
+    html:not([data-paused]) .recruit:hover .voice-meter > span {
       animation: voice-level 0.54s ease-in-out var(--beat, 0ms) 3;
     }
     html:not([data-paused]) .recruit .action:hover::before {
       animation: recruit-shine 0.72s var(--ease);
     }
   }
-  .recruit .eyebrow path:nth-child(2n) {
+  .recruit .voice-meter > span:nth-child(2n) {
     --beat: 95ms;
   }
-  .recruit .eyebrow path:nth-child(3n) {
+  .recruit .voice-meter > span:nth-child(3n) {
     --beat: 180ms;
   }
-  .recruit .eyebrow path:nth-child(5n) {
+  .recruit .voice-meter > span:nth-child(5n) {
     --beat: 255ms;
   }
 }
@@ -502,6 +492,7 @@
 }
 .closing-rings i:nth-child(2) {
   --turn: -13deg;
+  border-color: #ff993970;
   inset: 4%;
   animation-delay: -3s;
 }
@@ -521,6 +512,10 @@
   box-shadow: 0 0 20px #02ebff;
   border-radius: 50%;
   transform: rotateX(-72deg);
+}
+.closing-rings i:nth-child(2):after {
+  background: #ffb460;
+  box-shadow: 0 0 20px #ff922e;
 }
 @keyframes open-channel {
   to {

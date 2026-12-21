@@ -1,21 +1,29 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
+import { Rotate3d } from 'lucide-react'
+import { voiceWave } from './voiceWave'
 export default function Core() {
   const ref = useRef<HTMLDivElement>(null)
+  const waveRef = useRef<HTMLCanvasElement>(null)
+  const spinRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const el = ref.current!
+    const spinButton = spinRef.current!
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const desktop = matchMedia('(min-width:981px) and (pointer:fine) and (hover:hover)')
     const device = navigator as Navigator & {
       deviceMemory?: number
       connection?: { saveData?: boolean; effectiveType?: string }
     }
-    let unavailable =
+    const constrained =
       (device.deviceMemory ?? 8) <= 2 ||
       (device.hardwareConcurrency || 8) <= 2 ||
       !!device.connection?.saveData ||
       /2g/.test(device.connection?.effectiveType ?? '')
+    const hero = el.closest<HTMLElement>('.hero')
+    const wave = hero && !constrained ? voiceWave(waveRef.current!, hero) : undefined
+    let unavailable = constrained
     let alive = true,
       visible = false,
       scrolling = false,
@@ -47,6 +55,9 @@ export default function Core() {
         gl = undefined
       }
       el.dataset.renderer = 'poster'
+    }
+    function spin() {
+      scene?.spin()
     }
     function fallback() {
       unavailable = true
@@ -111,6 +122,10 @@ export default function Core() {
     }
     function update() {
       clearTimeout(startTimer)
+      wave?.setRunning(
+        visible && !scrolling && !document.hidden && !reduced.matches &&
+          !document.documentElement.hasAttribute('data-paused'),
+      )
       if (!allowed()) return release()
       if (scene) scene.setRunning(canRun())
       else {
@@ -119,11 +134,12 @@ export default function Core() {
       }
     }
     function scroll() {
-      if (unavailable || (!visible && !scrolling)) return
+      if ((!wave && unavailable) || (!visible && !scrolling)) return
       if (!scrolling) {
         scrolling = true
         clearTimeout(startTimer)
         scene?.setRunning(false)
+        wave?.setRunning(false)
       }
       clearTimeout(settleTimer)
       settleTimer = window.setTimeout(() => {
@@ -137,8 +153,8 @@ export default function Core() {
     })
     observer.observe(el)
     update()
-    const hero = el.closest<HTMLElement>('.hero')
     hero?.addEventListener('click', activate)
+    spinButton.addEventListener('click', spin)
     reduced.addEventListener('change', update)
     desktop.addEventListener('change', update)
     document.addEventListener('callco-motion', update)
@@ -150,7 +166,9 @@ export default function Core() {
       clearTimeout(startTimer)
       clearTimeout(settleTimer)
       observer.disconnect()
+      wave?.dispose()
       hero?.removeEventListener('click', activate)
+      spinButton.removeEventListener('click', spin)
       reduced.removeEventListener('change', update)
       desktop.removeEventListener('change', update)
       document.removeEventListener('callco-motion', update)
@@ -161,15 +179,21 @@ export default function Core() {
     }
   }, [])
   return (
-    <div className="core" ref={ref} aria-hidden="true">
-      <Image
-        src="/images/core.webp"
-        alt=""
-        fetchPriority="high"
-        loading="eager"
-        fill
-        sizes="(max-width:760px) 110vw, (min-width:1940px) 1140px, 61vw"
-      />
-    </div>
+    <>
+      <canvas ref={waveRef} className="voice-wave" aria-hidden="true" />
+      <div className="core" ref={ref} aria-hidden="true">
+        <Image
+          src="/images/core.webp"
+          alt=""
+          fetchPriority="high"
+          loading="eager"
+          fill
+          sizes="(max-width:760px) 110vw, (min-width:1940px) 1140px, 61vw"
+        />
+      </div>
+      <button className="spin-headset" ref={spinRef} type="button" aria-label="Spin headset">
+        <Rotate3d size={21} aria-hidden />
+      </button>
+    </>
   )
 }
