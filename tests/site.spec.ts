@@ -1,10 +1,17 @@
 import { test, expect } from '@playwright/test'
 import data from '../content/site.json'
-const pages = ['/', '/about', '/services', '/campaigns', '/careers', '/contact', '/privacy', '/terms']
+import { posts } from '../lib/blog'
+
+const pages = [
+  '/', '/about', '/services', '/campaigns', '/careers', '/blog',
+  ...posts.map((post) => '/blog/' + post.slug),
+  '/contact', '/privacy', '/terms',
+]
 test('site routes, responsive layouts, metadata, contact links and visual fallbacks', async ({
   page,
   request,
 }) => {
+  test.setTimeout(120000)
   const errors: string[] = [],
     titles = new Set()
   const hashes = new Set<string>(),
@@ -18,6 +25,8 @@ test('site routes, responsive layouts, metadata, contact links and visual fallba
     expect(r?.status()).toBe(200)
     expect(r?.headers()['x-content-type-options']).toBe('nosniff')
     await expect(page.locator('h1')).toHaveCount(1)
+    const article = posts.find((post) => path === '/blog/' + post.slug)
+    if (article) await expect(page.locator('h1')).toContainText(article.title)
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.{30}/)
     const canonical = await page.locator('link[rel=canonical]').getAttribute('href')
     expect(new URL(canonical!).pathname).toBe(path)
@@ -64,7 +73,9 @@ test('site routes, responsive layouts, metadata, contact links and visual fallba
   expect([...hashes].filter((h) => !ids.has(h))).toEqual([])
   expect(errors).toEqual([])
   const sitemap = await request.get('/sitemap.xml')
-  expect((await sitemap.text()).match(/<loc>/g)?.length).toBe(pages.length)
+  expect(sitemap.ok()).toBeTruthy()
+  const locations = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
+  expect(locations.map(([, href]) => new URL(href).pathname).sort()).toEqual([...pages].sort())
   expect((await request.get('/robots.txt')).ok()).toBeTruthy()
 })
 test('mobile navigation, campaign filters, search and inquiry context', async ({ page }) => {

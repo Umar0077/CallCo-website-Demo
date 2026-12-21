@@ -12,10 +12,14 @@ export type Job = {
   verified: boolean
 }
 export const site = { ...data, jobs: data.jobs as Job[] }
-export const nav = ['Home', 'About', 'Services', 'Campaigns', 'Careers', 'Contact'].map((label) => ({
+export const nav = ['Home', 'About', 'Services', 'Campaigns', 'Careers', 'Blog', 'Contact'].map((label) => ({
   label,
   href: label === 'Home' ? '/' : '/' + label.toLowerCase(),
 }))
+export function navCurrent(path: string, href: string): 'page' | 'location' | undefined {
+  if (path === href) return 'page'
+  if (href !== '/' && path.startsWith(href + '/')) return 'location'
+}
 export const phoneLink = (value: string) => 'tel:' + value.replace(/\s/g, '')
 export const whatsapp = 'https://wa.me/' + site.phones[0].replace(/\D/g, '')
 export const emailLink = 'mailto:' + site.email

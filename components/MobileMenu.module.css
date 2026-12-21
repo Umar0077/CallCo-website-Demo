@@ -164,6 +164,14 @@
   color: #9edff5;
   overflow-wrap: anywhere;
 }
+@media (max-height: 600px) {
+  .panel[open] {
+    gap: 14px;
+  }
+  .links a {
+    padding-block: 6px;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .toggle[aria-expanded='false']:hover .lines i:nth-child(2) {
     transform: scaleX(1);
@@ -195,6 +203,9 @@
   }
   .links a:nth-child(6) {
     --delay: 175ms;
+  }
+  .links a:nth-child(7) {
+    --delay: 210ms;
   }
 }
 @keyframes link-in {

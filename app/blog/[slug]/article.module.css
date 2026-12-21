@@ -1,0 +1,179 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0,1.14fr) minmax(0,1fr);
+  align-items: center;
+  gap: 6%;
+  padding-block: clamp(150px, 11vw, 200px) clamp(44px, 4.2vw, 84px);
+}
+.back, .copy {
+  display: inline-flex;
+  gap: 11px;
+  align-items: center;
+  color: #a5dff7;
+  font-weight: 510;
+  font-size: .94rem;
+  min-height: 44px;
+  transition: color .22s;
+}
+.back:hover, .copy:hover { color: white; }
+.back svg, .copy svg { transition: transform .33s var(--ease); }
+.back:is(:hover,:focus-visible) svg { transform: translateX(-4px); }
+.copy:hover svg { transform: rotate(-21deg); }
+.head h1 {
+  font-size: clamp(2.95rem, 4.7vw, 5.6rem);
+  margin: 18px 0 26px;
+  text-wrap: pretty;
+  line-height: 1.055;
+}
+.head h1 + div { font-size: 1rem; }
+.cover {
+  position: relative;
+  border-radius: clamp(15px, 1.7vw, 28px);
+  overflow: hidden;
+  aspect-ratio: 1.55;
+}
+.cover > span {
+  transition: scale .7s var(--ease);
+}
+.cover:hover > span { scale: 1.04; }
+.layout {
+  max-width: 1240px;
+  display: grid;
+  grid-template-columns: minmax(208px, 24%) minmax(0, 735px);
+  gap: clamp(48px, 7.5vw, 122px);
+  align-items: start;
+  padding-block: clamp(58px,6vw,105px) var(--space);
+}
+.tools {
+  position: sticky;
+  top: 130px;
+}
+.toggle { display: none; }
+.tools nav p {
+  font-weight: 580;
+  font-size: 1.14rem;
+  letter-spacing: -.03em;
+}
+.progress {
+  height: 2px;
+  background: var(--line);
+  margin: 18px 0 12px;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg,#059eff,#6de6ff);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.tools a {
+  display: block;
+  color: var(--muted);
+  line-height: 1.48;
+  padding-block: 11px;
+  transition: color .23s ease, translate .25s var(--ease);
+}
+.tools a:is(:hover,:focus-visible) { color: white; }
+.tools a[aria-current] {
+  color: #69deff;
+  translate: 6px 0;
+}
+.copy {
+  margin-top: 24px;
+  padding-inline: 17px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+}
+.tools input {
+  display: block;
+  background: var(--deep);
+  width: 100%;
+  border-radius: 6px;
+  margin-top: 12px;
+  padding: 8px;
+}
+.body {
+  color: #c3cddb;
+  font-size: clamp(1.08rem,1.29vw,1.27rem);
+  line-height: 1.8;
+  letter-spacing: -.01em;
+}
+.intro {
+  font-size: clamp(1.3rem,1.68vw,1.6rem);
+  color: #f3f7ff;
+  line-height: 1.62;
+  letter-spacing: -.022em;
+}
+.body h2 {
+  font-size: clamp(1.94rem,2.5vw,2.75rem);
+  letter-spacing: -.04em;
+  color: #f9fbff;
+  line-height: 1.15;
+  margin-block: 2.9rem 1.4rem;
+  scroll-margin-top: 18px;
+}
+.body p + p { margin-top: 1.15em; }
+.body ul {
+  list-style: disc;
+  margin: 1.25em 0 0;
+  padding-left: 1.25em;
+}
+.body li { padding-left: .35em; }
+.body li + li { margin-top: .65em; }
+.body li::marker { color: #65dfff; }
+.body blockquote {
+  margin-block: 1.45em;
+  padding: .85em 1.26em;
+  border-left: 3px solid #ffa34e;
+  font-size: 1.15em;
+  line-height: 1.56;
+  letter-spacing: -.025em;
+  font-weight: 460;
+  color: #fff6ed;
+  background: linear-gradient(110deg,#ff9f4212,transparent);
+}
+.related { border-top: 1px solid var(--line); }
+@media (max-width: 900px) {
+  .layout { gap: 32px; }
+  .tools a { font-size: .94rem; }
+}
+@media (max-width: 760px) {
+  .head {
+    padding-block: 103px 28px;
+    grid-template-columns: minmax(0,1fr);
+    gap: 18px;
+  }
+  .head h1 {
+    font-size: clamp(2.4rem,8.6vw,3.7rem);
+    margin: 10px 0 19px;
+  }
+  .head h1 + div { font-size: .91rem; margin-top: 18px; }
+  .cover { max-height: 340px; width: 100%; }
+  .layout { display: flex; flex-direction: column; padding-top: 28px; }
+  .tools { position: relative; width: 100%; top: auto; }
+  .tools nav p { display: none; }
+  .toggle {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 6px;
+    font-weight: 540;
+    font-size: 1rem;
+  }
+  .toggle svg { transition: transform .24s var(--ease); }
+  .toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .toggle[aria-expanded='false'] ~ .links { display: none; }
+  .tools a { padding-block: 9px; }
+  .progress {
+    position: fixed;
+    inset: 0 0 auto;
+    margin: 0;
+    z-index: 51;
+    background: none;
+  }
+  .links { margin-top: 12px; }
+  .copy { margin: 0; position: absolute; top: 0; right: 0; padding-inline: 12px; font-size: .84rem; gap: 7px; }
+  .body { font-size: 1.06rem; line-height: 1.72; }
+  .body h2 { margin-block: 2rem 1rem; }
+  .body blockquote { padding-inline: 1em; }
+}

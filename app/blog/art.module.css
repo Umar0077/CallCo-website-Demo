@@ -1,0 +1,101 @@
+.cover {
+  --tone: #026cd8;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #42ddff;
+  background:
+    radial-gradient(ellipse 40% 42% at 40% 42%, #0d7ee047, transparent),
+    radial-gradient(ellipse 30% 29% at 70% 71%, #ff721127, transparent);
+}
+.cover[data-cover='closing-a-call'] {
+  --tone: #068d88;
+  color: #6affd5;
+}
+.cover[data-cover='pilot-review'] {
+  --tone: #7151e9;
+  color: #c7aeff;
+}
+.cover:not([data-cover='better-call-handovers']) {
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--tone) 32%, transparent), transparent 76%),
+    #0d1626;
+}
+.cover img {
+  object-fit: cover;
+}
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.listen, .reply {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.orbit {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-paused])) .cover {
+    .listen {
+      animation: drift 6s ease-in-out infinite;
+    }
+    .reply {
+      animation: drift 7.5s -3s ease-in-out infinite reverse;
+    }
+    .orbit {
+      animation: transmit 14s linear infinite;
+    }
+    .sparks {
+      animation: shine 3s ease-in-out infinite alternate;
+    }
+    .dot {
+      animation: type 3.6s ease-in-out infinite;
+    }
+    .bar {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: meter 2.4s ease-in-out infinite;
+    }
+    .hand {
+      transform-origin: 380px 270px;
+      animation: tick 32s linear infinite;
+    }
+  }
+  .sheet {
+    transition: transform .55s var(--ease);
+  }
+  a:is(:hover,:focus-visible) .sheet:first-of-type,
+  .cover:hover .sheet:first-of-type {
+    transform: translate(-26px,-12px);
+  }
+  a:is(:hover,:focus-visible) .sheet:nth-of-type(2),
+  .cover:hover .sheet:nth-of-type(2) {
+    transform: translate(-14px,-6px);
+  }
+}
+@keyframes drift {
+  50% { transform: translateY(-15px) rotate(1.6deg); }
+}
+@keyframes type {
+  0%, 25%, 100% { transform: translateY(0); }
+  12% { transform: translateY(-14px); }
+}
+@keyframes transmit {
+  to { stroke-dashoffset: -100; }
+}
+@keyframes shine {
+  to { opacity: .36; }
+}
+@keyframes meter {
+  0%, 100% { transform: scaleY(.94); }
+  25%, 82% { transform: scaleY(.67); }
+  55% { transform: scaleY(1.04); }
+  70% { transform: scaleY(.44); }
+}
+@keyframes tick {
+  to { transform: rotate(360deg); }
+}

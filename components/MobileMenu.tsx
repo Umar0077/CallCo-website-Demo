@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { nav, site } from '@/lib/content'
+import { nav, navCurrent, site } from '@/lib/content'
 import { BrandMark } from './BrandMark'
 import styles from './MobileMenu.module.css'
 
@@ -91,7 +91,7 @@ export default function MobileMenu() {
             <Link
               key={href}
               href={href}
-              aria-current={path === href ? 'page' : undefined}
+              aria-current={navCurrent(path, href)}
               onClick={() => dialog.current?.close()}
             >
               <span>{label}</span>

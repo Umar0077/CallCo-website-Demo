@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { nav } from '@/lib/content'
+import { nav, navCurrent } from '@/lib/content'
 import { Logo, Action } from './ui'
 import MobileMenu from './MobileMenu'
 
@@ -102,7 +102,7 @@ export default function Header() {
             <Link
               key={href}
               href={href}
-              aria-current={path === href ? 'page' : undefined}
+              aria-current={navCurrent(path, href)}
               onPointerEnter={(e) => aim(e.currentTarget)}
               onFocus={(e) => aim(e.currentTarget)}
             >
