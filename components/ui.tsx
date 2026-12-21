@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import Image from 'next/image'
-import wordmark from '@/public/callco.png'
+import { BrandMark } from './BrandMark'
 import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -24,18 +23,10 @@ export function TextLink({ href, children }: LinkProps) {
 export function Label({ children }: { children: ReactNode }) {
   return <p className="eyebrow">{children}</p>
 }
-export function BrandMark() {
-  return (
-    <span className="brand-mark">
-      <Image src={wordmark} alt="CallCo by Bali Tech" unoptimized loading="eager" />
-    </span>
-  )
-}
-
 export function Logo({ full = false }: { full?: boolean }) {
   return (
     <Link href="/" aria-label="CallCo BPO home" className={full ? 'full-logo' : 'brand'}>
-      <BrandMark />
+      <BrandMark compact={!full} />
     </Link>
   )
 }

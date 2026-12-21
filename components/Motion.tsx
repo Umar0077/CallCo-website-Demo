@@ -2,7 +2,7 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, useRef } from 'react'
 import { Pause, Play } from 'lucide-react'
-import { BrandMark } from './ui'
+import { BrandMark } from './BrandMark'
 import { revealSections } from './reveals'
 import './motion.css'
 

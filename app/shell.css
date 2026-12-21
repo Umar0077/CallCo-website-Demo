@@ -118,24 +118,13 @@
   width: max-content;
 }
 .brand {
-  width: 110px;
+  width: 144px;
 }
-/* Frame the 416 × 226 artwork in its original 600 × 400 canvas. */
-.brand-mark {
+.brand-mark,
+.brand-mark svg {
   display: block;
-  position: relative;
-  overflow: hidden;
   width: 100%;
-  aspect-ratio: 416 / 226;
-  filter: url(#wordmark);
-}
-.brand-mark img {
-  position: absolute;
-  max-width: none;
-  width: 144.23%;
   height: auto;
-  top: -38.05%;
-  left: -22.12%;
 }
 .footer-grid a.full-logo {
   width: min(182px, 100%);
@@ -275,14 +264,6 @@
 .bar.compact .bar-glass {
   transform: scale(var(--bar-scale), 0.85);
 }
-@media (min-width: 761px) {
-  .bar.compact .brand-mark {
-    scale: 0.88;
-  }
-  .bar .brand-mark {
-    transition: scale 0.41s var(--ease);
-  }
-}
 @media (min-width: 981px) {
   .bar.compact > .brand {
     transform: translateX(var(--bar-inset));
@@ -392,7 +373,7 @@ footer a:hover,
     transform: none;
   }
   .brand {
-    width: 90px;
+    width: 120px;
   }
   .bar .action {
     font-size: 13px;

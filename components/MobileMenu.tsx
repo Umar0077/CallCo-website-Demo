@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { nav, site } from '@/lib/content'
-import { BrandMark } from './ui'
+import { BrandMark } from './BrandMark'
 import styles from './MobileMenu.module.css'
 
 function ToggleLines() {
@@ -24,11 +24,14 @@ export default function MobileMenu() {
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     dialog.current?.close()
   }, [path])
   useEffect(() => {
+    // The server-rendered toggle is visible before its tap handler is attached.
+    setReady(true)
     const desktop = matchMedia('(min-width: 981px)')
     const closeOnDesktop = () => {
       if (desktop.matches) dialog.current?.close()
@@ -42,6 +45,7 @@ export default function MobileMenu() {
       <button
         type="button"
         ref={trigger}
+        disabled={!ready}
         className={`menu-toggle icon-button ${styles.toggle}`}
         aria-label="Open menu"
         aria-controls={id}
@@ -72,7 +76,7 @@ export default function MobileMenu() {
         }}
       >
         <div className={styles.top}>
-          <BrandMark />
+          <BrandMark compact />
           <button
             type="button"
             className={`icon-button ${styles.toggle}`}

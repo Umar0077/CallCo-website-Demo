@@ -9,19 +9,20 @@ test('the new wordmark fits the navigation and live waves respect motion setting
     Object.defineProperty(navigator, 'deviceMemory', { value: 8 })
   })
   await page.goto('/')
-  const logo = page.locator('.brand-mark img')
+  const logo = page.locator('.brand-mark svg[aria-label="CallCo by Bali Tech"]')
   await expect(logo).toHaveCount(4)
-  await expect.poll(() => logo.evaluateAll((images) => images.every((image) =>
-    image instanceof HTMLImageElement && image.naturalWidth === 600 && image.naturalHeight === 400,
-  ))).toBe(true)
-  for (const width of [1440, 390, 320]) {
+  await expect(page.locator('.brand-mark img, .brand-mark image')).toHaveCount(0)
+  const headerLogo = page.locator('.bar > .brand .brand-mark')
+  await expect(headerLogo).toHaveCSS('filter', 'none')
+  for (const width of [1440, 981, 390, 320]) {
     await page.setViewportSize({ width, height: 900 })
-    const bar = await page.locator('.bar').boundingBox()
-    const mark = await page.locator('.bar > .brand .brand-mark').boundingBox()
-    const action = await page.locator('.bar .action').boundingBox()
+    const bar = await page.locator('.bar-glass').boundingBox()
+    const mark = await headerLogo.locator('svg').boundingBox()
+    const neighbor = await page.locator(width > 980 ? '.bar > nav' : '.bar > .action').boundingBox()
+    expect(mark!.width).toBeGreaterThanOrEqual(116)
     expect(mark!.y).toBeGreaterThan(bar!.y)
     expect(mark!.y + mark!.height).toBeLessThan(bar!.y + bar!.height)
-    expect(mark!.x + mark!.width).toBeLessThan(action!.x)
+    expect(mark!.x + mark!.width).toBeLessThan(neighbor!.x)
   }
   const wave = page.locator('.voice-wave')
   await expect(wave).toBeVisible()

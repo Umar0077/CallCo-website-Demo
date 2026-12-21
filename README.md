@@ -2,7 +2,7 @@
 
 A Next.js App Router site with TypeScript, Geist, Tailwind and custom CSS. The home page uses an original Three.js headset model with GLSL studio lighting. Capable desktops start the live scene automatically. Touch devices wait for a tap on the headset. Software graphics, data saver and reduced motion use a matching render. Desktop wheel steps glide with Lenis. Precision gestures and touch scrolling use browser inertia. CSS timelines, viewport observers, Web Animations and Motion handle section and directory transitions.
 
-The home page uses the supplied CallCo by Bali Tech wordmark in the header, intro and footer. The original PNG is in `public/callco.png`. The CSS framing in `app/shell.css` and the color filter in `app/layout.tsx` fit this particular image. The browser tab uses a simplified crescent in `app/icon.svg`.
+The CallCo by Bali Tech wordmark is rendered as inline SVG in `components/BrandMark.tsx`. The header and mobile menu use a wider arrangement for small sizes. The intro and footer use the full proportions. The original PNG is preserved in `public/callco.png` for organization metadata. The browser tab uses a simplified crescent in `app/icon.svg`.
 
 Move the pointer over the headset or tap a wave to change its shape. The Spin headset control appears when the 3D renderer is active. The footer motion control saves the visitor’s preference across pages. The site also respects the operating system’s reduced motion setting. Hover effects keep the target in place, including the animated primary navigation and gallery. The mobile menu and photo viewer support keyboard dismissal. On browsers without CSS view timelines, static artwork and the copy remain available.
 
