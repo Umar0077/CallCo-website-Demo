@@ -30,19 +30,19 @@
   z-index: -1;
   overflow: hidden;
   border-radius: 60px;
-  border: 1px solid #afdcf44d;
-  background: linear-gradient(125deg, #222f40f7, #101928fa 43%, #142537f7);
+  border: 1px solid #fff8ed38;
+  background: linear-gradient(125deg, #2a2b30f7, #16171bfa 43%, #242324f7);
   box-shadow:
     inset 0 1px 0 #ffffff36,
-    inset 0 -1px 0 #a8e4ff1a,
-    inset 0 0 18px #b5eaff0a,
+    inset 0 -1px 0 #fff2e41a,
+    inset 0 0 18px #ffe5c105,
     0 10px 32px #0003;
 }
 @supports (backdrop-filter: blur(1px)) {
   .bar-glass {
     background:
-      linear-gradient(104deg, #b4dfff16, transparent 26% 68%, #86e5fa10),
-      linear-gradient(180deg, #162335b8, #0b1523d1);
+      linear-gradient(104deg, #fffcf417, transparent 26% 68%, #ffb7690f),
+      linear-gradient(180deg, #232429cf, #101115e6);
   }
   /* The top of each page is already a smooth gradient. Blur moving content only. */
   .bar.compact .bar-glass {
@@ -58,9 +58,9 @@
   background: linear-gradient(
     90deg,
     transparent,
-    #e3faffaa 12%,
+    #fffdf5aa 12%,
     transparent 40%,
-    #b6f3fc50 78%,
+    #ffecd650 78%,
     transparent
   );
 }
@@ -79,13 +79,13 @@
   pointer-events: none;
 }
 .bar-gleam {
-  background: radial-gradient(ellipse at 50% -15%, #bffaff35, transparent 72%);
+  background: radial-gradient(ellipse at 50% -15%, #fff3d831, transparent 72%);
   transition:
     opacity 0.26s,
     transform 0.23s var(--ease);
 }
 .bar-sheen {
-  background: linear-gradient(110deg, transparent 18%, #e2ffff18 45%, #d8faff05 67%, transparent 85%);
+  background: linear-gradient(110deg, transparent 18%, #fff9f118 45%, #fff4ea05 67%, transparent 85%);
 }
 .bar > * {
   pointer-events: auto;
@@ -142,7 +142,7 @@
   border-radius: 50px;
   font-size: clamp(15px, 0.81vw, 17px);
   letter-spacing: -0.012em;
-  color: #d2ddea;
+  color: #d7d6da;
   font-weight: 510;
   transition: color 0.2s ease;
 }
@@ -156,14 +156,14 @@
   left: -50px;
   height: 43px;
   border-radius: 40px;
-  border: 1px solid #c1f5ff45;
+  border: 1px solid #ffdeba45;
   background:
-    radial-gradient(ellipse at 50% 115%, #5ae6ff29, transparent 64%),
-    linear-gradient(160deg, #d3f5ff20, #ddf5ff0b 67%, #91e7ff16);
+    radial-gradient(ellipse at 50% 115%, #ff962630, transparent 64%),
+    linear-gradient(160deg, #ffffff20, #fff5ea0b 67%, #ffb26016);
   box-shadow:
     inset 0 1px 0 #ffffff28,
-    inset 0 -1px 0 #bff4ff1a,
-    0 3px 14px #030c1722;
+    inset 0 -1px 0 #ffcc911a,
+    0 3px 14px #08080b22;
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -179,10 +179,10 @@
   inset: auto calc(50% - 9px) 3px;
   height: 2px;
   border-radius: 4px;
-  background: #90f3ff;
+  background: var(--accent-light);
   box-shadow:
-    0 -2px 9px #30dafa,
-    0 0 5px #11baff;
+    0 -2px 9px #ff9329,
+    0 0 5px var(--accent);
   transition: transform 0.32s var(--ease);
   transform: scaleX(0);
 }
@@ -194,18 +194,17 @@
   padding: 0 24px;
   gap: 20px;
   white-space: nowrap;
-  background: linear-gradient(110deg, #105fe4, #0689ee);
   box-shadow:
-    inset 0 1px 1px #e9fcff9c,
-    inset 0 -2px 8px #0e57d08a,
-    0 5px 17px #006ee322;
+    inset 0 1px 1px #fff1d49c,
+    inset 0 -2px 8px #dc530538,
+    0 5px 17px var(--halo);
   overflow: clip;
 }
 .bar > .action::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 21%, #dbffff61, transparent 73%);
+  background: linear-gradient(110deg, transparent 21%, #fff6e361, transparent 73%);
   transform: translateX(-110%);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -277,10 +276,10 @@
   display: none;
 }
 footer {
-  background: linear-gradient(170deg, #0b101b, #070b12);
+  background: linear-gradient(170deg, #101115, #09090b);
   padding-top: 90px;
   border-top: 1px solid var(--line);
-  color: #adbed5;
+  color: var(--muted);
   font-size: 15px;
 }
 .footer-grid {
@@ -318,7 +317,7 @@ footer {
 }
 footer a:hover,
 .socials a:hover {
-  color: var(--cyan);
+  color: var(--accent-light);
 }
 .watermark {
   font-size: min(31.55vw, 594px);
@@ -327,7 +326,7 @@ footer a:hover,
   font-weight: 620;
   letter-spacing: -0.08em;
   margin-left: -0.072em;
-  background: linear-gradient(180deg, #154780ba, #12213a08 90%);
+  background: linear-gradient(180deg, #cf9b695c, #95644008 90%);
   background-clip: text;
   color: transparent;
   user-select: none;

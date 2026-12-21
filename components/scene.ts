@@ -65,7 +65,7 @@ export function startScene(el: HTMLDivElement, context: WebGL2RenderingContext, 
       new T.SpriteMaterial({
         map: glow,
         blending: T.AdditiveBlending,
-        color: 0x008aff,
+        color: 0xff780a,
         opacity,
         transparent: true,
         depthWrite: false,
@@ -95,7 +95,7 @@ export function startScene(el: HTMLDivElement, context: WebGL2RenderingContext, 
     const path = new T.Mesh(
       new T.TubeGeometry(curve, 192, 0.004, 4, true),
       new T.MeshBasicMaterial({
-        color: i ? 0x178cff : 0x3cddff,
+        color: i ? 0xffdfbf : 0xff9427,
         transparent: true,
         opacity: i ? 0.29 : 0.53,
         depthWrite: false,
@@ -104,7 +104,7 @@ export function startScene(el: HTMLDivElement, context: WebGL2RenderingContext, 
     routes.add(path)
     for (const phase of i ? [0.49, 0.93] : [0.585, 0.065, 0.38]) {
       const dot = new T.Group()
-      dot.add(new T.Mesh(new T.SphereGeometry(0.029, 16, 12), new T.MeshBasicMaterial({ color: 0xceffff })))
+      dot.add(new T.Mesh(new T.SphereGeometry(0.029, 16, 12), new T.MeshBasicMaterial({ color: 0xfff4dc })))
       flare(dot, 0.44, 0, 0, 0, 1)
       tracks.push({ dot, curve, speed: i ? -0.042 : 0.052, phase })
       routes.add(dot)
@@ -123,7 +123,7 @@ export function startScene(el: HTMLDivElement, context: WebGL2RenderingContext, 
   const particles = new T.Points(
     space,
     new T.PointsMaterial({
-      color: 0x449dff,
+      color: 0xffc17a,
       opacity: 0.65,
       transparent: true,
       size: 0.014,

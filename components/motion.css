@@ -6,8 +6,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  border: 1px solid #74e5ffd4;
-  box-shadow: 0 0 12px #0bf7;
+  border: 1px solid #ffbd71d9;
+  box-shadow: 0 0 12px #ff810066;
   z-index: 100;
   pointer-events: none;
   opacity: 0;
@@ -18,7 +18,7 @@
 }
 .follower.over {
   scale: 2.6;
-  border-color: #84e9ff7d;
+  border-color: #ffd4a37d;
 }
 .motion-toggle {
   display: inline-flex;
@@ -32,7 +32,7 @@
   color: white;
 }
 .motion-toggle svg {
-  color: var(--cyan);
+  color: var(--accent);
 }
 .intro {
   display: none;
@@ -44,7 +44,7 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  background: radial-gradient(ellipse at center, #15233a, #060c16 65%);
+  background: radial-gradient(ellipse at center, #282421, var(--bg) 65%);
   z-index: 110;
   animation: fade-out 0.46s 1.3s forwards;
   overflow: hidden;
@@ -75,11 +75,11 @@
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  border: 1px solid #94deff;
+  border: 1px solid var(--accent-soft);
   animation: ring 1.5s both;
 }
 .intro-rings i:nth-child(2) {
-  border-color: #ff982e;
+  border-color: var(--accent);
   animation-delay: 0.21s;
 }
 .intro-rings i:nth-child(3) {
@@ -87,8 +87,8 @@
 }
 .intro-rings:before {
   content: '';
-  background: #7aeaff;
-  box-shadow: 0 0 30px 6px var(--cyan);
+  background: #fff3df;
+  box-shadow: 0 0 30px 6px var(--accent);
   animation: fade-out 0.4s 0.2s both;
 }
 .intro button {
@@ -135,7 +135,7 @@ footer:before {
   inset: 0 -72px 0 0;
   z-index: -1;
   background-image:
-    linear-gradient(#1671c524 1px, transparent 1px), linear-gradient(90deg, #1671c524 1px, transparent 1px);
+    linear-gradient(#ffc28614 1px, transparent 1px), linear-gradient(90deg, #ffc28614 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: radial-gradient(ellipse at bottom, #000, transparent 73%);
   animation: grid-shift 12s linear infinite;

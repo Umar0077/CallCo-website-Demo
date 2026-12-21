@@ -5,12 +5,12 @@ export function Signal() {
     <svg className="signal" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden>
       <defs>
         <linearGradient id={id}>
-          <stop stopColor="#0754d9" stopOpacity="0" />
-          <stop offset=".34" stopColor="#0362ff" stopOpacity=".1" />
-          <stop offset=".53" stopColor="#037aff" />
-          <stop offset=".68" stopColor="#00dcff" />
-          <stop offset=".8" stopColor="#1149f4" />
-          <stop offset="1" stopColor="#18cbff" />
+          <stop stopColor="var(--accent)" stopOpacity="0" />
+          <stop offset=".34" stopColor="var(--accent)" stopOpacity=".1" />
+          <stop offset=".53" stopColor="#ea711a" />
+          <stop offset=".68" stopColor="var(--accent-soft)" />
+          <stop offset=".8" stopColor="var(--accent)" />
+          <stop offset="1" stopColor="var(--accent-light)" />
         </linearGradient>
       </defs>
       {[0, 1].map((dir) => (

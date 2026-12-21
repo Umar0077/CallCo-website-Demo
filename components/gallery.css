@@ -36,7 +36,7 @@
   font-size: clamp(17px, 1.4vw, 23px);
   font-weight: 520;
   letter-spacing: -0.025em;
-  background: linear-gradient(transparent, #03091578 45%, #030915ed);
+  background: linear-gradient(transparent, #05050778 45%, #050507ed);
 }
 .photo-title {
   position: relative;
@@ -48,7 +48,7 @@
   position: absolute;
   inset: auto 0 -9px;
   height: 2px;
-  background: var(--cyan);
+  background: var(--accent);
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -60,15 +60,15 @@
   place-items: center;
   border-radius: 50%;
   border: 1px solid #fff7;
-  background: #05112366;
+  background: #0b0c1080;
   transition:
     color 0.2s,
     background-color 0.2s,
     border-color 0.2s;
 }
 .photos button:is(:hover, :focus-visible, :active) .photo-expand {
-  color: var(--bg);
-  background-color: var(--ice, #e9f5ff);
+  color: var(--on-accent);
+  background-color: var(--accent-light);
   border-color: transparent;
 }
 .culture dialog {
@@ -245,7 +245,7 @@
     gap: 12px;
     padding: 5px;
     scrollbar-width: thin;
-    scrollbar-color: #456895 transparent;
+    scrollbar-color: #76767c transparent;
   }
   .photos button {
     flex: 0 0 88%;

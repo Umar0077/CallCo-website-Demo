@@ -65,11 +65,11 @@ export function voiceWave(canvas: HTMLCanvasElement, hero: HTMLElement) {
       offset[i] = y * Math.exp(-24 * (u - x) ** 2) + echo * 0.19
     }
     const compact = width < 620
-    for (const warm of [false, true]) {
-      const layers = (warm ? 4 : 8) - (compact ? 2 : 0)
-      const phase = warm ? -time * 0.91 + 4.2 : time * 1.18
-      const color = warm ? '#ff9c42' : '#39caff'
-      const pulse = (time * (warm ? 0.14 : 0.19) + (warm ? 0.78 : 0.24)) % 1
+    for (const secondary of [false, true]) {
+      const layers = (secondary ? 4 : 8) - (compact ? 2 : 0)
+      const phase = secondary ? -time * 0.91 + 4.2 : time * 1.18
+      const color = secondary ? '#ffefdc' : '#ff9223'
+      const pulse = (time * (secondary ? 0.14 : 0.19) + (secondary ? 0.78 : 0.24)) % 1
       const column = Math.floor(pulse * columns)
       pen.strokeStyle = color
       for (let j = -layers; j <= layers; j++) {
@@ -81,12 +81,12 @@ export function voiceWave(canvas: HTMLCanvasElement, hero: HTMLElement) {
           const bend = Math.sin(9 * u - phase + strand * 0.95)
           const twist = Math.cos(14 * u + phase * 0.72 - strand * 0.85)
           const v = 0.54 + (0.5 - u) * 0.19 + offset[i] +
-            (bend * 0.155 + twist * 0.085) * (warm ? 0.74 : 1)
+            (bend * 0.155 + twist * 0.085) * (secondary ? 0.74 : 1)
           pen.lineTo(u * width, v * height)
           if (!j && i === column) pulseY = v * height
           if (!j && i === column + 1) pulseY += (v * height - pulseY) * (pulse * columns - column)
         }
-        pen.globalAlpha = j ? (warm ? 0.18 : 0.24) : 0.84
+        pen.globalAlpha = j ? (secondary ? 0.12 : 0.22) : (secondary ? 0.58 : 0.87)
         pen.lineWidth = j ? 0.8 : 1.35
         pen.stroke()
         if (!j) {

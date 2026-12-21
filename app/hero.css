@@ -4,10 +4,10 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 27% 42% at 92% 28%, #f5831921, transparent 90%),
-    radial-gradient(ellipse 34% 47% at 76% 51%, #11458b99 0, #102a5375 47%, transparent 100%),
-    radial-gradient(ellipse 60% 85% at 85% 25%, #0e203c, transparent 87%),
-    linear-gradient(145deg, #080c15 4%, #070c18 78%, #0b1526);
+    radial-gradient(ellipse 27% 45% at 92% 29%, #ffe2b612, transparent 90%),
+    radial-gradient(ellipse 33% 44% at 76% 51%, #ff810032, #ed630513 49%, transparent 100%),
+    radial-gradient(ellipse 55% 85% at 87% 35%, #18181c, transparent 87%),
+    var(--bg);
 }
 [data-intro] .hero {
   --cue: 1.28s;
@@ -38,7 +38,7 @@
   aspect-ratio: 4;
   bottom: 3%;
   right: -1%;
-  background: radial-gradient(ellipse, #3287e12e, transparent 62%);
+  background: radial-gradient(ellipse, #ffa4421c, transparent 62%);
 }
 .signal {
   pointer-events: none;
@@ -79,9 +79,9 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: #10243bc4;
-  border: 1px solid #8bd7ff6b;
-  color: #aeecff;
+  background: #1d1e24c4;
+  border: 1px solid #ffc7925e;
+  color: var(--accent-soft);
   place-items: center;
   transition: background .3s, color .3s;
 }
@@ -90,15 +90,15 @@
   animation: lead-arrive .5s var(--ease) backwards;
 }
 .spin-headset:is(:hover, :focus-visible) {
-  color: #101827;
-  background: #ffb661;
+  color: var(--on-accent);
+  background: var(--accent-light);
 }
 .spin-headset::before {
   content: attr(aria-label);
   position: absolute;
   right: calc(100% + 10px);
   border-radius: 24px;
-  background: #071321e8;
+  background: #111215ed;
   padding: 5px 12px;
   color: white;
   font-size: 13px;
@@ -125,7 +125,7 @@
 .hero-id {
   font-size: clamp(11px, 0.83vw, 15px);
   letter-spacing: 0.155em;
-  color: #9ebadc;
+  color: #c9c8ce;
   gap: 14px;
   margin-bottom: clamp(22px, 2vw, 38px);
 }
@@ -141,12 +141,12 @@
   background: currentColor;
 }
 .hero-id .voice-meter {
-  color: #ffa049;
+  color: var(--accent);
 }
 .hero-id i {
   height: 13px;
   width: 1px;
-  background: #7296c579;
+  background: #fff6ed54;
 }
 .hero h1 {
   font-size: clamp(55px, 5.56vw, 107px);
@@ -160,7 +160,6 @@
   padding-right: 0.045em;
 }
 .hero h1 .ink {
-  background-image: linear-gradient(101deg, #ffcf86, #ff9a32 48%, #ff802e);
   padding-bottom: .05em;
   margin-bottom: -.05em;
 }
@@ -185,25 +184,25 @@
 .hero-bottom .micro {
   font-size: 11px;
   letter-spacing: 0.14em;
-  color: #adbed3;
+  color: var(--muted);
   font-weight: 520;
 }
 .scroll .icon-button {
   height: 40px;
   width: 40px;
   color: white;
-  border-color: #7892b653;
+  border-color: #f7f4ed42;
 }
 .scroll:hover .icon-button {
-  border-color: var(--cyan);
-  color: var(--cyan);
+  border-color: var(--accent);
+  color: var(--accent-light);
 }
 .place i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--cyan);
-  box-shadow: 0 0 12px var(--cyan);
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-paused]) .hero h1 span {
@@ -335,6 +334,11 @@
   }
 }
 @media (max-width: 760px) {
+  .hero {
+    background:
+      radial-gradient(ellipse 62% 45vw at 60% calc(100% - 46vw - 51px), var(--halo), transparent),
+      var(--bg);
+  }
   .voice-wave {
     width: 100%;
     top: auto;

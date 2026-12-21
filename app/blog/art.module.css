@@ -1,26 +1,26 @@
 .cover {
-  --tone: #026cd8;
+  --tone: #41434a;
   position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  color: #42ddff;
+  color: #d5d5da;
   background:
-    radial-gradient(ellipse 40% 42% at 40% 42%, #0d7ee047, transparent),
-    radial-gradient(ellipse 30% 29% at 70% 71%, #ff721127, transparent);
+    radial-gradient(ellipse 41% 44% at 38% 42%, #ff82002e, transparent),
+    radial-gradient(ellipse 33% 32% at 70% 69%, #e6e6eb17, transparent);
 }
 .cover[data-cover='closing-a-call'] {
-  --tone: #068d88;
-  color: #6affd5;
+  --tone: #71675b;
+  color: #ffe2bd;
 }
 .cover[data-cover='pilot-review'] {
-  --tone: #7151e9;
-  color: #c7aeff;
+  --tone: #797b85;
+  color: #f6f5f2;
 }
 .cover:not([data-cover='better-call-handovers']) {
   background:
-    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--tone) 32%, transparent), transparent 76%),
-    #0d1626;
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--tone) 29%, transparent), transparent 76%),
+    var(--deep);
 }
 .cover img {
   object-fit: cover;

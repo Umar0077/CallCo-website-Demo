@@ -1,5 +1,5 @@
 .policy {
-  background: radial-gradient(ellipse 50% 30% at 78% 0, #0735758c, transparent);
+  background: radial-gradient(ellipse 50% 30% at 78% 0, var(--raised), transparent);
   padding: clamp(150px, 14vw, 245px) 0 var(--space);
 }
 .policy h1 {
@@ -32,17 +32,17 @@
 }
 .body section p {
   margin-top: 1em;
-  color: #bfd0e4;
+  color: #ccccd1;
   font-size: clamp(16px, 1.24vw, 20px);
   line-height: 1.75;
 }
 .body section a {
-  color: #63daff;
+  color: var(--accent-light);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 .body section a:hover {
-  color: white;
+  color: var(--text);
 }
 @media (min-width: 761px) {
   .body aside {

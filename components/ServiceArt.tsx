@@ -1,10 +1,10 @@
 import { useId } from 'react'
 import styles from './ServiceArt.module.css'
 
-const ice = ['#246ffe', '#26d9ff', '#e6faff', '#43dbff', '#235cda']
-const mint = ['#267ac8', '#40d1c5', '#e2fff7', '#65e4cd', '#2378bb']
-const periwinkle = ['#436de6', '#9baaff', '#f2edff', '#bfb6ff', '#547ce4']
-const orange = '#ff922e'
+const orange = 'var(--accent)'
+const amber = ['#be7841', 'var(--accent-light)', '#fff7df', '#ffc96f', orange]
+const silver = ['#86858c', '#d9d5cf', '#fffefa', '#dfd9d1', '#92939f']
+const apricot = ['#af8072', '#ffbd93', '#fffaef', 'var(--accent-soft)', '#dc9564']
 const plate = 'M-111 -13 -14 -56 Q0 -62 14 -56 L111 -13 Q125 -6 111 1 L14 44 Q0 50 -14 44 L-111 1 Q-125 -6 -111 -13Z'
 
 // The light and the ink use the exact same curve in viewBox units.
@@ -38,7 +38,7 @@ function SignalSlices({ shape }: { shape: string }) {
               })}
               {depth !== 10 && (
                 <g className={styles.packet} style={{ offsetPath: `path("${strand(depth + 5)}")` }}>
-                  <Beacon color={depth === 0 ? orange : '#58ecff'} />
+                  <Beacon color={depth === 0 ? orange : '#ffe1ae'} />
                 </g>
               )}
             </g>
@@ -63,8 +63,8 @@ function SignalSlices({ shape }: { shape: string }) {
                 opacity={0.96 - i * 0.02}
               />
             ))}
-            <path d="M72 110h270" stroke="#aaffef" strokeDasharray="2 5" />
-            {['#e9fff9', '#71ffe2'].map((stroke) => (
+            <path d="M72 110h270" stroke="#f3eadf" strokeDasharray="2 5" />
+            {['#fffaf2', 'var(--accent-light)'].map((stroke) => (
               <ellipse
                 key={stroke}
                 className={styles.ripple}
@@ -101,7 +101,7 @@ function SignalSlices({ shape }: { shape: string }) {
                   key={i}
                   opacity={0.97 - 0.055 * i}
                   transform={`translate(0 ${i * 1.5})`}
-                  fill={i === 0 ? '#283c856b' : undefined}
+                  fill={i === 0 ? '#6158546b' : undefined}
                   strokeWidth={i === 0 ? 2 : 0.85}
                   d={plate}
                 />
@@ -109,14 +109,14 @@ function SignalSlices({ shape }: { shape: string }) {
               <path
                 className={styles.trace}
                 d={plate}
-                stroke={n === 1 ? orange : '#ecfaff'}
+                stroke={n === 1 ? orange : '#fffdf7'}
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 pathLength="100"
                 strokeDasharray="7 93"
               />
               <g transform={`translate(${n === 1 ? -80 : 80} 15) scale(.75)`}>
-                <Beacon color={n === 1 ? orange : '#e1f2ff'} />
+                <Beacon color={n === 1 ? orange : '#fff4e9'} />
               </g>
             </g>
           </g>
@@ -128,7 +128,7 @@ function SignalSlices({ shape }: { shape: string }) {
 
 export function ServiceArt({ shape }: { shape: string }) {
   const id = useId().replaceAll(':', '')
-  const colors = shape === 'headphones' ? ice : shape === 'phone' ? mint : periwinkle
+  const colors = shape === 'headphones' ? amber : shape === 'phone' ? silver : apricot
   return (
     <svg viewBox="0 0 360 220" fill="none" className="service-art" aria-hidden="true">
       <defs>
@@ -154,16 +154,16 @@ export function CampaignArt() {
       <defs>
         <radialGradient id={id}>
           <stop stopColor="#fff" />
-          <stop offset=".14" stopColor="#d9f9ff" />
-          <stop offset=".38" stopColor="#00dfff" stopOpacity=".62" />
-          <stop offset="1" stopColor="#006eff" stopOpacity="0" />
+          <stop offset=".14" stopColor="#fff0da" />
+          <stop offset=".38" stopColor={orange} stopOpacity=".62" />
+          <stop offset="1" stopColor={orange} stopOpacity="0" />
         </radialGradient>
         <linearGradient id={id + 'arc'}>
-          <stop stopColor="#2382ff" stopOpacity=".25" />
-          <stop offset=".25" stopColor="#05c8f7" />
+          <stop stopColor="#b6b5bc" stopOpacity=".25" />
+          <stop offset=".25" stopColor="#e7e1da" />
           <stop offset=".42" stopColor="#fff" />
-          <stop offset=".69" stopColor="#397fff" />
-          <stop offset="1" stopColor="#1ccfff" stopOpacity=".35" />
+          <stop offset=".69" stopColor="var(--accent-light)" />
+          <stop offset="1" stopColor={orange} stopOpacity=".35" />
         </linearGradient>
       </defs>
       <g transform="translate(270 170)" fill="none" stroke={`url(#${id}arc)`}>

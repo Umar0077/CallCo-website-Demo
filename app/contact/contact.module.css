@@ -3,7 +3,7 @@
   isolation: isolate;
   overflow: clip;
   padding: clamp(165px, 14vw, 265px) 0 clamp(58px, 6vw, 125px);
-  background: radial-gradient(ellipse at 88% 62%, #053c8294, transparent 45%);
+  background: radial-gradient(ellipse at 88% 62%, #2a2a2f, transparent 46%);
 }
 .hero > div {
   position: relative;
@@ -31,9 +31,10 @@
   width: clamp(60px, 6vw, 108px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 7%, #0f94ef, #063a9b 88%);
-  border: 1px solid #5be5ff;
-  box-shadow: 0 0 45px #0671ff;
+  color: var(--on-accent);
+  background: var(--accent-gradient);
+  border: 1px solid var(--accent-light);
+  box-shadow: 0 0 42px #ff860044, inset 0 1px 1px #ffffff99;
   transform: translateY(-50%);
 }
 .beacon::before,
@@ -41,7 +42,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: 1px solid var(--cyan);
+  border: 1px solid var(--accent);
   border-radius: 50%;
   pointer-events: none;
   animation: ripple 4.2s infinite;
@@ -107,7 +108,7 @@
 .message > p a {
   display: inline-flex;
   align-items: center;
-  color: #63daff;
+  color: var(--accent-light);
   gap: 3px;
 }
 .message > p a:hover {
@@ -126,7 +127,7 @@
   color: var(--muted);
 }
 .methods > a > svg {
-  color: var(--cyan);
+  color: var(--accent);
   flex-shrink: 0;
   stroke-width: 1.6;
 }
@@ -138,7 +139,7 @@
   font-size: clamp(17px, 1.55vw, 28px);
   letter-spacing: -0.025em;
   line-height: 1.33;
-  color: #f5f9ff;
+  color: var(--text);
   font-weight: 500;
   overflow-wrap: anywhere;
   transition: color 0.25s;
@@ -146,7 +147,7 @@
 .methods > a:hover strong,
 .more summary:hover,
 .more a:hover {
-  color: var(--cyan);
+  color: var(--accent-light);
 }
 .more {
   font-size: 15px;
@@ -188,7 +189,7 @@
 }
 .office strong {
   font-weight: 550;
-  color: #f5f9ff;
+  color: var(--text);
 }
 .map {
   position: relative;
@@ -203,7 +204,7 @@
   isolation: isolate;
   border: 1px solid var(--line);
   border-radius: 28px;
-  background: radial-gradient(circle at 50% 32%, #095aaa66, transparent 70%), var(--deep);
+  background: radial-gradient(circle at 50% 32%, #2a2a2e, transparent 70%), var(--deep);
 }
 .map::before {
   content: '';
@@ -212,17 +213,17 @@
   inset: -50%;
   transform: rotate(-28deg);
   background-image:
-    linear-gradient(#55aff623 1px, transparent 1px), linear-gradient(90deg, #55aff623 1px, transparent 1px);
+    linear-gradient(#e5e5e51c 1px, transparent 1px), linear-gradient(90deg, #e5e5e51c 1px, transparent 1px);
   background-size: 42px 42px;
   mask-image: radial-gradient(ellipse at center, transparent, black 50%);
 }
 .map > svg {
-  color: #58dbff;
-  filter: drop-shadow(0 0 12px #0486ff);
+  color: var(--accent-light);
+  filter: drop-shadow(0 0 12px #ff860066);
 }
 .map p {
   font-size: 14px;
-  color: #c9d8ed;
+  color: var(--muted);
 }
 .map iframe {
   position: absolute;
@@ -231,7 +232,7 @@
   height: 100%;
 }
 .map:has(iframe:focus-visible) {
-  outline: 3px solid #68deff;
+  outline: 3px solid var(--accent-light);
   outline-offset: 4px;
 }
 @media (max-width: 1040px) and (min-width: 761px) {

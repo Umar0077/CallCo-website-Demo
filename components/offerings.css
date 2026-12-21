@@ -1,6 +1,6 @@
 .offer-intro {
   padding-block: clamp(170px, 13vw, 250px) clamp(50px, 6vw, 116px);
-  background: radial-gradient(ellipse at 86% 25%, #14263f, transparent 54%);
+  background: radial-gradient(ellipse at 86% 25%, var(--raised), transparent 54%);
 }
 .offer-intro .grid12,
 .about-preview {
@@ -126,12 +126,12 @@
   padding-top: 29px;
   margin-top: 36px;
   border-top: 1px solid var(--line);
-  color: #bfd1e6;
+  color: var(--muted);
   max-width: 45ch;
 }
 .company-location > svg {
   flex: none;
-  color: var(--cyan);
+  color: var(--accent-light);
   margin-top: 3px;
 }
 .company-location .text-link {
@@ -146,7 +146,7 @@
 }
 .offer-close {
   padding-block: clamp(68px, 7vw, 136px);
-  background: radial-gradient(ellipse at 92% 80%, #18396966, transparent 56%), var(--deep);
+  background: radial-gradient(ellipse at 92% 80%, #ffffff0c, transparent 56%), var(--deep);
   border-top: 1px solid var(--line);
 }
 .offer-close .offer-head {
@@ -162,21 +162,21 @@
 
 /* Services */
 .service-preview {
-  background: radial-gradient(ellipse at 70% 80%, #1527405c, transparent 68%), #0c121e;
+  background: radial-gradient(ellipse at 70% 80%, var(--deep), transparent 68%), var(--bg);
   border-block: 1px solid var(--line);
 }
 [data-service] {
-  --accent: #74deff;
-  --pool: #1866ae;
+  --service-accent: var(--accent-light);
+  --pool: #71655b;
   --lit: 0;
 }
 [data-service='phone'] {
-  --accent: #75e7d2;
-  --pool: #16776f;
+  --service-accent: #e6e1dc;
+  --pool: #73747b;
 }
 [data-service='network'] {
-  --accent: #bbb9ff;
-  --pool: #574fba;
+  --service-accent: var(--accent-soft);
+  --pool: #736968;
 }
 .service-tiles li:focus-within,
 .service-list article:focus-within,
@@ -201,7 +201,7 @@
   display: block;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(174deg, #141f30, #101723 84%);
+  background: linear-gradient(174deg, var(--raised), var(--deep) 84%);
   border: 1px solid var(--line);
   border-radius: inherit;
 }
@@ -212,15 +212,15 @@
   z-index: 1;
   pointer-events: none;
   transform: translateX(-105%);
-  background: linear-gradient(112deg, transparent 34%, #e1fbff17 49%, transparent 66%);
+  background: linear-gradient(112deg, transparent 34%, #fffaf317 49%, transparent 66%);
 }
 .service-tiles a::after,
 .service-list .service-visual::after {
   content: '';
   position: absolute;
   inset: 0;
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-  box-shadow: inset 0 0 36px color-mix(in srgb, var(--accent) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--service-accent) 60%, transparent);
+  box-shadow: inset 0 0 36px color-mix(in srgb, var(--service-accent) 6%, transparent);
   border-radius: inherit;
   opacity: var(--lit);
   transition: opacity 0.34s var(--ease);
@@ -238,7 +238,7 @@
   inset: -10%;
   pointer-events: none;
   z-index: -1;
-  background: radial-gradient(circle, var(--accent) 0.8px, transparent 1.1px) center / 21px 21px;
+  background: radial-gradient(circle, var(--service-accent) 0.8px, transparent 1.1px) center / 21px 21px;
   mask-image: radial-gradient(ellipse, #000 15%, transparent 68%);
   opacity: calc(0.07 + 0.21 * var(--lit));
   transition: opacity 0.48s ease;
@@ -255,7 +255,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--accent);
+  color: var(--service-accent);
 }
 .service-tile-body svg,
 .service-body .micro svg {
@@ -264,10 +264,10 @@
     color 0.28s ease;
 }
 .service-tile-body svg + svg {
-  color: color-mix(in srgb, #c5d0e0, var(--accent) calc(100% * var(--lit)));
+  color: color-mix(in srgb, var(--muted), var(--service-accent) calc(100% * var(--lit)));
 }
 .service-tiles a:focus-visible {
-  outline-color: var(--accent);
+  outline-color: var(--service-accent);
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-paused]) .service-tiles a:is(:hover, :focus-visible)::before {
@@ -304,7 +304,7 @@
 .service-tile-body p,
 .campaign-description {
   font-size: clamp(15px, 1.1vw, 20px);
-  color: #becadb;
+  color: var(--muted);
 }
 .service-tile-body p {
   margin-top: 15px;
@@ -321,7 +321,7 @@
   position: absolute;
   inset: -1px 0 auto;
   height: 1px;
-  background: linear-gradient(90deg, var(--accent), transparent);
+  background: linear-gradient(90deg, var(--service-accent), transparent);
   transform: scaleX(calc(0.09 + var(--lit) * 0.91));
   transform-origin: left;
   opacity: calc(0.45 + 0.5 * var(--lit));
@@ -330,13 +330,13 @@
     opacity 0.3s;
 }
 .service-list article:nth-child(even)::before {
-  background: linear-gradient(270deg, var(--accent), transparent);
+  background: linear-gradient(270deg, var(--service-accent), transparent);
   transform-origin: right;
 }
 .service-list .service-visual {
   grid-column: 1 / 6;
   border-radius: 24px;
-  background-color: #111b2a;
+  background-color: var(--deep);
   border: 1px solid var(--line);
   padding-block: 7%;
 }
@@ -344,7 +344,7 @@
   grid-column: 7 / -1;
 }
 .service-body :is(.micro, .text-link) {
-  color: var(--accent);
+  color: var(--service-accent);
 }
 .service-body .text-link {
   position: relative;
@@ -353,21 +353,21 @@
   content: '';
   height: 1px;
   width: min(26%, 126px);
-  background: linear-gradient(90deg, var(--accent), transparent);
+  background: linear-gradient(90deg, var(--service-accent), transparent);
   transform: scaleX(calc(.32 + var(--lit) * .68));
   transform-origin: left;
   transition: transform .65s var(--ease);
 }
 .service-body h2 {
   transition: color .36s;
-  color: color-mix(in srgb, #f5f9ff, var(--accent) calc(42% * var(--lit)));
+  color: color-mix(in srgb, var(--text), var(--service-accent) calc(42% * var(--lit)));
 }
 .service-body .text-link::before {
   content: '';
   position: absolute;
   inset: auto 0 3px;
   height: 1px;
-  background: var(--accent);
+  background: var(--service-accent);
   opacity: 0.7;
   transform: scaleX(0);
   transform-origin: left;
@@ -395,7 +395,7 @@
 /* Campaigns */
 .campaign-intro {
   padding-block: clamp(142px, 10vw, 190px) clamp(24px, 3.2vw, 64px);
-  background: radial-gradient(ellipse 46% 90% at 78% 60%, #1a40748f, transparent 74%);
+  background: radial-gradient(ellipse 46% 90% at 78% 60%, #ffffff10, transparent 74%);
 }
 .campaign-intro-copy {
   grid-column: span 7;
@@ -444,17 +444,19 @@
   min-height: 44px;
   font-weight: 500;
   font-size: clamp(14px, 1vw, 18px);
-  color: #bdcde6;
+  color: var(--muted);
   transition: color 0.25s;
 }
-.campaign-filters button:hover,
+.campaign-filters button:hover {
+  color: var(--text);
+}
 .campaign-filters button[aria-pressed='true'] {
-  color: white;
+  color: var(--on-accent);
 }
 .campaign-filters button span {
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, #0754d9, #0267dc);
+  background: var(--accent-gradient);
   box-shadow: inset 0 1px 0 #ffffff45;
   border-radius: 40px;
   z-index: -1;
@@ -467,8 +469,8 @@
   padding-inline: 18px;
   border-radius: 44px;
   background: var(--deep);
-  border: 1px solid #577599;
-  color: #bfccde;
+  border: 1px solid #75757d;
+  color: var(--muted);
   transition:
     width 0.56s var(--ease),
     border-color 0.3s;
@@ -486,30 +488,18 @@
   outline: 0;
 }
 .campaign-query input::placeholder {
-  color: #a4b5ce;
+  color: var(--muted);
   font-size: 15px;
 }
 .campaign-query:focus-within {
   width: 300px;
-  border-color: var(--cyan);
-  outline: 2px solid var(--cyan);
+  border-color: var(--accent-light);
+  outline: 2px solid var(--accent-light);
   outline-offset: 3px;
 }
 .campaign-list {
   border-bottom: 1px solid var(--line);
-  --topic: #55deff;
-}
-.campaign-list [data-symbol='shield'] {
-  --topic: #93b8ff;
-}
-.campaign-list [data-symbol='activity'] {
-  --topic: #55f1ca;
-}
-.campaign-list [data-symbol='hospital'] {
-  --topic: #a4e4ff;
-}
-.campaign-list [data-symbol='store'] {
-  --topic: #ffad57;
+  --topic: var(--accent-light);
 }
 .campaign-list li {
   border-top: 1px solid var(--line);
@@ -552,7 +542,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #bbd4ee;
+  color: var(--text);
   font-size: 15px;
   font-weight: 550;
 }

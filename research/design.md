@@ -20,4 +20,4 @@ A single versioned JSON source supplies site copy, office data, gallery, service
 
 ## Art direction
 
-A 12-column canvas with generous gutters, Geist sans, close-set display lines, fine outlines and small uppercase navigation cues. Midnight navy #050B18 with surfaces #0B1528 and #11223A, ice #E9F5FF, muted #9CB0C8, blue #0754D9, cyan #05C8F7 and sparing orange #FF9A32. An orbiting signal and a sculptural metallic headset reference the supplied mark. Keep brand art intact and give the hero a static rendering of the same scene when motion is disabled.
+The site uses a 12-column layout with generous gutters, Geist sans, close-set display lines, fine outlines and small uppercase navigation cues. The CallCo logo sets the accent colour to #FF8600. White lettering, charcoal backgrounds and silver glass highlights keep the focus on orange actions and illustrations. Use the shared palette in `app/globals.css` and dark text on filled orange buttons. The metallic headset uses matching amber and ivory lighting. Render its static fallback with `scripts/poster.mjs` whenever the scene changes.

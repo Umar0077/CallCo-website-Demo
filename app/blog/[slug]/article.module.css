@@ -9,7 +9,7 @@
   display: inline-flex;
   gap: 11px;
   align-items: center;
-  color: #a5dff7;
+  color: var(--accent-soft);
   font-weight: 510;
   font-size: .94rem;
   min-height: 44px;
@@ -62,7 +62,7 @@
 .progress span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg,#059eff,#6de6ff);
+  background: linear-gradient(90deg,var(--accent),var(--accent-light));
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -75,7 +75,7 @@
 }
 .tools a:is(:hover,:focus-visible) { color: white; }
 .tools a[aria-current] {
-  color: #69deff;
+  color: var(--accent-light);
   translate: 6px 0;
 }
 .copy {
@@ -93,21 +93,21 @@
   padding: 8px;
 }
 .body {
-  color: #c3cddb;
+  color: #ceced2;
   font-size: clamp(1.08rem,1.29vw,1.27rem);
   line-height: 1.8;
   letter-spacing: -.01em;
 }
 .intro {
   font-size: clamp(1.3rem,1.68vw,1.6rem);
-  color: #f3f7ff;
+  color: var(--text);
   line-height: 1.62;
   letter-spacing: -.022em;
 }
 .body h2 {
   font-size: clamp(1.94rem,2.5vw,2.75rem);
   letter-spacing: -.04em;
-  color: #f9fbff;
+  color: var(--text);
   line-height: 1.15;
   margin-block: 2.9rem 1.4rem;
   scroll-margin-top: 18px;
@@ -120,17 +120,17 @@
 }
 .body li { padding-left: .35em; }
 .body li + li { margin-top: .65em; }
-.body li::marker { color: #65dfff; }
+.body li::marker { color: var(--accent); }
 .body blockquote {
   margin-block: 1.45em;
   padding: .85em 1.26em;
-  border-left: 3px solid #ffa34e;
+  border-left: 3px solid var(--accent);
   font-size: 1.15em;
   line-height: 1.56;
   letter-spacing: -.025em;
   font-weight: 460;
-  color: #fff6ed;
-  background: linear-gradient(110deg,#ff9f4212,transparent);
+  color: var(--text);
+  background: linear-gradient(110deg,#ff942512,transparent);
 }
 .related { border-top: 1px solid var(--line); }
 @media (max-width: 900px) {

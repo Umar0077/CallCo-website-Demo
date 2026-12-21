@@ -1,8 +1,20 @@
 .rows .row[data-symbol='heart'] {
-  --topic: #ffa59b;
+  --topic: #ffb288;
+}
+.rows .row[data-symbol='shield'] {
+  --topic: #e4e1dc;
+}
+.rows .row[data-symbol='activity'] {
+  --topic: #ffd087;
+}
+.rows .row[data-symbol='hospital'] {
+  --topic: #d6d6de;
+}
+.rows .row[data-symbol='store'] {
+  --topic: var(--accent-light);
 }
 .rows .row[data-symbol='users'] {
-  --topic: #c3edaa;
+  --topic: var(--accent-soft);
 }
 .rows .link {
   isolation: isolate;

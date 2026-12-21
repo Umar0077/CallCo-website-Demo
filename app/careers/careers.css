@@ -2,13 +2,13 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  background: radial-gradient(ellipse 44% 64% at 82% 52%, #163445, transparent);
+  background: radial-gradient(ellipse 44% 64% at 82% 52%, #303036, transparent);
 }
 .career-stage::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, #a6f3ef46 0.9px, transparent 1px) center / 24px 24px;
+  background: radial-gradient(circle, #f4f2ed3b 0.9px, transparent 1px) center / 24px 24px;
   mask-image: radial-gradient(ellipse 50% 55% at 82% 55%, black 28%, transparent 85%);
   z-index: -1;
 }
@@ -28,7 +28,7 @@
 .career-hero h1 .ink {
   width: fit-content;
   padding-right: 0.05em;
-  background-image: linear-gradient(108deg, #a0f6e3, #5edaed 42%, #569dff);
+  background-image: var(--ink-gradient);
 }
 .career-hero .lead {
   margin-top: 25px;
@@ -59,8 +59,8 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 1px solid #adf6ff38;
-  background: linear-gradient(20deg, #080d1cc4, transparent 28%);
+  border: 1px solid #faf9f738;
+  background: linear-gradient(20deg, #0b0c10c4, transparent 28%);
   pointer-events: none;
 }
 .career-wave {
@@ -76,8 +76,8 @@
 .career-wave i {
   width: 3px;
   border-radius: 10px;
-  background: linear-gradient(#cbfff2, #6edfee);
-  box-shadow: 0 0 10px #7efff555;
+  background: linear-gradient(var(--text), var(--accent-light));
+  box-shadow: 0 0 10px var(--halo);
 }
 .career-orbits {
   position: absolute;
@@ -88,7 +88,7 @@
 .career-orbits i {
   position: absolute;
   inset: 0;
-  border: 1px solid #9edef54d;
+  border: 1px solid #ebebe94d;
   border-radius: 49%;
   transform: rotate(var(--angle));
   --angle: 34deg;
@@ -96,13 +96,13 @@
 .career-orbits i:nth-child(2) {
   --angle: -38deg;
   inset: 3% -6%;
-  border-color: #85ebd23d;
+  border-color: #ffb46155;
 }
 .career-orbits i:last-child {
   --angle: -9deg;
   inset: -3% -9%;
   border-style: dashed;
-  border-color: #9ae7fd29;
+  border-color: var(--line);
 }
 .career-orbits i::before {
   content: '';
@@ -111,9 +111,9 @@
   top: -3px;
   width: 6px;
   height: 6px;
-  background: #d1fff8;
+  background: var(--accent-soft);
   border-radius: 50%;
-  box-shadow: 0 0 12px 2px #61ead5a6;
+  box-shadow: 0 0 12px 2px #ff86008c;
 }
 .career-orbits i:nth-child(2)::before {
   top: auto;
@@ -127,7 +127,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(108deg, transparent 28%, #c3f4ff60, transparent 72%);
+  background: linear-gradient(108deg, transparent 28%, #fff9ed60, transparent 72%);
   transform: translateX(-110%);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -239,7 +239,7 @@
   position: absolute;
   inset: -1px 0 auto;
   height: 1px;
-  background: linear-gradient(90deg, #81e9d8, #7bd9fb44);
+  background: linear-gradient(90deg, var(--accent-light), var(--line));
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.44s var(--ease);
@@ -260,18 +260,18 @@
 }
 .career-faq details[open] summary,
 .career-faq summary:is(:hover, :focus-visible) {
-  color: #a4eee5;
+  color: var(--accent-light);
 }
 .career-faq summary::-webkit-details-marker {
   display: none;
 }
 .career-faq svg {
-  color: #94e8f1;
+  color: var(--text);
   flex-shrink: 0;
   border-radius: 50%;
   box-sizing: content-box;
   padding: 8px;
-  background: #72dae714;
+  background: var(--raised);
   transition:
     rotate 0.35s var(--ease),
     color 0.24s,
@@ -279,14 +279,14 @@
 }
 .career-faq summary:is(:hover, :focus-visible) svg,
 .career-faq [open] svg {
-  background-color: #a4eee5;
-  color: var(--bg);
+  background-color: var(--accent);
+  color: var(--on-accent);
 }
 .career-faq [open] svg {
   rotate: 45deg;
 }
 .career-faq details p {
-  color: #b6c7dd;
+  color: var(--muted);
   padding: 0 28px 26px 0;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -315,7 +315,7 @@
       display: block;
       height: 2px;
       margin-top: 26px;
-      background: linear-gradient(90deg, #87ead8, #49b3fa, transparent);
+      background: linear-gradient(90deg, var(--accent-light), var(--accent), transparent);
       transform-origin: left;
       animation: application-line linear both;
       animation-timeline: --app;

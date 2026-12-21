@@ -21,8 +21,8 @@
 .upload {
   position: relative;
   overflow: hidden;
-  background: #0a162b;
-  border: 1px solid #83b3ed50;
+  background: var(--deep);
+  border: 1px solid #717177;
   border-radius: 14px;
   transition:
     box-shadow 0.26s,
@@ -31,15 +31,15 @@
 }
 .control:hover,
 .upload:hover {
-  border-color: #8bc7f694;
+  border-color: var(--muted);
 }
 .control:focus-within,
 .upload:focus-within {
-  background-color: #0b213d;
-  border-color: #39d5ff;
+  background-color: var(--raised);
+  border-color: var(--accent);
   box-shadow:
-    0 0 0 3px #37ceff1a,
-    0 0 20px #0474ef22;
+    0 0 0 3px var(--halo),
+    0 0 20px #ff860015;
 }
 .control:focus-within::after {
   content: '';
@@ -47,7 +47,7 @@
   inset: auto 0 0;
   height: 2px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, #d3faff, transparent);
+  background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
   animation: trace 0.9s var(--ease) both;
 }
 .control[data-invalid='true'],
@@ -62,15 +62,15 @@
   padding: 24px 16px 8px;
   border: 0;
   outline: none;
-  color: white;
+  color: var(--text);
   font: inherit;
   font-size: 16px;
   line-height: 1.5;
   background: transparent;
 }
 .control input:autofill {
-  -webkit-text-fill-color: #fff;
-  box-shadow: inset 0 0 0 100px #0b213d;
+  -webkit-text-fill-color: var(--text);
+  box-shadow: inset 0 0 0 100px var(--raised);
 }
 .control select {
   appearance: none;
@@ -79,7 +79,7 @@
 }
 .control option {
   background: var(--deep);
-  color: #fff;
+  color: var(--text);
 }
 .control svg {
   position: absolute;
@@ -97,7 +97,7 @@
   position: absolute;
   left: 16px;
   top: 16px;
-  color: #b7c9e2;
+  color: var(--muted);
   line-height: 24px;
   pointer-events: none;
   font-size: 15px;
@@ -112,7 +112,7 @@
   transform: translateY(-12px) scale(0.8);
 }
 .control:focus-within label {
-  color: #56dcff;
+  color: var(--accent-light);
 }
 .control:has(textarea)::before {
   content: '';
@@ -130,7 +130,7 @@
   border-style: dashed;
 }
 .upload svg {
-  color: var(--cyan);
+  color: var(--accent-light);
   flex-shrink: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -143,7 +143,7 @@
     position: absolute;
     inset: auto 0 0;
     height: 2px;
-    background: linear-gradient(90deg, transparent, #85ecd7, transparent);
+    background: linear-gradient(90deg, transparent, var(--accent-light), transparent);
     animation: trace 0.75s var(--ease) both;
   }
 }
@@ -156,13 +156,13 @@
   display: block;
   font-size: 16px;
   font-weight: 500;
-  color: white;
+  color: var(--text);
   margin-bottom: 2px;
 }
 .upload span {
   font-size: 14px;
   line-height: 1.45;
-  color: #b7c9e2;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .upload input {
@@ -180,7 +180,7 @@
   margin-block: 4px;
   font-size: 14px;
   line-height: 1.6;
-  color: #b7c9e2;
+  color: var(--muted);
   cursor: pointer;
 }
 .consent input {
@@ -189,15 +189,15 @@
   height: 20px;
   margin-top: 2px;
   cursor: pointer;
-  accent-color: var(--cyan);
+  accent-color: var(--accent);
 }
 .consent a {
-  color: #60deff;
+  color: var(--accent-light);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .consent a:hover {
-  color: white;
+  color: var(--text);
 }
 .hint,
 .error {
@@ -223,13 +223,15 @@
   overflow: hidden;
 }
 .send:disabled {
-  background: #0744a3;
+  color: var(--text);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .send:disabled::before {
   position: absolute;
   content: '';
   inset: 0;
-  background: linear-gradient(90deg, transparent, #52dcff50, transparent);
+  background: linear-gradient(90deg, transparent, var(--halo), transparent);
   animation: trace 1.5s linear infinite;
 }
 .progress {
@@ -242,7 +244,7 @@
   width: 3px;
   height: 20px;
   border-radius: 4px;
-  background: white;
+  background: var(--accent-light);
   animation: signal 0.75s infinite alternate ease-in-out;
 }
 .progress i:nth-child(2) {
@@ -269,10 +271,10 @@
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  color: #69ebff;
-  border: 1px solid #40d2ff;
-  background: radial-gradient(ellipse at 90% 0, #067ef477, #02376b55);
-  box-shadow: 0 0 40px #0264e25c;
+  color: #99eabc;
+  border: 1px solid #7cdea6b3;
+  background: radial-gradient(ellipse at 90% 0, #67e69c32, var(--deep));
+  box-shadow: 0 0 36px #58de8f1c;
 }
 .received p {
   font-size: clamp(24px, 2vw, 35px);

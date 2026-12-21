@@ -25,17 +25,19 @@ const fragmentShader = `
    float sky=dot(R,vec3(-.48,.8,.3));
    float silver=band(sky-.68,.048,.13) + .62*band(sky-.49,.015,.037);
    float soft=pow(max(.0,dot(N,normalize(vec3(-.38,.85,.65)))),4.);
-   float blue=pow(max(.0,dot(N,normalize(vec3(.65,.37,.15)))),4.);
+   float amber=pow(max(.0,dot(N,normalize(vec3(.65,.37,.15)))),4.);
    float key=band(R.x+.23*R.y-.66,.11,.18);
-   float cyan=pow(max(0.,dot(N,normalize(vec3(-.87,-.52,-.26)))),2.);
+   float bounce=pow(max(0.,dot(N,normalize(vec3(-.87,-.52,-.26)))),2.);
    float fill=band(R.y+.4*R.x+.85,.036,.09);
-   vec3 c=tint*(.43+.51*soft+.6*blue+.42*sky+.27*R.z);
-   c+=vec3(.48,.64,.86)*soft*(.21+.25*polish);
-   c+=vec3(.008,.28,.97)*blue*(.53+.65*polish);
-   c+=vec3(.025,.71,1.)*cyan*(.65+.55*polish);
-   c+=polish*(vec3(.76,.91,1.)*silver*(.28+.55*soft+.23*R.z)
-        +vec3(.05,.42,1.)*key*(.7+.3*R.y)+vec3(.01,.42,.94)*fill);
-   c+=edge*mix(vec3(.04,.46,.98),vec3(.18,.94,1.),smoothstep(-.8,.8,N.y-N.x))*(.6+polish*.42);
+   // White studio strips define the graphite surfaces. An amber light grazes
+   // the polished edges more strongly than the leather.
+   vec3 c=tint*(.43+.51*soft+.6*amber+.42*sky+.27*R.z);
+   c+=vec3(.83,.83,.87)*soft*(.22+.35*polish);
+   c+=vec3(1.,.39,.055)*amber*(.18+.94*polish);
+   c+=vec3(1.,.56,.22)*bounce*(.38+.66*polish);
+   c+=polish*(vec3(1.,.98,.95)*silver*(.32+.58*soft+.23*R.z)
+        +vec3(.94,.94,.97)*key*(.62+.3*R.y)+vec3(.96,.41,.06)*fill);
+   c+=edge*mix(vec3(.94,.39,.065),vec3(1.,.93,.8),smoothstep(-.8,.8,N.y-N.x))*(.51+polish*.48);
    float noise=fract(sin(dot(floor(local*480.),vec3(17.423,42.84,71.19)))*42318.);
    c+= (noise-.5)*grain*(.42+c);
    gl_FragColor=vec4(c,1.);
@@ -55,16 +57,16 @@ function finish(rgb: number[], polish: number, grain = 0.012) {
 const pi = Math.PI
 export function buildHeadset() {
   const model = new T.Group()
-  const shell = finish([0.048, 0.094, 0.18], 0.42),
-    black = finish([0.018, 0.032, 0.064], 0.1, 0.032)
-  const leather = finish([0.022, 0.041, 0.075], 0.025, 0.145),
-    chrome = finish([0.43, 0.56, 0.73], 1)
-  const rim = finish([0.01, 0.26, 0.76], 0.86),
-    steel = finish([0.13, 0.21, 0.33], 0.72),
-    cover = finish([0.025, 0.104, 0.25], 0.24, 0.05)
-  const ice = new T.MeshBasicMaterial({ color: 0xa5faff }),
-    lit = new T.MeshBasicMaterial({ color: 0x0adfff })
-  const blue = new T.MeshBasicMaterial({ color: 0x008aff })
+  const shell = finish([0.096, 0.101, 0.12], 0.42),
+    black = finish([0.032, 0.034, 0.04], 0.1, 0.032)
+  const leather = finish([0.054, 0.053, 0.061], 0.025, 0.145),
+    chrome = finish([0.56, 0.57, 0.59], 1)
+  const rim = finish([0.76, 0.28, 0.024], 0.86),
+    steel = finish([0.20, 0.21, 0.23], 0.72),
+    cover = finish([0.079, 0.079, 0.09], 0.24, 0.05)
+  const ivory = new T.MeshBasicMaterial({ color: 0xfff3d9 }),
+    lit = new T.MeshBasicMaterial({ color: 0xff8600 })
+  const copper = new T.MeshBasicMaterial({ color: 0xe36809 })
   function mesh(parent: T.Object3D, g: T.BufferGeometry, mat: T.Material, x = 0, y = 0, z = 0) {
     const m = new T.Mesh(g, mat)
     m.position.set(x, y, z)
@@ -162,13 +164,13 @@ export function buildHeadset() {
     disk(0.249, 0.532, 0.061, black)
     torus(0.28, 0.488, 0.037, rim)
     torus(0.303, 0.478, 0.023, lit)
-    torus(0.316, 0.475, 0.011, ice)
+    torus(0.316, 0.475, 0.011, ivory)
     disk(0.299, 0.45, 0.053, cover)
-    torus(0.325, 0.438, 0.007, blue)
+    torus(0.325, 0.438, 0.007, copper)
     torus(0.325, 0.39, 0.003, steel)
     // An audio signal is inset in the outer cup.
     ;[0.06, 0.15, 0.28, 0.175, 0.38, 0.238, 0.136, 0.06].forEach((height, i) => {
-      mesh(ear, new T.CapsuleGeometry(0.014, height - 0.028, 4, 10), ice, 0.332, 0, 0.19 - i * 0.054)
+      mesh(ear, new T.CapsuleGeometry(0.014, height - 0.028, 4, 10), ivory, 0.332, 0, 0.19 - i * 0.054)
     })
     for (let i = 0; i < 64; i++) {
       const a = (i * pi) / 32

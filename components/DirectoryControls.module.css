@@ -4,7 +4,7 @@
   transition: border-color 0.16s ease-out;
 }
 .toolbar .search:is(:hover, :focus-within) {
-  border-color: var(--cyan);
+  border-color: var(--accent-light);
 }
 @media (min-width: 981px) {
   .toolbar .search,
@@ -27,17 +27,17 @@
     inset: 0;
     background: var(--deep);
     border-radius: inherit;
-    border: 1px solid #577599;
+    border: 1px solid #75757d;
     transform-origin: right center;
     transition:
       transform 0.32s var(--ease),
       border-color 0.16s ease-out;
   }
   .toolbar .search:is(:hover, :focus-within)::before {
-    border-color: var(--cyan);
+    border-color: var(--accent-light);
   }
   .toolbar .search:focus-within::before {
-    box-shadow: inset 0 0 0 1px var(--cyan);
+    box-shadow: inset 0 0 0 1px var(--accent-light);
   }
   .toolbar .search input {
     width: 100%;

@@ -1,8 +1,8 @@
 .toggle {
   flex: none;
-  color: #e5f8ff;
-  background: linear-gradient(150deg, #d1f7ff20, #95d8ff08 62%);
-  box-shadow: inset 0 1px 1px #d7faff27;
+  color: var(--text);
+  background: linear-gradient(150deg, #ffffff20, #ffdec308 62%);
+  box-shadow: inset 0 1px 1px #fffcf727;
   transition: scale 160ms var(--ease);
 }
 .toggle:active {
@@ -25,7 +25,7 @@
     opacity 150ms;
 }
 .lines i:nth-child(2) {
-  color: #91e6ed;
+  color: var(--accent-light);
   transform-origin: right;
   transform: scaleX(0.72);
 }
@@ -51,14 +51,14 @@
   overscroll-behavior: contain;
   padding: max(21px, env(safe-area-inset-top)) var(--gutter) max(24px, env(safe-area-inset-bottom));
   border: 0;
-  color: #f4faff;
+  color: var(--text);
   background:
-    linear-gradient(148deg, #ccf9ff0e, transparent 27%),
-    radial-gradient(ellipse at 106% -10%, #56e1cd26, transparent 48%),
-    radial-gradient(ellipse at -4% 100%, #559be723, transparent 52%), #0b131fd9;
+    linear-gradient(148deg, #fffcf70e, transparent 27%),
+    radial-gradient(ellipse at 106% -10%, var(--halo), transparent 48%),
+    radial-gradient(ellipse at -4% 100%, #ffffff0b, transparent 52%), #111216ea;
   box-shadow:
-    inset 0 1px #d3ffff45,
-    inset 1px 0 #caf6ff1f;
+    inset 0 1px #ffffff45,
+    inset 1px 0 #fff9eb1f;
   transform-origin: calc(100% - 44px) 44px;
   opacity: 0;
   transform: translateY(-8px) scale(0.965);
@@ -68,7 +68,7 @@
     transform 230ms var(--ease);
 }
 .panel::backdrop {
-  background: #04091287;
+  background: #07070999;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   opacity: 0;
@@ -120,26 +120,26 @@
   position: relative;
   min-height: 50px;
   padding-block: clamp(9px, 1.45dvh, 22px);
-  border-bottom: 1px solid #c7eeff24;
+  border-bottom: 1px solid var(--line);
   justify-content: space-between;
   font-size: clamp(28px, min(9.5vw, 5dvh), 62px);
   letter-spacing: -0.05em;
   font-weight: 510;
   line-height: 1.22;
-  color: #eaf2fc;
+  color: var(--text);
   transition:
     opacity 130ms,
     transform 170ms var(--ease);
 }
 .links a[aria-current] {
-  color: #97f1e4;
+  color: var(--accent-light);
 }
 .links a[aria-current]::before {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
   height: 1px;
-  background: linear-gradient(90deg, #9af3e9, transparent 80%);
+  background: linear-gradient(90deg, var(--accent), transparent 80%);
 }
 .links a span,
 .links svg,
@@ -161,7 +161,7 @@
 .email {
   min-height: 44px;
   font-size: clamp(14px, 3.9vw, 19px);
-  color: #9edff5;
+  color: var(--accent-soft);
   overflow-wrap: anywhere;
 }
 @media (max-height: 600px) {

@@ -9,7 +9,7 @@
   inset: 3% 0 0 27%;
   pointer-events: none;
   z-index: -1;
-  background: radial-gradient(circle, #99e0ee55 0.8px, transparent 1px) center / 23px 23px;
+  background: radial-gradient(circle, #f5ecde55 0.8px, transparent 1px) center / 23px 23px;
   mask-image: radial-gradient(ellipse at 68% 54%, #000 32%, transparent 69%);
 }
 .ribbons {
@@ -20,7 +20,7 @@
   height: 88%;
   z-index: -1;
   pointer-events: none;
-  color: #81deec;
+  color: #e2d7c8;
   mask-image: linear-gradient(90deg, transparent 7%, #000 42%);
 }
 .line,
@@ -40,7 +40,7 @@
 .intro figure {
   position: relative;
   border-radius: clamp(18px, 2vw, 36px);
-  box-shadow: 0 22px 60px #02071450;
+  box-shadow: 0 22px 60px #00000050;
   overflow: hidden;
 }
 .intro figure::before {
@@ -49,7 +49,7 @@
   inset: auto 0 0;
   z-index: 1;
   height: 22%;
-  background: linear-gradient(transparent, #041024d6);
+  background: linear-gradient(transparent, #0b0c10d6);
   pointer-events: none;
 }
 .intro figure::after {
@@ -58,20 +58,20 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  border: 1px solid #a9eaff35;
+  border: 1px solid #ffeddd35;
 }
 .intro figure > div::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(110deg, transparent 32%, #bdeaff26 49%, transparent 56%);
+  background: linear-gradient(110deg, transparent 32%, #fff4df26 49%, transparent 56%);
   transform: translateX(-100%);
 }
 .signal {
   position: relative;
   pointer-events: none;
-  color: #71e4ff;
+  color: var(--accent-light);
 }
 .voice {
   position: absolute;
@@ -92,10 +92,10 @@
 }
 .signal path:first-child,
 .signal path:last-child {
-  stroke: #2faff6;
+  stroke: #d5cfc8;
 }
 .signal path:nth-child(2) {
-  stroke: #bcf5ff;
+  stroke: #ffeed6;
 }
 .signal::before,
 .pulse,
@@ -113,10 +113,10 @@
   height: 1px;
 }
 .signal::before {
-  background: linear-gradient(90deg, transparent, #82e6ff80 18%, #54d4ff63 72%, #def9ff);
+  background: linear-gradient(90deg, transparent, #e3ded980 18%, #ffb46163 72%, #ffead6);
 }
 .pulse {
-  background: linear-gradient(90deg, transparent 79%, #51e2ff 97%, white);
+  background: linear-gradient(90deg, transparent 79%, var(--accent-light) 97%, white);
   opacity: 0;
 }
 .pulse::before,
@@ -130,7 +130,7 @@
 }
 .pulse::before {
   width: clamp(28px, 4vw, 74px);
-  background: radial-gradient(#bdffffb8, #00ccff57 24%, transparent 68%);
+  background: radial-gradient(#fff5e5b8, #ff860057 24%, transparent 68%);
 }
 .pulse::after {
   width: 5px;
@@ -138,17 +138,17 @@
 }
 .node {
   width: 6px;
-  background: #ff922e;
-  box-shadow: 0 0 12px #ff922e70;
+  background: var(--accent);
+  box-shadow: 0 0 12px #ff860070;
 }
 .node::after {
   inset: -6px;
   border-radius: 50%;
-  border: 1px solid #ffa24ccc;
+  border: 1px solid #ffb461cc;
   opacity: .56;
 }
 .close {
-  background: radial-gradient(ellipse at 80% 100%, #12397188, transparent 58%), var(--deep);
+  background: radial-gradient(ellipse at 80% 100%, #ffffff0c, transparent 58%), var(--deep);
 }
 .close > div {
   display: grid;

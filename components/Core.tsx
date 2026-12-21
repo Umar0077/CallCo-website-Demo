@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
+import poster from '@/public/images/core.webp'
 import { Rotate3d } from 'lucide-react'
 import { voiceWave } from './voiceWave'
 export default function Core() {
@@ -183,7 +184,7 @@ export default function Core() {
       <canvas ref={waveRef} className="voice-wave" aria-hidden="true" />
       <div className="core" ref={ref} aria-hidden="true">
         <Image
-          src="/images/core.webp"
+          src={poster}
           alt=""
           fetchPriority="high"
           loading="eager"
