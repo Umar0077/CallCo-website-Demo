@@ -8,8 +8,8 @@ import './careers.css'
 import './directory.css'
 import { Directory } from './Directory'
 
-export function generateMetadata() {
-  const site = getSite()
+export async function generateMetadata() {
+  const site = await getSite()
   return meta(
     '/careers',
     `Call center careers in ${site.city}`,
@@ -17,8 +17,8 @@ export function generateMetadata() {
   )
 }
 
-export default function Careers() {
-  const site = getSite()
+export default async function Careers() {
+  const site = await getSite()
   const { jobs } = site
   return (
     <>

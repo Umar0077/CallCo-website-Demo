@@ -5,8 +5,8 @@ import { brandName, nav, emailLink, phoneLink, whatsapp } from '@/lib/public-sit
 import { Logo } from './ui'
 import { PauseControl } from './Motion'
 
-export function SocialLinks() {
-  const site = getSite()
+export async function SocialLinks() {
+  const site = await getSite()
   return (
     <div className="socials">
       {Object.entries(site.socials).map(([name, href]) => (
@@ -18,8 +18,8 @@ export function SocialLinks() {
     </div>
   )
 }
-export function Footer() {
-  const site = getSite()
+export async function Footer() {
+  const site = await getSite()
   return (
     <footer>
       <div className="wrap">

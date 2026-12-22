@@ -11,8 +11,8 @@ import { Footer } from '@/components/Footer'
 
 export const dynamic = 'force-dynamic'
 
-export function generateMetadata(): Metadata {
-  const { name } = getSite()
+export async function generateMetadata(): Promise<Metadata> {
+  const { name } = await getSite()
   return {
     metadataBase: origin,
     title: { default: name, template: '%s | ' + name },
@@ -20,8 +20,8 @@ export function generateMetadata(): Metadata {
   }
 }
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  const site = getSite()
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const site = await getSite()
   const org = {
     '@context': 'https://schema.org',
     '@type': 'Organization',

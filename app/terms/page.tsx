@@ -5,16 +5,17 @@ import { brandName, emailLink } from '@/lib/public-site'
 import { meta } from '@/lib/seo'
 import styles from '../privacy/legal.module.css'
 
-export function generateMetadata() {
+export async function generateMetadata() {
+  const site = await getSite()
   return meta(
     '/terms',
     'Terms and Conditions',
-    `Read the terms for using the ${brandName(getSite())} website, exploring campaigns, contacting the team and applying for opportunities.`,
+    `Read the terms for using the ${brandName(site)} website, exploring campaigns, contacting the team and applying for opportunities.`,
   )
 }
 
-export default function Terms() {
-  const site = getSite()
+export default async function Terms() {
+  const site = await getSite()
   return (
     <article className={styles.policy}>
       <header className="wrap">

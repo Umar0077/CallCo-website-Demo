@@ -10,8 +10,8 @@ import { meta } from '@/lib/seo'
 import OfficeMap from './OfficeMap'
 import styles from './contact.module.css'
 
-export function generateMetadata() {
-  const site = getSite()
+export async function generateMetadata() {
+  const site = await getSite()
   return meta(
     '/contact',
     `Contact our ${site.city} office`,
@@ -19,8 +19,8 @@ export function generateMetadata() {
   )
 }
 
-export default function Contact() {
-  const site = getSite()
+export default async function Contact() {
+  const site = await getSite()
   const [primary, ...additional] = site.phones
   return (
     <>

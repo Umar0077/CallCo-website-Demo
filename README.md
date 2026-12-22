@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost on port 3000](http://localhost:3000). Development without a database configuration saves submissions in a private SQLite inbox under the current user's home folder. Use synthetic records locally. No test or live form sends an email.
+Open [localhost on port 3000](http://localhost:3000). Development without a database configuration saves website edits and submissions in private SQLite files under `~/.callco-bpo`. Use synthetic records locally. No test or live form sends an email.
 
 ## Manage the website
 
@@ -29,17 +29,19 @@ Choose **Blog → New article**. Save a draft with a title and slug, or fill in 
 
 ### First setup and recovery
 
-Give both the running app and the CLI the same private, durable `CALLCO_DATA_DIR` outside the project and web root. Set the directory permissions to owner only (0700 on Linux). The CMS needs this directory even when form submissions use PostgreSQL. Use a single persistent Node host. For development the default directory is `~/.callco-bpo`. In production set `SITE_URL` to the canonical HTTPS origin and never use the production data directory for tests.
+Give the app and CLI the same storage configuration. For PostgreSQL, set `DATABASE_URL` or point `DATABASE_URL_FILE` to a private file containing the URL. Run `node scripts/init-postgres.mjs` before first use. Both the CMS and the form inbox use that database. To keep an existing SQLite account and data, follow the [migration guide](research/storage.md#migrate-from-sqlite) before starting the app. Skip account creation if the migration imported an administrator.
+
+For single-host SQLite, leave both PostgreSQL settings empty and set `CALLCO_DATA_DIR` to a persistent owner-only directory outside the project and web root. Never use production storage for tests.
 
 Run `node scripts/admin.mjs create /absolute/private/path/new-login.txt` once using a new filename in an owner-only folder. The command writes a random password to that file. Move it into your password manager and remove the file. To recover access, run the same command with `reset` and a different unused filename. This ends all sessions and keeps the content intact.
 
-Back up `website.sqlite` with SQLite's online backup feature. It contains the account, sessions, uploads and saved site and article documents. Keep backups private. Unused uploads remain in the database. The initial content comes from [site.json](content/site.json) and [blog sources](content/blog). The offline `npm run content` command edits only the bundled starting data. Once a site or blog document has been saved in the dashboard, the database takes priority for that document across deployments.
+Keep private backups of the entire PostgreSQL database or both SQLite files (`website.sqlite` and `inbox.sqlite`). Test restoration separately. Unused uploads remain in the database. The initial content comes from [site.json](content/site.json) and [blog sources](content/blog). The offline `npm run content` command edits only the bundled starting data. Saved or migrated documents take priority across deployments.
 
 ## Deploy
 
 1. Use a Node service that supports worker threads and persistent PostgreSQL or a private persistent filesystem. Run from the project root. Deploy the source, package files, public assets, content and runtime scripts together. Exclude local credentials, test outputs and databases. Avoid static export.
-2. Configure the environment using [.env.example](.env.example) as a template. Set `SITE_URL` to the final HTTPS origin at **build and run time**. Without it the demo requests no indexing and uses Vercel’s production domain for metadata, falling back to localhost outside Vercel. Set `DATABASE_URL` for PostgreSQL or `CALLCO_DATA_DIR` for single-host SQLite. The production server rejects writes if both are absent. Keep private volumes outside the synced website folder.
-3. Run the commands below from the release directory. Use your host's service manager to keep the final command running. The CLI initializes tables on first access. On hosts with a secret manager inject the same variables into both processes.
+2. Configure the environment using [.env.example](.env.example) as a template. Set `SITE_URL` to the final HTTPS origin at **build and run time**. Without it the demo requests no indexing and uses Vercel’s production domain for metadata, falling back to localhost outside Vercel. Production without storage serves the bundled site and rejects writes.
+3. Run the commands below from the release directory. Complete [first setup](#first-setup-and-recovery) or migration before running the inbox command. Use your host's service manager to keep the final command running.
 
    ```sh
    npm ci
@@ -60,4 +62,4 @@ See [company research](research/company.md), [reference review and site map](res
 
 See [test notes](research/qa.md) for reproduction instructions and limits. Set `BASE_URL` to the local preview. Run `node scripts/profile-motion.mjs after` to measure scrolling and hover in Chromium. Run `node scripts/poster.mjs --check` to verify a WebGL frame without changing the published image. Omit `--check` to regenerate the fallback after model changes.
 
-For the admin integration test, run a separate local server with a new, disposable data directory and a test account created as above. Set `SITE_URL` and `BASE_URL` to the same loopback origin and `CALLCO_ADMIN_TEST_FILE` to the generated test login path. Run `npm test -- tests/admin.spec.ts --project=chromium` separately from the public site tests. This sequence expects initial revisions and writes to the test database.
+For the admin integration test, run a separate local server with an empty, disposable database and a test account created as above. Set `SITE_URL` and `BASE_URL` to the same loopback origin and `CALLCO_ADMIN_TEST_FILE` to the generated test login path. Run `npm test -- tests/admin.spec.ts --project=chromium` separately from the public site tests. This sequence expects initial revisions and writes to the test database.

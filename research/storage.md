@@ -1,22 +1,41 @@
-# Private form inbox
+# Website storage and private form inbox
 
 Both forms save to a database. A successful response confirms storage only. There is no email integration or public inbox endpoint. The trusted operator uses the server CLI below. Assign someone to review the inbox regularly.
 
 ## Deployment
 
-Run from the project root on a persistent Node.js host using a current LTS release with `node:sqlite` and worker threads. Keep `scripts/check-pdf.mjs`, `scripts/inbox.mjs`, `lib/inbox.mjs`, `pdf-lib`, `postgres` and `zod` in the deployment. A static export cannot handle submissions. Include these files explicitly if packaging only a traced server bundle.
+Run from the project root on a persistent Node.js host using Node 24 LTS with `node:sqlite` and worker threads. Deploy `scripts/`, `lib/`, `content/` and production dependencies with the app, including when packaging a traced server bundle. A static export cannot handle submissions.
 
 Set server environment variables in the deployment secret store. Use the exact public origin, including any nonstandard port. Redirect other hostnames to it before serving the forms. Keep credentials out of git, client bundles and NEXT_PUBLIC variables. The following values illustrate a PostgreSQL configuration.
 
 ```dotenv
 SITE_URL=https://www.example.com
-DATABASE_URL=postgresql://callco:REPLACE_ME@db.example.com:5432/callco
+DATABASE_URL_FILE=/var/lib/callco/website-pg.url
 CALLCO_TRUST_PROXY=0
 ```
 
-- PostgreSQL is preferred for production and required for multiple instances sharing the inbox. Use an isolated database and restricted service account. The app creates the `callco_submissions` and `callco_limits` tables and indexes on first use. A deployment operator may run the CLI once to initialize them. The account needs schema usage, table creation and the associated table permissions. Remote connections enforce certificate validation. Configure a trusted CA for private servers. An intentionally local PostgreSQL socket over loopback can use local security settings.
-- For a single Node host, omit DATABASE_URL and set `CALLCO_DATA_DIR=/var/lib/callco-inbox` or an equivalent absolute path. Use persistent encrypted storage outside the project, static document roots, cloud-sync folders and temporary volumes. Restrict the directory to the service account using mode 0700 on Unix or an owner-only ACL on Windows. The SQLite file is `inbox.sqlite`. On older supported Node releases the built-in driver emits an experimental warning.
-- Without either setting, development uses `~/.callco-bpo`. Production returns HTTP 503 if there is no configured storage. DATABASE_URL takes precedence. Existing records stay in their original store when switching databases.
+- **PostgreSQL** stores the CMS and inbox together. Give the app and operator commands either `DATABASE_URL` or `DATABASE_URL_FILE`. The file must contain the full connection URL and have an absolute path outside the project and web root. Use an owner-only file (0600 on Unix) in a private directory. Remote connections validate server certificates. Configure a trusted CA for private servers.
+- Use an isolated PostgreSQL database and a dedicated account. Before first use, run `node scripts/init-postgres.mjs` with permission to create tables in the target schema. It initializes `account`, `sessions`, `documents`, `images`, `callco_submissions` and `callco_limits`. The application needs read and write access to these tables. A configured PostgreSQL connection takes priority over SQLite. Connection failures never switch the app to SQLite.
+- **SQLite** supports a single host. Leave both PostgreSQL settings empty and set `CALLCO_DATA_DIR` to a persistent absolute path outside the project, web root and cloud-sync folders. Restrict access to the service account (0700 on Unix or an owner-only ACL on Windows). The CMS uses `website.sqlite` and forms use `inbox.sqlite`. Without any storage settings, development uses `~/.callco-bpo` and production serves bundled content with writes disabled.
+
+## Migrate from SQLite
+
+1. Stop the app and scheduled writers. Back up both SQLite databases privately, including any outstanding journal files. Keep the previous release and configuration for rollback.
+2. From the release directory, set `CALLCO_DATA_DIR` to the original private directory and configure PostgreSQL for an **empty target**. Run these commands in order, stopping on any error.
+
+   ```sh
+   node scripts/init-postgres.mjs
+   node scripts/migrate-postgres.mjs
+   node scripts/migrate-postgres.mjs --check
+   ```
+
+3. The import reads both SQLite files, preserves the admin password hash, content, uploads, submissions, PDFs and rate limits, and skips sessions. It seeds missing site and article documents from the release. It refuses a populated target and verifies every row before committing. The read-only `--check` compares both stores again **before any new writes**, including logins or inbox commands.
+4. After verification, start the app and scheduled jobs with the same PostgreSQL setting. Check the public site, blog and admin sign-in. Keep the SQLite originals private. For rollback before new writes, restore the previous release and SQLite settings. After any new writes, reconcile changes before switching stores to avoid losing data.
+
+Back up all six PostgreSQL tables together using a provider snapshot or `pg_dump`. For SQLite, use the online backup API for each file. Test restores in isolation.
+
+## Form protection
+
 - Serve only over HTTPS. Keep the public host intact between proxy and Node. Set `CALLCO_TRUST_PROXY=1` only if direct traffic to Node is blocked and the gateway **overwrites** X-Real-IP with one validated client IP. Missing or malformed trusted addresses fail closed. Untrusted forwarding headers are ignored by default. Allow multipart requests slightly above 3 MiB at the gateway, cap connections, enforce request timeouts and apply upstream abuse controls.
 - The app allows 15 requests per trusted IP or 60 total on an unproxied installation, plus six validated attempts per email address in each fixed ten-minute window. Both endpoints share those limits. Only short-lived hashes are used for rate keys. Requests with a filled honeypot, a foreign or absent Origin, duplicate fields, invalid content or missing consent cannot create records.
 
@@ -45,4 +64,4 @@ Failures log only the form type and processing stage. Investigate 503s through c
 
 ## Isolated test
 
-Run `node node_modules/@playwright/test/cli.js test -c checks/playwright.config.ts`. This handler-level test creates a disposable SQLite database, ignores DATABASE_URL and exercises real PDF processing, retries, validation, throttling, private export and deletion. Test the selected production engine, gateway and backup procedure in staging before launch.
+Unset `DATABASE_URL` and `DATABASE_URL_FILE` before running `node node_modules/@playwright/test/cli.js test -c checks/playwright.config.ts`. This handler-level test creates a disposable SQLite database and exercises real PDF processing, retries, validation, throttling, private export and deletion. Test the selected production engine, gateway and backup procedure in staging before launch.

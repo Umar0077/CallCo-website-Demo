@@ -18,12 +18,14 @@ type Props = { params: Promise<{ slug: string }> }
 async function getPost(params: Props['params']) {
   const { slug } = await params
   await connection()
-  return getPublishedPosts().find(p => p.slug === slug) ?? notFound()
+  const posts = await getPublishedPosts()
+  const post = posts.find(p => p.slug === slug) ?? notFound()
+  return { post, posts }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPost(params)
-  const base = meta('/blog/' + post.slug, post.title, post.summary)
+  const { post } = await getPost(params)
+  const base = await meta('/blog/' + post.slug, post.title, post.summary)
   return {
     ...base,
     openGraph: {
@@ -34,9 +36,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Article({ params }: Props) {
-  const post = await getPost(params)
+  const { post, posts } = await getPost(params)
   const { slug, title, category, sections } = post
-  const related = getPublishedPosts().filter(p => p.slug !== slug)
+  const related = posts.filter(p => p.slug !== slug)
     .sort((a, b) => Number(b.category === category) - Number(a.category === category))
     .slice(0, 3)
   return (

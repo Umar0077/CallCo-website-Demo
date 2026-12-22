@@ -6,16 +6,17 @@ import { OfferClose } from '@/components/Offerings'
 import { CampaignArt } from '@/components/ServiceArt'
 import { CampaignDirectory } from '@/components/CampaignDirectory'
 
-export function generateMetadata() {
+export async function generateMetadata() {
+  const site = await getSite()
   return meta(
     '/campaigns',
     'Call center campaigns and business support',
-    `Explore ${brandName(getSite())}’s campaign experience in healthcare, insurance, virtual assistance and recruitment. Ask about current availability or share your project brief.`,
+    `Explore ${brandName(site)}’s campaign experience in healthcare, insurance, virtual assistance and recruitment. Ask about current availability or share your project brief.`,
   )
 }
 
-export default function Campaigns() {
-  const site = getSite()
+export default async function Campaigns() {
+  const site = await getSite()
   return (
     <>
       <section className="offer-intro campaign-intro">

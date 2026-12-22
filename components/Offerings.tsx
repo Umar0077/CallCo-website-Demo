@@ -10,8 +10,8 @@ import './offerings.css'
 
 const icons: Record<string, LucideIcon> = { headphones: Headphones, phone: PhoneOutgoing, network: Network }
 
-export function WorkplaceImage({ index, preload = false }: { index: number; preload?: boolean }) {
-  const site = getSite()
+export async function WorkplaceImage({ index, preload = false }: { index: number; preload?: boolean }) {
+  const site = await getSite()
   const photo = site.gallery[index] ?? site.gallery[0]
   if (!photo) return null
   return (
@@ -30,8 +30,8 @@ export function WorkplaceImage({ index, preload = false }: { index: number; prel
   )
 }
 
-export function AboutPreview() {
-  const site = getSite()
+export async function AboutPreview() {
+  const site = await getSite()
   return (
     <section className="section wrap grid12 about-preview" id="about">
       <WorkplaceImage index={0} />
@@ -45,8 +45,8 @@ export function AboutPreview() {
   )
 }
 
-export function ServicesPreview() {
-  const site = getSite()
+export async function ServicesPreview() {
+  const site = await getSite()
   return (
     <section className="section service-preview">
       <div className="wrap">
@@ -92,8 +92,8 @@ export function ServicesPreview() {
   )
 }
 
-export function ServicesList() {
-  const site = getSite()
+export async function ServicesList() {
+  const site = await getSite()
   return (
     <section className="wrap service-list" aria-label="Service details">
       {site.services.map((service, index) => {
@@ -125,8 +125,8 @@ export function ServicesList() {
   )
 }
 
-export function CampaignsPreview() {
-  const site = getSite()
+export async function CampaignsPreview() {
+  const site = await getSite()
   return (
     <section className="section wrap campaign-preview">
       <div className="offer-head" data-reveal>

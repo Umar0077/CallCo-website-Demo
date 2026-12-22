@@ -6,8 +6,8 @@ import { Label, TextLink } from '@/components/ui'
 import { Gallery } from '@/components/Gallery'
 import { OfferClose, WorkplaceImage } from '@/components/Offerings'
 
-export function generateMetadata() {
-  const site = getSite()
+export async function generateMetadata() {
+  const site = await getSite()
   return meta(
     '/about',
     `About ${brandName(site)} in ${site.city}`,
@@ -15,8 +15,8 @@ export function generateMetadata() {
   )
 }
 
-export default function About() {
-  const site = getSite()
+export default async function About() {
+  const site = await getSite()
   return (
     <>
       <section className="offer-intro about-intro">

@@ -9,13 +9,13 @@ import { Signal } from '@/components/Signal'
 import { ArrowDown } from 'lucide-react'
 import './hero.css'
 
-export function generateMetadata() {
-  const site = getSite()
+export async function generateMetadata() {
+  const site = await getSite()
   return meta('/', `${site.name} | Call center & BPO services in ${site.city}`, site.home.description)
 }
 
-export default function Home() {
-  const site = getSite()
+export default async function Home() {
+  const site = await getSite()
   return (
     <>
       <Intro />

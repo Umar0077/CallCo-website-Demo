@@ -61,29 +61,31 @@ async function upload(bytes: Buffer) {
   }
   const path = '/media/' + createHash('sha256').update(image).digest('hex') + '.webp'
   if (!await signedIn()) return fail('Please sign in again.', 401)
-  adminDB()!.prepare('INSERT OR IGNORE INTO images VALUES (?,?)').run(path, image)
+  const db = (await adminDB())!
+  await db.query('INSERT INTO images(path,data) VALUES (?,?) ON CONFLICT(path) DO NOTHING', [path, image])
   return reply({ path })
 }
 
-function saveSite(data: unknown) {
+async function saveSite(data: unknown) {
   const parsed = z.strictObject({ revision, site: z.record(z.string(), z.unknown()) }).safeParse(data)
   if (!parsed.success) return fail('Check your website settings.')
   const site = parsed.data.site as Site
   const issue = validate(site)
   if (issue) return fail(issue.message, 422)
-  if (site.gallery.some(item => !knownImage(item.src))) return fail('One of the selected images is missing.')
-  if (!saveDocument('site', parsed.data.revision, site)) return conflict()
+  const images = await Promise.all(site.gallery.map(item => knownImage(item.src)))
+  if (!images.every(Boolean)) return fail('One of the selected images is missing.')
+  if (!await saveDocument('site', parsed.data.revision, site)) return conflict()
   return reply({ value: site, revision: parsed.data.revision + 1 })
 }
 
-function editBlog(data: unknown) {
+async function editBlog(data: unknown) {
   const parsed = articleEvent.safeParse(data)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
     return fail([issue.path.slice(1).join(' '), issue.message].filter(Boolean).join(' • '), 422)
   }
   const event = parsed.data
-  const { value, revision } = blogDocument()
+  const { value, revision } = await blogDocument()
   if (revision !== event.revision) return conflict()
   const slug = event.type === 'save' ? event.originalSlug : event.slug
   const remaining = value.filter(article => article.slug !== slug)
@@ -91,10 +93,10 @@ function editBlog(data: unknown) {
   if (event.type === 'save') {
     const article = event.article
     if (remaining.some(item => item.slug === article.slug)) return fail('Another article already uses that URL.', 409)
-    if (article.cover && !knownImage(article.cover)) return fail('Choose an available cover image.')
+    if (article.cover && !await knownImage(article.cover)) return fail('Choose an available cover image.')
     remaining.unshift({ ...article, updatedAt: Date.now() })
   }
-  if (!saveDocument('articles', revision, remaining)) return conflict()
+  if (!await saveDocument('articles', revision, remaining)) return conflict()
   return reply({ value: remaining, revision: revision + 1 })
 }
 
@@ -132,8 +134,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
       case 'logout':
         await signOut()
         return reply({ ok: true })
-      case 'blog': return editBlog(data)
-      case 'site': return saveSite(data)
+      case 'blog': return await editBlog(data)
+      case 'site': return await saveSite(data)
       default: return fail('Unknown action.', 404)
     }
   } catch {

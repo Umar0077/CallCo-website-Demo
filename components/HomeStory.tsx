@@ -7,8 +7,8 @@ import { Gallery } from './Gallery'
 import { Signal } from './Signal'
 import './story.css'
 
-export function HomeStory() {
-  const site = getSite()
+export async function HomeStory() {
+  const site = await getSite()
   const photo = site.gallery[1]
   return (
     <>

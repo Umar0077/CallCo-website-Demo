@@ -6,7 +6,7 @@ import { getPublishedPosts } from '@/lib/cms'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection()
-  const posts = getPublishedPosts()
+  const posts = await getPublishedPosts()
   return [...nav.map((n) => n.href), ...posts.map(p => '/blog/' + p.slug), '/privacy', '/terms'].map((path) => ({
     url: new URL(path, origin).href,
   }))

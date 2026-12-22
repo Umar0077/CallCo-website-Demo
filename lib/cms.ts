@@ -7,43 +7,42 @@ import { posts, type Article, type Post } from './blog'
 import { adminDB } from './admin-store.mjs'
 
 type DocumentName = 'site' | 'articles'
-function read<T>(name: DocumentName, initial: T): { revision: number; value: T } {
-  const row = adminDB(false)?.prepare('SELECT revision,body FROM documents WHERE name=?').get(name)
+async function read<T>(name: DocumentName, initial: T): Promise<{ revision: number; value: T }> {
+  const db = await adminDB(false)
+  const [row] = db ? await db.query('SELECT revision,body FROM documents WHERE name=?', [name]) : []
   return row ? { revision: Number(row.revision), value: JSON.parse(String(row.body)) }
     : { revision: 0, value: initial }
 }
 
-export function siteDocument() {
-  return read<Site>('site', site)
-}
+export const siteDocument = cache(() => read<Site>('site', site))
 
-export function blogDocument() {
-  return read<Article[]>('articles', posts.map(post => ({ ...post, published: true })))
-}
+export const blogDocument = cache(() =>
+  read<Article[]>('articles', posts.map(post => ({ ...post, published: true }))))
 
 // An atomic revision check prevents an old tab from silently overwriting newer content.
-export function saveDocument(name: DocumentName, revision: number, value: Site | Article[]) {
-  const db = adminDB()!
+export async function saveDocument(name: DocumentName, revision: number, value: Site | Article[]) {
+  const db = (await adminDB())!
   const body = JSON.stringify(value)
-  const result = revision === 0
-    ? db.prepare('INSERT OR IGNORE INTO documents VALUES (?,1,?)').run(name, body)
-    : db.prepare('UPDATE documents SET body=?, revision=revision+1 WHERE name=? AND revision=?')
-        .run(body, name, revision)
-  return result.changes === 1
+  const rows = revision === 0
+    ? await db.query('INSERT INTO documents(name,revision,body) VALUES (?,1,?) ON CONFLICT(name) DO NOTHING RETURNING revision', [name, body])
+    : await db.query('UPDATE documents SET body=?, revision=revision+1 WHERE name=? AND revision=? RETURNING revision',
+        [body, name, revision])
+  return rows.length === 1
 }
 
-export const getSite = cache((): Site => {
-  const { value } = siteDocument()
+export const getSite = cache(async (): Promise<Site> => {
+  const { value } = await siteDocument()
   return { ...value, jobs: activeJobs(value) }
 })
 
-export const getPublishedPosts = cache((): Post[] =>
-  blogDocument().value.filter(article => article.published)
+export const getPublishedPosts = cache(async (): Promise<Post[]> =>
+  (await blogDocument()).value.filter(article => article.published)
     .map(({ published, updatedAt, ...post }) => post))
 
-export function knownImage(path: string) {
+export async function knownImage(path: string) {
   if (/^\/images\/[a-z0-9_-]+\.(?:webp|avif|png|jpe?g)$/i.test(path))
     return existsSync(join(process.cwd(), 'public', path))
-  return /^\/media\/[a-f0-9]{64}\.webp$/.test(path) &&
-    !!adminDB()!.prepare('SELECT 1 FROM images WHERE path=?').get(path)
+  if (!/^\/media\/[a-f0-9]{64}\.webp$/.test(path)) return false
+  const db = (await adminDB())!
+  return (await db.query('SELECT 1 FROM images WHERE path=?', [path])).length === 1
 }

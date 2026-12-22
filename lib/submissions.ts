@@ -88,8 +88,8 @@ async function isResume(bytes: Buffer) {
   }
 }
 
-function currentApplicationSchema() {
-  const { jobs, interests } = getSite()
+async function currentApplicationSchema() {
+  const { jobs, interests } = await getSite()
   return applicationSchema(applicationPositions(jobs, interests))
 }
 
@@ -124,7 +124,7 @@ export async function submit(kind: Kind, request: Request) {
     const { requestId, consent, website, ...details } = values
     const id = z.uuid().safeParse(requestId)
     if (!id.success) return fail(400, 'Missing request identifier. Reload the page and try again.')
-    const schema = kind === 'contact' ? contactSchema : currentApplicationSchema()
+    const schema = kind === 'contact' ? contactSchema : await currentApplicationSchema()
     const parsed = schema.safeParse({ ...details, consent: consent === 'true' })
     if (!parsed.success) {
       const fields: Record<string, string> = {}

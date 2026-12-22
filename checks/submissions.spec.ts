@@ -8,6 +8,7 @@ import { PDFDocument } from 'pdf-lib'
 import { POST as apply } from '../app/api/apply/route'
 import { POST as contact } from '../app/api/contact/route'
 import { inbox } from '../lib/inbox.mjs'
+import { adminDB } from '../lib/admin-store.mjs'
 
 const origin = 'http://localhost:3080'
 const common = {
@@ -47,6 +48,7 @@ async function resume(active = false) {
 test('private inbox, validation, deduplication, PDFs, operator review and limits', async () => {
   // Test only on an isolated temporary database. Never use configured production storage.
   delete process.env.DATABASE_URL
+  delete process.env.DATABASE_URL_FILE
   delete process.env.CALLCO_TRUST_PROXY
   process.env.SITE_URL = origin
   const directory = mkdtempSync(join(tmpdir(), 'callco-inbox-'))
@@ -103,7 +105,8 @@ test('private inbox, validation, deduplication, PDFs, operator review and limits
   } finally {
     Date.now = clock
     await db.close()
-    for (const file of [path, join(directory, 'inbox.sqlite')]) {
+    await (await adminDB(false))?.close()
+    for (const file of [path, join(directory, 'inbox.sqlite'), join(directory, 'website.sqlite')]) {
       try {
         unlinkSync(file)
       } catch {

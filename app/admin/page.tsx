@@ -5,5 +5,6 @@ import Dashboard from './Dashboard'
 
 export default async function AdminPage() {
   if (!await signedIn()) redirect('/admin/login')
-  return <Dashboard website={siteDocument()} blog={blogDocument()} />
+  const [website, blog] = await Promise.all([siteDocument(), blogDocument()])
+  return <Dashboard website={website} blog={blog} />
 }

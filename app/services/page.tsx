@@ -4,8 +4,8 @@ import { Action, Label, TextLink } from '@/components/ui'
 import { ServicesList, WorkplaceImage } from '@/components/Offerings'
 import styles from './services.module.css'
 
-export function generateMetadata() {
-  const site = getSite()
+export async function generateMetadata() {
+  const site = await getSite()
   return meta(
     '/services',
     'Call center and outsourcing services',
@@ -37,8 +37,8 @@ function VoiceSignal({ closing = false }: { closing?: boolean }) {
   )
 }
 
-export default function Services() {
-  const site = getSite()
+export default async function Services() {
+  const site = await getSite()
   return (
     <>
       <section className={`offer-intro service-intro ${styles.intro}`}>

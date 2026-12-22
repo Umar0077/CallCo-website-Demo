@@ -11,17 +11,19 @@ import styles from './blog.module.css'
 
 export async function generateMetadata() {
   await connection()
+  const site = await getSite()
   return meta(
     '/blog',
     'Blog | Customer care, campaign planning and careers',
-    `Read practical ${brandName(getSite())} guides to better customer conversations, planning a calling campaign and preparing for your first customer service role.`,
+    `Read practical ${brandName(site)} guides to better customer conversations, planning a calling campaign and preparing for your first customer service role.`,
   )
 }
 
 export default async function Blog() {
   await connection()
-  const articles = getPublishedPosts().map(preview)
-  const name = brandName(getSite())
+  const [posts, site] = await Promise.all([getPublishedPosts(), getSite()])
+  const articles = posts.map(preview)
+  const name = brandName(site)
   const [feature] = articles
   if (!feature) return (
     <section className="wrap pt-52 pb-36">
