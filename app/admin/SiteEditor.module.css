@@ -17,7 +17,15 @@
 .header .note { margin-top: 12px; max-width: 72ch; text-wrap: pretty }
 .list, .stack, .body, .grid, .hero { display: grid; min-width: 0 }
 .list { gap: 12px; padding: 0; margin: 0; border: 0 }
-.editor .entry { padding: 0; min-width: 0 }
+.editor .entry {
+  padding: 0;
+  min-width: 0;
+  transition: border-color .3s, box-shadow .3s;
+}
+.editor .entry:focus-within {
+  border-color: #ffac594d;
+  box-shadow: 0 8px 30px #0002, inset 0 1px #ffc47512;
+}
 .row, .summary, .tools, .buttons, .caption, .field .check, .status, .error {
   display: flex;
   align-items: center;
@@ -79,7 +87,8 @@ button.summary:hover, button.summary:hover svg { color: #ffae51 }
 .field { min-width: 0 }
 .field[data-wide='true'], .field:has(.check) { grid-column: 1 / -1 }
 .caption { justify-content: space-between; margin-bottom: 8px; gap: 4px }
-.caption label { margin: 0 }
+.caption label { margin: 0; transition: color .24s, transform .32s var(--ease) }
+.field:focus-within .caption label { color: #ffbb72; transform: translateX(3px) }
 .caption span { font-size: .73rem; color: var(--dim); font-variant-numeric: tabular-nums }
 .field textarea { display: block; resize: vertical; line-height: 1.5 }
 .field input:read-only:not([type='checkbox']) { color: var(--dim); font-size: .81rem }
@@ -139,7 +148,9 @@ button.summary:hover, button.summary:hover svg { color: #ffae51 }
   box-shadow: 0 10px 32px #0004;
   margin-top: 22px;
   padding: 13px 14px 13px var(--pad);
+  transition: border-color .3s;
 }
+.toolbar:has(.status[data-dirty='true']) { border-color: #ffad4c52 }
 .toolbar .error { margin: 0 0 10px }
 .buttons { justify-content: flex-end; gap: 10px }
 .status { color: var(--dim); font-size: .84rem; gap: 8px; margin-right: auto }
@@ -180,8 +191,18 @@ button.summary:hover, button.summary:hover svg { color: #ffae51 }
   .toolbar .buttons button:first-of-type span { display: none }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .body, .confirm[open], .status i, .status svg:not(.spinner) { animation: reveal .25s var(--ease) both }
+  .body, .confirm[open] { animation: reveal .25s var(--ease) both }
+  .status svg:not(.spinner) { animation: tick .44s var(--ease) }
+  .status i { animation: notify 1.4s ease-out 2 }
   .spinner { animation: spin .85s linear infinite }
+}
+@keyframes tick {
+  from { transform: scale(.6); opacity: 0 }
+  55% { transform: scale(1.2) }
+}
+@keyframes notify {
+  from { box-shadow: 0 0 0 0 #ff941668 }
+  to { box-shadow: 0 0 0 8px #ff941600 }
 }
 @keyframes reveal {
   from { opacity: 0; transform: translateY(5px) }

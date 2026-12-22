@@ -35,6 +35,7 @@ html:has(.admin-ui) { scroll-padding-top:90px; scroll-behavior:auto }
 .a-muted { color:var(--muted) }
 .a-card { background:#15161a; border:1px solid var(--admin-line); border-radius:18px }
 .a-btn, .a-icon {
+  position:relative; overflow:hidden; isolation:isolate;
   flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; gap:9px;
   border-radius:11px; border:1px solid #ffffff21; background:#ffffff07; padding:0 16px;
   font-size:14px; line-height:1.35; min-height:43px; font-weight:570; letter-spacing:-.015em;
@@ -48,13 +49,28 @@ html:has(.admin-ui) { scroll-padding-top:90px; scroll-behavior:auto }
 }
 .a-btn.danger { color:#ffaaa4; border-color:#ff979445; background-color:#fd65600d }
 .a-btn svg,.a-icon svg { transition:transform .32s var(--ease); flex:none }
-@media (hover:hover) {
-  :is(.a-btn,.a-icon):not(:disabled):hover { transform:translateY(-2px); background-color:#ffffff12; border-color:#ffffff47 }
-  .a-btn.primary:not(:disabled):hover { background-color:#ffac39; box-shadow:0 7px 23px #ff86002a }
-  .a-btn.danger:not(:disabled):hover { background-color:#f5504e20 }
-  .a-btn:hover svg { transform:translateX(2px) }
+.a-btn::before, .a-icon::before {
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(108deg,transparent 26%,#fff1dc24,transparent 73%);
+  transform:translateX(-100%);
 }
-.admin-ui :is(.a-btn,.a-icon):active { transform:scale(.97) }
+.a-btn.primary::before { background:linear-gradient(108deg,transparent 30%,#fff8d985,transparent 70%) }
+.admin-ui :is(.a-btn,.a-icon):not(:disabled):focus-visible::before { animation:a-sheen .66s var(--ease) }
+@keyframes a-sheen { to {transform:translateX(100%)} }
+@media (hover:hover) {
+  :is(.a-btn,.a-icon):not(:disabled):hover {
+    transform:translateY(-2px); background-color:#ffac4910; border-color:#ffb45c70;
+    box-shadow:0 5px 12px #0002,inset 0 1px #ffdea220;
+  }
+  :is(.a-btn,.a-icon):not(:disabled):hover::before { animation:a-sheen .66s var(--ease) }
+  .a-btn.primary:not(:disabled):hover { background-color:#ffab35; box-shadow:0 6px 24px #ff860035,inset 0 1px #ffebcacc }
+  .a-btn.danger:not(:disabled):hover { background-color:#f5504e20; border-color:#ff908484 }
+  .a-btn:not(:disabled):hover svg { transform:scale(1.12) }
+  .a-icon:enabled:hover svg { transform:scale(1.15) rotate(-7deg) }
+}
+.admin-ui :is(.a-btn,.a-icon):not(:disabled):active {
+  transform:scale(.96); transition-duration:.09s; box-shadow:inset 0 2px 9px #0002;
+}
 .a-error { font-size:14px; color:#ffaaa4 }
 .a-field { display:flex; align-items:center; position:relative; color:var(--muted) }
 .a-field > svg { position:absolute; left:16px; pointer-events:none }
@@ -71,7 +87,6 @@ html:has(.admin-ui) { scroll-padding-top:90px; scroll-behavior:auto }
   width:5px; border-radius:9px; background:linear-gradient(white,#ffcf94);
   box-shadow:0 0 13px #ffa63877; animation:a-equalize 1.3s ease-in-out infinite alternate;
 }
-.admin-ui [data-still] * { animation-play-state:paused !important }
 @keyframes a-equalize { 0%{transform:scaleY(.44)} 50%{transform:scaleY(1.06)} 100%{transform:scaleY(.72)} }
 @keyframes a-turn { to {transform:rotate(360deg)} }
 @keyframes a-flow { from {transform:rotate(-4deg) scale(1.08,.86)} to {transform:rotate(6deg) scale(1.12,1.42)} }

@@ -1,5 +1,22 @@
 import { useId } from 'react'
 
+// Keep the decorative layer mounted across editor switches. The browser moves
+// the two sets of curves as a unit, without tracking the pointer or scroll.
+const contours = Array.from({ length: 20 }, (_, n) => (
+  <path key={n} d={`M-60 ${28 + n * 8} C310 ${260 - n * 7} 470 ${26 + n * 11} 825 165
+    S1260 ${16 - n * 3} 1510 ${44 + n * 6}`}/>
+))
+
+export function StudioBackdrop() {
+  return <div className="a-ambient" aria-hidden="true">
+    <div className="a-orbits"><i/><i/><i/></div>
+    <svg viewBox="0 0 1440 285" preserveAspectRatio="none" fill="none" stroke="currentColor">
+      <g>{contours}</g>
+      <g>{contours}</g>
+    </svg>
+  </div>
+}
+
 // A pair of twisted wire ribbons with light traces, drawn once and moved as groups.
 export function Waves() {
   const id = useId()

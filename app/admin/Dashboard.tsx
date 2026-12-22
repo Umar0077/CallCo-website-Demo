@@ -15,7 +15,7 @@ import { Password } from './Password'
 import SiteEditor from './SiteEditor'
 import BlogEditor from './BlogEditor'
 import { request } from './api'
-import { Waves } from './Waves'
+import { StudioBackdrop, Waves } from './Waves'
 import './dashboard.css'
 
 type Document<T> = { value: T; revision: number }
@@ -140,6 +140,7 @@ export default function Dashboard({ website, blog }: { website: Document<Site>; 
 
   return <MotionConfig reducedMotion="user">
     <div className="a-dashboard">
+      <StudioBackdrop/>
       <aside>{navigation(false)}</aside>
       <dialog className="a-drawer" ref={drawer} aria-label="Menu" onClick={e => {
         if (e.target === drawer.current) drawer.current.close()

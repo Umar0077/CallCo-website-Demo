@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, ArrowUpRight, UserRound, LoaderCircle, ShieldCheck, Pause, Play } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, UserRound, LoaderCircle, ShieldCheck } from 'lucide-react'
 import { BrandMark } from '@/components/BrandMark'
 import { request } from '../api'
 import { Waves, Pulse } from '../Waves'
@@ -11,7 +11,6 @@ import './login.css'
 export default function Login() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [paused, pause] = useState(false)
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setBusy(true)
@@ -24,7 +23,7 @@ export default function Login() {
       setBusy(false)
     }
   }
-  return <main className="a-login" data-still={paused || undefined}>
+  return <main className="a-login">
     <a className="a-logo" href="/"><BrandMark compact/></a>
     <a className="a-back" href="/">View website <ArrowUpRight size={16}/></a>
     <div className="a-art">
@@ -33,11 +32,7 @@ export default function Login() {
         <Waves/>
         <span className="a-orb"><Pulse/></span>
       </div>
-      <div className="a-art-caption">
-        <span>CallCo BPO <i/> Website studio</span>
-        <button className="a-icon" type="button" onClick={() => pause(!paused)}
-          aria-label={paused ? 'Play animation' : 'Pause animation'}>{paused ? <Play size={15}/> : <Pause size={15}/>}</button>
-      </div>
+      <div className="a-art-caption">CallCo BPO <i/> Website studio</div>
     </div>
     <div className="a-login-right">
       <form onSubmit={signIn} method="post" className="a-login-form">

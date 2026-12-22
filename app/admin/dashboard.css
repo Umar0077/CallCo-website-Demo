@@ -1,4 +1,46 @@
-.a-dashboard { --side:242px; --pad:clamp(24px,3.6vw,68px); min-height:100svh }
+.a-dashboard { --side:242px; --pad:clamp(24px,3.6vw,68px); min-height:100svh; isolation:isolate }
+.a-ambient {
+  position:fixed; inset:0 0 0 var(--side); z-index:-1; pointer-events:none; overflow:hidden;
+  background:radial-gradient(ellipse 62% 52% at 87% 0%,#af550b30,transparent),
+    radial-gradient(ellipse 65% 36% at 10% 103%,#df70121a,transparent);
+  transition:opacity .6s;
+}
+.a-ambient::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle,#ffc17b41 .8px,transparent 1px) 0 0/19px 19px;
+  mask-image:radial-gradient(ellipse 58% 53% at 91% 0%,black,transparent);
+}
+.a-orbits {
+  position:absolute; width:clamp(520px,61vw,1180px); aspect-ratio:1; right:-12%; top:7%;
+  transform:translateY(-50%) rotate(-17deg) scaleY(.38);
+}
+.a-orbits i {
+  position:absolute; inset:0; border-radius:50%; border:1px solid #f795352f;
+  background:conic-gradient(from 0deg,transparent 67%,#ff9624a8 74.8%,#ffebc7 75%,transparent 75.1%);
+  mask-image:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 2px));
+  animation:a-turn 20s linear -8s infinite;
+}
+.a-orbits i:nth-child(2) { inset:8%; animation-duration:15s; animation-delay:-4s }
+.a-orbits i:nth-child(3) { inset:16%; animation-duration:17s; animation-delay:-12s }
+.a-ambient svg {
+  position:absolute; width:110%; left:-5%; height:clamp(180px,31vh,380px); bottom:-4%; color:#ff922e;
+  mask-image:linear-gradient(90deg,#000c,transparent 46%,#000);
+}
+.a-ambient g { opacity:.24; stroke-width:.9; transform-origin:center; animation:a-tide 12s ease-in-out infinite alternate }
+.a-ambient g + g { opacity:.12; animation-duration:17s; animation-delay:-8s; animation-direction:alternate-reverse }
+@keyframes a-tide {
+  from { transform:translate(-3%,5%) rotate(-3deg) scaleY(.8) }
+  to { transform:translate(3%,-7%) rotate(2deg) scaleY(1.17) }
+}
+.a-dashboard:has(:is(input,textarea,select):focus) .a-ambient { opacity:.5 }
+@media (prefers-reduced-motion:reduce) {
+  .a-ambient :is(i,g) { animation:none }
+}
+@media(max-width:700px) {
+  .a-orbits { width:390px; left:59%; right:auto; top:8%; opacity:.75 }
+  .a-ambient svg { width:155%; left:-49%; height:175px }
+  .a-ambient g + g { display:none }
+}
 .a-dashboard > aside, .a-drawer {
   width:var(--side); position:fixed; inset:0 auto 0 0; background:#111216;
   border-right:1px solid var(--admin-line); z-index:5;
@@ -23,14 +65,25 @@
   min-height:clamp(36px,4.5vh,46px); padding:0 12px; color:#c0c1ca; font-size:14px; font-weight:490;
   text-align:left; border-radius:10px; transition:background .25s,color .25s;
 }
-.a-sidebar nav button:hover { color:#fff; background:#ffffff07 }
-.a-sidebar nav svg { transition:transform .35s var(--ease) }
-.a-sidebar nav button:hover svg { transform:translateX(2px) rotate(-6deg) }
+.a-sidebar nav button::before {
+  content:''; pointer-events:none; position:absolute; inset:2px 0; border-radius:inherit; z-index:-1;
+  background:linear-gradient(95deg,#ff9e281b,transparent); opacity:0; transform:scaleX(.36);
+  transform-origin:left; transition:transform .36s var(--ease),opacity .25s;
+}
+.a-sidebar nav button:enabled:is(:hover,:focus-visible)::before { transform:scaleX(1); opacity:1 }
+.a-sidebar nav button:enabled:is(:hover,:focus-visible) { color:#fff }
+.a-sidebar nav svg { transition:transform .35s var(--ease),color .25s }
+.a-sidebar nav button:enabled:is(:hover,:focus-visible) svg { transform:translateX(2px) rotate(-8deg) scale(1.1); color:var(--accent-light) }
+.a-sidebar nav button:enabled:active svg { transform:scale(.88); transition-duration:.08s }
 .a-sidebar nav button[aria-current] { color:var(--accent-light) }
 .a-sidebar nav small { margin-left:auto; background:#ffffff10; padding:1px 7px; border-radius:6px }
 .a-indicator {
   position:absolute; inset:0; z-index:-1; border:1px solid #ff9e2c38; border-radius:inherit;
   background:linear-gradient(100deg,#ff880023,#ff93000a);
+}
+.a-indicator::after {
+  content:''; position:absolute; width:3px; height:46%; top:27%; left:-1px;
+  background:var(--accent); box-shadow:0 0 11px #ff8600b0; border-radius:5px;
 }
 .a-side-foot { border-top:1px solid var(--admin-line); padding:15px 6px; justify-content:space-between; gap:6px }
 .a-side-foot .a-icon { width:34px; height:34px }
@@ -49,6 +102,7 @@
 .a-top .a-icon { display:none }
 .a-top strong { color:#f4f4f5; font-weight:520 }
 .a-top .a-btn { margin-left:auto; color:#eaeaef; font-size:13px; min-height:36px; padding:0 12px }
+.a-top .a-btn:is(:hover,:focus-visible) svg:last-child { transform:translate(2px,-2px) }
 .a-body main { width:min(100%,1390px); padding:clamp(25px,3vw,50px) var(--pad) 65px; margin:auto; outline:none }
 .a-body main > .a-error { margin-bottom:20px }
 .a-body main > .a-error a { text-decoration:underline }
@@ -78,8 +132,9 @@
 .a-counts span svg { color:var(--accent-light); flex:none }
 .a-counts strong { display:block; margin-top:17px; font-size:36px; line-height:1; letter-spacing:-.05em; font-weight:550 }
 .a-counts button > svg { position:absolute; bottom:21px; right:21px; color:#82838c; transition:.3s var(--ease) }
-.a-counts button:hover { transform:translateY(-4px); border-color:#ffab4861; background:#1e1c1c }
-.a-counts button:hover > svg { transform:translate(3px,-3px); color:var(--accent) }
+.a-counts button:is(:hover,:focus-visible) { transform:translateY(-4px); border-color:#ffab4861; background:#1e1c1c }
+.a-counts button:is(:hover,:focus-visible) > svg { transform:translate(3px,-3px); color:var(--accent) }
+.a-counts button:active { transform:scale(.98); transition-duration:.1s }
 .a-lower { display:grid; gap:20px; grid-template-columns:minmax(0,1.85fr) minmax(274px,1fr); align-items:start; animation:a-rise .6s .17s var(--ease) backwards }
 .a-lower section { padding:23px 24px 10px; min-width:0 }
 .a-stories > div { justify-content:space-between; margin-bottom:11px }
@@ -90,6 +145,8 @@
 }
 .a-lower section > button+button { border-top:1px solid var(--admin-line) }
 .a-cover { width:65px; height:46px; border-radius:8px; flex:none; overflow:hidden; background:#25262a }
+.a-cover > span { transition:transform .5s var(--ease) }
+.a-stories button:is(:hover,:focus-visible) .a-cover > span { transform:scale(1.12) }
 .a-title { min-width:0; text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
 .a-title small { margin-top:2px }
 .a-lower button > svg:last-child { color:#92929b; flex:none; transition:transform .3s var(--ease) }
@@ -105,6 +162,10 @@
 .a-account form { margin-top:28px; display:grid; gap:22px; padding:clamp(18px,3vw,32px) }
 .a-account h1 { margin-top:7px }
 .a-account p { margin-top:7px }
+@media(min-width:1021px) and (max-height:800px) {
+  .a-sidebar nav p { margin-top:12px; margin-bottom:4px }
+  .a-side-head { padding-block:12px }
+}
 @media(max-width:1190px) {
   .a-dashboard { --side:216px; --pad:25px }
   .a-counts button { padding:17px }
