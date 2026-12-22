@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { posts } from '../lib/blog'
+import { posts } from '../content/defaults'
 
 const featured = posts[0]
 const pathOf = (post: (typeof posts)[number]) => '/blog/' + post.slug

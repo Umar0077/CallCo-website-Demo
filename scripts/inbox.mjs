@@ -1,7 +1,8 @@
 import { realpathSync, writeFileSync } from 'node:fs'
 import { dirname, extname } from 'node:path'
 import { z } from 'zod'
-import { inbox, requirePrivatePath } from '../lib/inbox.mjs'
+import { requirePrivatePath } from '../database/connection.mjs'
+import { inbox } from '../database/inbox.mjs'
 
 const [command, argument, output, ...extra] = process.argv.slice(2)
 const usage =

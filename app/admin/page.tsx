@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
-import { signedIn } from '@/lib/admin-auth'
-import { siteDocument, blogDocument } from '@/lib/cms'
-import Dashboard from './Dashboard'
+import { signedIn } from '@/backend/admin-auth'
+import { siteDocument, blogDocument } from '@/backend/cms'
+import Dashboard from '@/frontend/admin/Dashboard'
 
 export default async function AdminPage() {
   if (!await signedIn()) redirect('/admin/login')

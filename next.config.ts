@@ -16,7 +16,7 @@ const config: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   outputFileTracingIncludes: {
     '/api/apply': [
-      './scripts/check-pdf.mjs',
+      './backend/check-pdf.mjs',
       './node_modules/pdf-lib/**/*',
       './node_modules/@pdf-lib/**/*',
       './node_modules/pako/**/*',

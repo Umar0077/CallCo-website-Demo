@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { site } from '../lib/content'
+import { site } from '../content/defaults'
 
 // Run this file alone against a fresh, disposable local database provisioned
 // by scripts/admin.mjs create. Never record the password or session in traces.

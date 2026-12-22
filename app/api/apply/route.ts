@@ -1,4 +1,4 @@
-import { submit } from '@/lib/submissions'
+import { submit } from '@/backend/submissions'
 
 export const runtime = 'nodejs'
 

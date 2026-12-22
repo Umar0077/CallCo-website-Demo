@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test'
-import { activeJobs, site, type Job } from '../lib/content'
-import { applicationPositions, applicationSchema } from '../lib/forms'
-import { emailLink, maps, phoneLink, whatsapp } from '../lib/public-site'
+import { site } from '../content/defaults'
+import { activeJobs, type Job } from '../shared/content'
+import { applicationPositions, applicationSchema } from '../shared/forms'
+import { emailLink, maps, phoneLink, whatsapp } from '../shared/public-site'
 
 test('edited job and interest choices are validated against the current publication', () => {
   const role: Job = {

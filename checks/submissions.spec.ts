@@ -7,8 +7,8 @@ import { execFileSync } from 'node:child_process'
 import { PDFDocument } from 'pdf-lib'
 import { POST as apply } from '../app/api/apply/route'
 import { POST as contact } from '../app/api/contact/route'
-import { inbox } from '../lib/inbox.mjs'
-import { adminDB } from '../lib/admin-store.mjs'
+import { inbox } from '../database/inbox.mjs'
+import { closeWebsite } from '../database/connection.mjs'
 
 const origin = 'http://localhost:3080'
 const common = {
@@ -105,7 +105,7 @@ test('private inbox, validation, deduplication, PDFs, operator review and limits
   } finally {
     Date.now = clock
     await db.close()
-    await (await adminDB(false))?.close()
+    await closeWebsite()
     for (const file of [path, join(directory, 'inbox.sqlite'), join(directory, 'website.sqlite')]) {
       try {
         unlinkSync(file)

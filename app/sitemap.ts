@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { connection } from 'next/server'
-import { origin } from '@/lib/seo'
-import { nav } from '@/lib/content'
-import { getPublishedPosts } from '@/lib/cms'
+import { origin } from '@/backend/seo'
+import { nav } from '@/shared/public-site'
+import { getPublishedPosts } from '@/backend/cms'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection()

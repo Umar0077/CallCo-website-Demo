@@ -4,7 +4,7 @@ Use POST with browser-generated multipart/form-data. The total body limits, incl
 
 ## Shared validation
 
-Import `contactSchema`, `applicationSchema`, `ContactFields`, `ApplicationFields`, `inquiryTypes`, `arrangements` and `MAX_RESUME_BYTES` from `lib/forms.ts`. Types represent Zod input for React Hook Form. Strings are trimmed for storage. Empty optional strings are allowed.
+Import `contactSchema`, `applicationSchema`, `ContactFields`, `ApplicationFields`, `inquiryTypes`, `arrangements` and `MAX_RESUME_BYTES` from `shared/forms.ts`. Types represent Zod input for React Hook Form. Strings are trimmed for storage. Empty optional strings are allowed.
 
 | Name | Value |
 | --- | --- |

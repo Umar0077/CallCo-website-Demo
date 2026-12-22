@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
-import { signedIn } from '@/lib/admin-auth'
-import Login from './Login'
+import { signedIn } from '@/backend/admin-auth'
+import Login from '@/frontend/admin/login/Login'
 
 export const metadata = { title: 'Admin sign in' }
 

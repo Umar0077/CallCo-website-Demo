@@ -1,1 +1,1 @@
-export { default } from '@/components/PublicLoading'
+export { default } from '@/frontend/components/PublicLoading'

@@ -1,13 +1,13 @@
-import './globals.css'
-import './shell.css'
+import '@/frontend/styles/globals.css'
+import '@/frontend/styles/shell.css'
 import { GeistSans } from 'geist/font/sans'
 import type { Metadata } from 'next'
-import { origin } from '@/lib/seo'
-import { getSite } from '@/lib/cms'
-import { SiteShell } from '@/components/SiteContext'
-import Header from '@/components/Header'
-import { Motion } from '@/components/Motion'
-import { Footer } from '@/components/Footer'
+import { origin } from '@/backend/seo'
+import { getSite } from '@/backend/cms'
+import { SiteShell } from '@/frontend/components/SiteContext'
+import Header from '@/frontend/components/Header'
+import { Motion } from '@/frontend/components/Motion'
+import { Footer } from '@/frontend/components/Footer'
 
 export const dynamic = 'force-dynamic'
 
@@ -63,7 +63,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           header={<Header />}
           footer={
             <>
-              <Footer />
+              <Footer site={site} />
               <Motion />
               <script
                 type="application/ld+json"

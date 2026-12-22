@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import './admin.css'
+import '@/frontend/admin/admin.css'
 
 export const metadata: Metadata = {
   title: 'Website administration',

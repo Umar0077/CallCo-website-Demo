@@ -11,11 +11,11 @@ import { request as httpRequest } from 'node:http'
 const dir = mkdtempSync(join(tmpdir(), 'callco-content-test-'))
 let child
 try {
-  for (const name of ['scripts', 'content', 'public/images'])
+  for (const name of ['scripts', 'shared', 'content', 'public/images'])
     mkdirSync(join(dir, name), { recursive: true })
+  copyFileSync(new URL('../shared/content-schema.mjs', import.meta.url), join(dir, 'shared/content-schema.mjs'))
   for (const name of [
     'content.mjs',
-    'content-schema.mjs',
     'content-ui.mjs',
     'content.html',
     'content.css',

@@ -1,4 +1,4 @@
-import { origin } from '@/lib/seo'
+import { origin } from '@/backend/seo'
 export default function robots() {
   return {
     rules: { userAgent: '*', disallow: process.env.SITE_URL ? ['/api/', '/admin'] : ['/'] },

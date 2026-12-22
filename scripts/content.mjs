@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { lstatSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { validate } from './content-schema.mjs'
+import { validate } from '../shared/content-schema.mjs'
 
 const root = new URL('../', import.meta.url)
 const siteFile = fileURLToPath(new URL('content/site.json', root))
@@ -10,7 +10,7 @@ const assets = new Map([
   ['/', ['content.html', 'text/html']],
   ['/content.css', ['content.css', 'text/css']],
   ['/content-ui.mjs', ['content-ui.mjs', 'text/javascript']],
-  ['/content-schema.mjs', ['content-schema.mjs', 'text/javascript']],
+  ['/content-schema.mjs', ['../shared/content-schema.mjs', 'text/javascript']],
 ])
 const token = randomBytes(32).toString('base64url')
 const auth = Buffer.from('Bearer ' + token)

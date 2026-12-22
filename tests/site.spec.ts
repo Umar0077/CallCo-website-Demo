@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import data from '../content/site.json'
-import { posts } from '../lib/blog'
+import { posts } from '../content/defaults'
 import { stubOfficeMap } from './office-map'
 
 const pages = [

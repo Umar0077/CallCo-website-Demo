@@ -4,7 +4,7 @@ Both forms save to a database. A successful response confirms storage only. Ther
 
 ## Deployment
 
-Run from the project root on a persistent Node.js host using Node 24 LTS with `node:sqlite` and worker threads. Deploy `scripts/`, `lib/`, `content/` and production dependencies with the app, including when packaging a traced server bundle. A static export cannot handle submissions.
+Run from the project root on a persistent Node.js host using Node 24 LTS with `node:sqlite` and worker threads. Build from `app/`, `frontend/`, `backend/`, `database/`, `shared/` and `content/`. Include `scripts/` for operator commands and retain `backend/check-pdf.mjs` and its runtime dependencies when packaging a traced server bundle. A static export cannot handle submissions.
 
 Set server environment variables in the deployment secret store. Use the exact public origin, including any nonstandard port. Redirect other hostnames to it before serving the forms. Keep credentials out of git, client bundles and NEXT_PUBLIC variables. The following values illustrate a PostgreSQL configuration.
 
