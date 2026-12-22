@@ -23,9 +23,9 @@ export function TextLink({ href, children }: LinkProps) {
 export function Label({ children }: { children: ReactNode }) {
   return <p className="eyebrow">{children}</p>
 }
-export function Logo({ full = false }: { full?: boolean }) {
+export function Logo({ name, full = false }: { name: string; full?: boolean }) {
   return (
-    <Link href="/" aria-label="CallCo BPO home" className={full ? 'full-logo' : 'brand'}>
+    <Link href="/" aria-label={name + ' home'} className={full ? 'full-logo' : 'brand'}>
       <BrandMark compact={!full} />
     </Link>
   )

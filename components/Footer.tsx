@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
-import { nav, site, emailLink, phoneLink, whatsapp } from '@/lib/content'
+import { getSite } from '@/lib/cms'
+import { brandName, nav, emailLink, phoneLink, whatsapp } from '@/lib/public-site'
 import { Logo } from './ui'
 import { PauseControl } from './Motion'
 
 export function SocialLinks() {
+  const site = getSite()
   return (
     <div className="socials">
       {Object.entries(site.socials).map(([name, href]) => (
@@ -17,12 +19,13 @@ export function SocialLinks() {
   )
 }
 export function Footer() {
+  const site = getSite()
   return (
     <footer>
       <div className="wrap">
         <div className="footer-grid">
           <div>
-            <Logo full />
+            <Logo name={site.name} full />
             <p>{site.home.intro}</p>
           </div>
           <div>
@@ -40,13 +43,13 @@ export function Footer() {
                 {s.title}
               </Link>
             ))}
-            <Link href="/careers#apply">Apply to CallCo</Link>
+            <Link href="/careers#apply">Apply to {brandName(site)}</Link>
           </div>
           <div>
             <h3>Get in touch</h3>
-            <a href={emailLink}>{site.email}</a>
+            <a href={emailLink(site.email)}>{site.email}</a>
             <a href={phoneLink(site.phones[0])}>{site.phones[0]}</a>
-            <a href={whatsapp}>
+            <a href={whatsapp(site.phones[0])}>
               WhatsApp <ArrowUpRight size={15} />
             </a>
             <p>{site.address}</p>
@@ -59,7 +62,7 @@ export function Footer() {
           </a>
         </div>
         <div aria-hidden className="watermark">
-          CallCo
+          {brandName(site)}
         </div>
         <div className="copyright">
           <span>

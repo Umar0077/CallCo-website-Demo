@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Controller,
   useForm,
@@ -20,7 +20,7 @@ import {
   type ApplicationFields,
   type ContactFields,
 } from '@/lib/forms'
-import { site } from '@/lib/content'
+import { useSite } from './SiteContext'
 import styles from './forms.module.css'
 
 type FieldProps = {
@@ -107,6 +107,7 @@ function Submission<T extends FieldValues>({
   selection = '',
   children,
 }: SubmissionProps<T>) {
+  const site = useSite()
   const applying = endpoint === '/api/apply'
   const [failure, setFailure] = useState('')
   const [receipt, setReceipt] = useState<string | null>(null)
@@ -274,6 +275,7 @@ function Submission<T extends FieldValues>({
 }
 
 export function ContactForm() {
+  const site = useSite()
   const form = useForm<ContactFields>({
     resolver: zodResolver(contactSchema, undefined, { raw: true }),
     mode: 'onChange',
@@ -310,7 +312,7 @@ export function ContactForm() {
         }),
         { keepDirtyValues: true },
       )
-  }, [reset])
+  }, [reset, site.campaigns, site.services])
 
   return (
     <Submission
@@ -377,8 +379,9 @@ export function ApplicationForm({
   positions: string[]
   selectionId?: number
 }) {
+  const schema = useMemo(() => applicationSchema(positions), [positions])
   const form = useForm<ApplicationFields>({
-    resolver: zodResolver(applicationSchema, undefined, { raw: true }),
+    resolver: zodResolver(schema, undefined, { raw: true }),
     mode: 'onChange',
     defaultValues: {
       name: '',
@@ -401,7 +404,6 @@ export function ApplicationForm({
   useEffect(() => {
     setValue('position', position || 'General interest', { shouldValidate: true })
   }, [position, selectionId, setValue])
-  const options = Array.from(new Set(['General interest', ...positions]))
 
   return (
     <Submission
@@ -445,7 +447,7 @@ export function ApplicationForm({
         label="Position"
         input={register('position')}
         wide
-        options={options}
+        options={positions}
         error={errors.position?.message}
       />
       <Field

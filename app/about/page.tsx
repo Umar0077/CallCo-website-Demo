@@ -1,26 +1,31 @@
 import { MapPin } from 'lucide-react'
-import { site } from '@/lib/content'
+import { getSite } from '@/lib/cms'
+import { brandName } from '@/lib/public-site'
 import { meta } from '@/lib/seo'
 import { Label, TextLink } from '@/components/ui'
 import { Gallery } from '@/components/Gallery'
 import { OfferClose, WorkplaceImage } from '@/components/Offerings'
 
-export const metadata = meta(
-  '/about',
-  'About CallCo in ' + site.city,
-  `Get to know ${site.name}, powered by ${site.partner}. Learn about our call center in ${site.city} and the people behind our customer engagement work.`,
-)
+export function generateMetadata() {
+  const site = getSite()
+  return meta(
+    '/about',
+    `About ${brandName(site)} in ${site.city}`,
+    `Get to know ${site.name}, powered by ${site.partner}. Learn about our call center in ${site.city} and the people behind our customer engagement work.`,
+  )
+}
 
 export default function About() {
+  const site = getSite()
   return (
     <>
       <section className="offer-intro about-intro">
         <div className="wrap grid12">
           <div className="about-intro-copy">
-            <Label>About CallCo</Label>
+            <Label>About {brandName(site)}</Label>
             <h1>
               Get to know <br />
-              <span className="ink">CallCo.</span>
+              <span className="ink">{brandName(site)}.</span>
             </h1>
             <p className="lead">{site.home.intro}</p>
             <TextLink href="/services">Discover our services</TextLink>

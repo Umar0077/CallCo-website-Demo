@@ -1,17 +1,21 @@
-import { site } from '@/lib/content'
+import { getSite } from '@/lib/cms'
+import { brandName } from '@/lib/public-site'
 import { meta } from '@/lib/seo'
 import { Label } from '@/components/ui'
 import { OfferClose } from '@/components/Offerings'
 import { CampaignArt } from '@/components/ServiceArt'
 import { CampaignDirectory } from '@/components/CampaignDirectory'
 
-export const metadata = meta(
-  '/campaigns',
-  'Call center campaigns and business support',
-  'Explore CallCo’s campaign experience in healthcare, insurance, virtual assistance and recruitment. Ask about current availability or share your project brief.',
-)
+export function generateMetadata() {
+  return meta(
+    '/campaigns',
+    'Call center campaigns and business support',
+    `Explore ${brandName(getSite())}’s campaign experience in healthcare, insurance, virtual assistance and recruitment. Ask about current availability or share your project brief.`,
+  )
+}
 
 export default function Campaigns() {
+  const site = getSite()
   return (
     <>
       <section className="offer-intro campaign-intro">

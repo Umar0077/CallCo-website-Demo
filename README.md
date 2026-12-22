@@ -17,13 +17,23 @@ npm run dev
 
 Open [localhost on port 3000](http://localhost:3000). Development without a database configuration saves submissions in a private SQLite inbox under the current user's home folder. Use synthetic records locally. No test or live form sends an email.
 
-## Edit the site
+## Manage the website
 
-Run `npm run content` and follow the private link in the terminal. The [editor guide](research/editor.md) covers jobs, services, campaigns, images, company information, home copy and FAQs. Changes are stored in [content/site.json](content/site.json). Review and rebuild before publishing. Keep all applicant information out of the public content file.
+Open `/admin` and sign in through `/admin/login`. Use the sidebar to edit the homepage, services, campaigns, process, gallery, vacancies, career interests, FAQs, company details, phone numbers and social links. **Save changes** publishes the current section. Refresh any already open website tabs to see the changes. Reordering the first three images also changes photos on other pages. A vacancy must be approved and within its deadline to appear on Careers.
+
+The website uses one administrator account. There is no public registration. In **Account settings**, changing the password signs out all sessions. The admin is for website content only. Submissions and résumés stay in the separate private inbox.
 
 ### Blog
 
-The [blog](app/blog/page.tsx) and individual articles are built from [customer care](content/blog/customer-care.ts) and [field guides](content/blog/field-guides.ts). Each entry follows the [Post type](lib/blog.ts) and needs a unique URL slug. The first customer care story is featured. Edit the text in those files and rebuild to update the directory, reading times, article links and sitemap. Map new cover photos by slug in [Cover.tsx](app/blog/Cover.tsx) or use the default waveform illustration.
+Choose **Blog → New article**. Save a draft with a title and slug, or fill in the summary, introduction and at least one section with a heading and paragraph. Choose an image, upload one or keep the illustration. Use **Preview** before **Publish**. The most recently published or updated article appears first on `/blog`. The public listing, article URL and sitemap update on the next request. Unpublishing moves a post to drafts. Changing a slug breaks links to the previous URL.
+
+### First setup and recovery
+
+Give both the running app and the CLI the same private, durable `CALLCO_DATA_DIR` outside the project and web root. Set the directory permissions to owner only (0700 on Linux). The CMS needs this directory even when form submissions use PostgreSQL. Use a single persistent Node host. For development the default directory is `~/.callco-bpo`. In production set `SITE_URL` to the canonical HTTPS origin and never use the production data directory for tests.
+
+Run `node scripts/admin.mjs create /absolute/private/path/new-login.txt` once using a new filename in an owner-only folder. The command writes a random password to that file. Move it into your password manager and remove the file. To recover access, run the same command with `reset` and a different unused filename. This ends all sessions and keeps the content intact.
+
+Back up `website.sqlite` with SQLite's online backup feature. It contains the account, sessions, uploads and saved site and article documents. Keep backups private. Unused uploads remain in the database. The initial content comes from [site.json](content/site.json) and [blog sources](content/blog). The offline `npm run content` command edits only the bundled starting data. Once a site or blog document has been saved in the dashboard, the database takes priority for that document across deployments.
 
 ## Deploy
 
@@ -49,3 +59,5 @@ See [company research](research/company.md), [reference review and site map](res
 ## Quality checks
 
 See [test notes](research/qa.md) for reproduction instructions and limits. Set `BASE_URL` to the local preview. Run `node scripts/profile-motion.mjs after` to measure scrolling and hover in Chromium. Run `node scripts/poster.mjs --check` to verify a WebGL frame without changing the published image. Omit `--check` to regenerate the fallback after model changes.
+
+For the admin integration test, run a separate local server with a new, disposable data directory and a test account created as above. Set `SITE_URL` and `BASE_URL` to the same loopback origin and `CALLCO_ADMIN_TEST_FILE` to the generated test login path. Run `npm test -- tests/admin.spec.ts --project=chromium` separately from the public site tests. This sequence expects initial revisions and writes to the test database.

@@ -2,7 +2,8 @@ import { isIP } from 'node:net'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import { z } from 'zod'
-import { applicationSchema, contactSchema, MAX_RESUME_BYTES } from './forms'
+import { getSite } from './cms'
+import { applicationPositions, applicationSchema, contactSchema, MAX_RESUME_BYTES } from './forms'
 import { inbox } from './inbox.mjs'
 
 type Kind = 'contact' | 'apply'
@@ -87,6 +88,11 @@ async function isResume(bytes: Buffer) {
   }
 }
 
+function currentApplicationSchema() {
+  const { jobs, interests } = getSite()
+  return applicationSchema(applicationPositions(jobs, interests))
+}
+
 export async function submit(kind: Kind, request: Request) {
   let stage = 'configuration'
   try {
@@ -118,7 +124,7 @@ export async function submit(kind: Kind, request: Request) {
     const { requestId, consent, website, ...details } = values
     const id = z.uuid().safeParse(requestId)
     if (!id.success) return fail(400, 'Missing request identifier. Reload the page and try again.')
-    const schema = kind === 'contact' ? contactSchema : applicationSchema
+    const schema = kind === 'contact' ? contactSchema : currentApplicationSchema()
     const parsed = schema.safeParse({ ...details, consent: consent === 'true' })
     if (!parsed.success) {
       const fields: Record<string, string> = {}

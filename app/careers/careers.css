@@ -51,7 +51,7 @@
 }
 .career-hero figure img {
   object-fit: cover;
-  object-position: 52%;
+  object-position: 72% center;
   transform-origin: 50% 16%;
 }
 .career-portrait::after {

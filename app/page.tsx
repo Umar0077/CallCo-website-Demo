@@ -1,4 +1,4 @@
-import { site } from '@/lib/content'
+import { getSite } from '@/lib/cms'
 import { meta } from '@/lib/seo'
 import { Action, WaveIcon } from '@/components/ui'
 import Core from '@/components/Core'
@@ -9,12 +9,13 @@ import { Signal } from '@/components/Signal'
 import { ArrowDown } from 'lucide-react'
 import './hero.css'
 
-export const metadata = meta(
-  '/',
-  'CallCo BPO | Call center & BPO services in Rawalpindi',
-  site.home.description,
-)
+export function generateMetadata() {
+  const site = getSite()
+  return meta('/', `${site.name} | Call center & BPO services in ${site.city}`, site.home.description)
+}
+
 export default function Home() {
+  const site = getSite()
   return (
     <>
       <Intro />
@@ -31,7 +32,7 @@ export default function Home() {
             </div>
             <h1>
               {site.home.headline.map((line, i) => (
-                <span className={i === 2 ? 'ink' : ''} key={line}>
+                <span className={i === 2 ? 'ink' : ''} key={i}>
                   {line}{' '}
                 </span>
               ))}

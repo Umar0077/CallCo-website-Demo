@@ -1,16 +1,20 @@
 import Link from 'next/link'
 import { Label, TextLink } from '@/components/ui'
-import { emailLink, site } from '@/lib/content'
+import { getSite } from '@/lib/cms'
+import { brandName, emailLink } from '@/lib/public-site'
 import { meta } from '@/lib/seo'
 import styles from '../privacy/legal.module.css'
 
-export const metadata = meta(
-  '/terms',
-  'Terms and Conditions',
-  'Read the terms for using the CallCo website, exploring campaigns, contacting the team and applying for opportunities.',
-)
+export function generateMetadata() {
+  return meta(
+    '/terms',
+    'Terms and Conditions',
+    `Read the terms for using the ${brandName(getSite())} website, exploring campaigns, contacting the team and applying for opportunities.`,
+  )
+}
 
 export default function Terms() {
+  const site = getSite()
   return (
     <article className={styles.policy}>
       <header className="wrap">
@@ -36,7 +40,7 @@ export default function Terms() {
             </p>
             <p>
               Campaign names describe areas of work. Their inclusion does not establish an endorsement or
-              partnership with any government body, insurer or other brand. CallCo does not sell or issue
+              partnership with any government body, insurer or other brand. {brandName(site)} does not sell or issue
               insurance through this site. For advice about coverage or eligibility, speak to a qualified
               provider.
             </p>
@@ -78,7 +82,7 @@ export default function Terms() {
             <h2>Get in touch</h2>
             <p>
               For questions about these terms or to report inaccurate information, email{' '}
-              <a href={emailLink}>{site.email}</a> or <Link href="/contact#inquiry">send a message</Link>.
+              <a href={emailLink(site.email)}>{site.email}</a> or <Link href="/contact#inquiry">send a message</Link>.
             </p>
           </section>
         </div>

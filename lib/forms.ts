@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { activeJobs, site } from './content'
+import type { Job } from './content'
 
 // Use the interpreter in browsers with a strict script policy.
 z.config({ jitless: true })
@@ -34,18 +34,14 @@ export const contactSchema = z.strictObject({
   message: text().min(10, 'Please add a few details (at least 10 characters).').max(3000),
 })
 
-export const applicationSchema = z.strictObject({
+export function applicationPositions(jobs: Job[], interests: string[]) {
+  return Array.from(new Set(['General interest', ...jobs.map((job) => job.title), ...interests]))
+}
+
+const application = z.strictObject({
   ...common,
   city: line().min(2, 'Enter your city.').max(100),
-  position: line()
-    .max(160)
-    .refine(
-      (value) =>
-        value === 'General interest' ||
-        site.interests.includes(value) ||
-        activeJobs().some((job) => job.title === value),
-      'Select a current role or area of interest.',
-    ),
+  position: line().max(160),
   experience: text().min(1, 'Describe your experience or enter “No experience yet”.').max(500),
   arrangement: z.string().refine((value) => arrangements.includes(value), 'Select a work arrangement.'),
   resume: z
@@ -57,5 +53,14 @@ export const applicationSchema = z.strictObject({
   message: text().max(3000).optional(),
 })
 
+export function applicationSchema(positions: string[]) {
+  return application.extend({
+    position: application.shape.position.refine(
+      (value) => positions.includes(value),
+      'Select a current role or area of interest.',
+    ),
+  })
+}
+
 export type ContactFields = z.input<typeof contactSchema>
-export type ApplicationFields = z.input<typeof applicationSchema>
+export type ApplicationFields = z.input<typeof application>

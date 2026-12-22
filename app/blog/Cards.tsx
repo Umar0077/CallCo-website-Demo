@@ -11,7 +11,7 @@ export function Cards({ articles }: { articles: Preview[] }) {
         <li key={post.slug} data-reveal data-stagger={i % 3}>
           <Link className={styles.card} href={'/blog/' + post.slug}>
             <div className={styles.thumbnail} data-tilt>
-              <Cover slug={post.slug} />
+              <Cover slug={post.slug} cover={post.cover} />
             </div>
             <div className={styles.meta}>
               <span>{post.category}</span>

@@ -1,0 +1,82 @@
+.a-login {
+  --edge:clamp(28px,4vw,72px);
+  position:relative; display:grid; grid-template-columns:52% 48%; min-height:100svh;
+  isolation:isolate; overflow:hidden;
+}
+.a-logo,.a-back { position:absolute; top:var(--edge); z-index:2 }
+.a-logo { width:146px; left:var(--edge) }
+.a-back {
+  right:var(--edge); display:flex; align-items:center; gap:8px; font-size:14px;
+  color:#b9bac2; transition:color .2s; margin-top:10px;
+}
+.a-back:hover { color:var(--accent-light) }
+.a-art {
+  position:relative; overflow:hidden; display:grid; place-items:center; border-right:1px solid var(--admin-line);
+  background:radial-gradient(ellipse at center, #67270488,transparent 48%),
+    radial-gradient(ellipse at 8% 0%,#46230958,transparent 48%),#101012;
+}
+.a-art::before,.a-art::after {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 1px 1px,#ecc29947 .8px,transparent 1px) center/23px 23px;
+  mask-image:radial-gradient(ellipse,black,transparent 76%); pointer-events:none;
+}
+.a-art::after { background:linear-gradient(90deg,#ffac5a1a,transparent 12%,transparent 88%,#ffac5a1a); mask-image:linear-gradient(transparent,black,transparent) }
+.a-instrument { width:100%; height:100%; position:absolute; display:grid; place-items:center; animation:a-arrive 1.3s var(--ease) both }
+.a-dial {
+  position:absolute; width:78%; aspect-ratio:1; border-radius:50%; border:1px solid #ffa86329;
+  box-shadow:0 0 48px #ff6a0008,inset 0 0 58px #ff6a0009; animation:a-turn 50s linear infinite;
+}
+.a-dial::before {
+  content:''; position:absolute; inset:3%; border-radius:50%;
+  background:repeating-conic-gradient(#ffbb7b80 0deg .19deg,transparent .2deg 2deg);
+  mask-image:radial-gradient(closest-side,transparent 98%,black 98%);
+}
+.a-dial::after {
+  content:''; width:7px; height:7px; background:#ffd9ad; border-radius:50%; box-shadow:0 0 16px 3px #ff8700;
+  position:absolute; left:14.65%; top:14.65%; transform:translate(-50%,-50%);
+}
+.a-dial.inner { width:52%; animation-duration:32s; animation-direction:reverse; animation-delay:-13s; border-color:#ffb46e50 }
+.a-dial.inner::before { border:1px solid #ffae6633; inset:10%; background:none; mask:none }
+.a-instrument .a-waves { position:absolute; height:auto; width:112%; max-width:none; transform:rotate(-13deg) }
+.a-orb {
+  width:25%; min-width:132px; max-width:208px; aspect-ratio:1; position:absolute; display:grid; place-items:center;
+  border-radius:50%; border:1px solid #ffc284;
+  background:radial-gradient(70% 55% at 40% -2%,#ffdda6b0,transparent 68%),
+    radial-gradient(ellipse at 53% 35%,#ec861a50,#351a0bdb 65%,#ff7300c0),#261002ee;
+  box-shadow:0 0 1px 6px #f5942644,0 0 0 12px #ff90000e,0 0 50px #ff7b0077,inset 0 1px 15px #ffd698ad;
+}
+.a-orb::after { content:''; position:absolute; inset:-16%; border:1px dashed #ffb46375; border-radius:50%; animation:a-turn 58s linear infinite }
+.a-art-caption {
+  position:absolute; inset:auto var(--edge) var(--edge); display:flex; align-items:center; justify-content:space-between;
+}
+.a-art-caption span { font-size:12px; font-weight:520; letter-spacing:.04em; color:#d1c6be; display:flex; align-items:center; gap:12px }
+.a-art-caption i { width:28px; height:1px; background-color:#f89332 }
+.a-art-caption .a-icon { border-radius:50% }
+.a-login-right { display:grid; place-items:center; padding:135px var(--edge) 106px }
+.a-login-form { width:min(100%,414px); display:grid; gap:24px }
+.a-login-form > * { animation:a-rise .6s var(--ease) both }
+.a-login-form > :nth-child(2) { animation-delay:.08s }
+.a-login-form > :nth-child(3) { animation-delay:.16s }
+.a-login-form .a-heading { font-size:clamp(38px,3.8vw,54px); margin:14px 0 12px }
+.a-login-form .a-muted { font-size:16px; margin-bottom:10px }
+.a-login-form .primary { height:54px; margin-top:6px; font-size:16px; animation-delay:.22s }
+.a-login-form .primary:hover svg { transform:translateX(5px) }
+@keyframes a-arrive { from { opacity:0; transform:scale(.85) } to {opacity:1;transform:scale(1)} }
+@media(max-width:840px) {
+  .a-login { --edge:24px; grid-template-columns:1fr; grid-template-rows:clamp(176px,29svh,270px) 1fr }
+  .a-logo { width:111px }
+  .a-back { margin-top:7px; font-size:13px }
+  .a-art { border-right:0; border-bottom:1px solid var(--admin-line) }
+  .a-art-caption { inset:auto 14px 14px auto }
+  .a-art-caption span { display:none }
+  .a-instrument { top:11%; height:100%; max-width:600px }
+  .a-dial { width:222px }
+  .a-dial.inner { width:142px }
+  .a-orb { width:85px; min-width:0 }
+  .a-pulse { transform:scale(.6) }
+  .a-login-right { padding:36px var(--edge) 48px; align-items:start }
+  .a-login-form { gap:20px }
+  .a-login-form .a-heading { margin:8px 0 }
+  .a-login-form .a-muted { font-size:15px; margin-bottom:3px }
+}
+@media(prefers-reduced-motion:reduce) { .a-art-caption .a-icon { display:none } }

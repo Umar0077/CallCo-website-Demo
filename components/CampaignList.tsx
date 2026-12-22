@@ -10,10 +10,10 @@ import {
   UsersRound,
   type LucideIcon,
 } from 'lucide-react'
-import type { site } from '@/lib/content'
+import type { Site } from '@/lib/content'
 import styles from './CampaignRows.module.css'
 
-export type Campaign = (typeof site.campaigns)[number]
+export type Campaign = Site['campaigns'][number]
 
 const symbols: Record<string, LucideIcon> = {
   heart: HeartPulse,
@@ -65,10 +65,10 @@ export function CampaignList({ entries, preview = false }: { entries: Campaign[]
   )
 }
 
-export function CampaignNotice() {
+export function CampaignNotice({ brand }: { brand: string }) {
   return (
     <p className="campaign-note">
-      These are examples of past campaign areas. Availability varies. CallCo provides communication support
+      These are examples of past campaign areas. Availability varies. {brand} provides communication support
       and does not issue insurance policies.
     </p>
   )

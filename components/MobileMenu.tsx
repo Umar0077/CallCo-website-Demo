@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { nav, navCurrent, site } from '@/lib/content'
+import { emailLink, nav, navCurrent } from '@/lib/public-site'
+import { useSite } from './SiteContext'
 import { BrandMark } from './BrandMark'
 import styles from './MobileMenu.module.css'
 
@@ -19,6 +20,7 @@ function ToggleLines() {
 }
 
 export default function MobileMenu() {
+  const site = useSite()
   const path = usePathname()
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -99,7 +101,7 @@ export default function MobileMenu() {
             </Link>
           ))}
         </nav>
-        <a className={styles.email} href={'mailto:' + site.email}>
+        <a className={styles.email} href={emailLink(site.email)}>
           {site.email}
           <ArrowUpRight size={17} aria-hidden="true" />
         </a>

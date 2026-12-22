@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Locator } from '@playwright/test'
 import { PDFDocument } from 'pdf-lib'
 import site from '../content/site.json'
+import { stubOfficeMap } from './office-map'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -21,6 +22,7 @@ async function fillIdentity(form: Locator) {
 }
 
 test('a service inquiry starts with its subject and leaves it editable', async ({ page }) => {
+  await stubOfficeMap(page)
   const service = site.services[0].title
   await page.goto('/contact?service=' + encodeURIComponent(service) + '#inquiry')
   const form = page.getByRole('form', { name: 'Contact form' })
@@ -32,6 +34,7 @@ test('a service inquiry starts with its subject and leaves it editable', async (
 })
 
 test('campaign inquiry validates, retries unchanged data once and waits for receipt', async ({ page }) => {
+  await stubOfficeMap(page)
   const ids: string[] = []
   const success = page.getByText("Your message has been received. We'll be in touch.")
   let unblock!: () => void

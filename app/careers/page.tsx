@@ -1,29 +1,34 @@
 import Image from 'next/image'
 import { meta } from '@/lib/seo'
-import { site, activeJobs } from '@/lib/content'
+import { getSite } from '@/lib/cms'
+import { brandName } from '@/lib/public-site'
 import { Action, Label } from '@/components/ui'
 import { Plus } from 'lucide-react'
 import './careers.css'
 import './directory.css'
 import { Directory } from './Directory'
 
-export const metadata = meta(
-  '/careers',
-  'Call center careers in Rawalpindi',
-  'Explore call center jobs near Rehmanabad and register your interest in ACA calling, customer support, remote work or night shifts with CallCo BPO.',
-)
-export const dynamic = 'force-dynamic'
+export function generateMetadata() {
+  const site = getSite()
+  return meta(
+    '/careers',
+    `Call center careers in ${site.city}`,
+    `Explore call center jobs in ${site.city} and register your interest in ACA calling, customer support, remote work or night shifts with ${site.name}.`,
+  )
+}
+
 export default function Careers() {
-  const jobs = activeJobs()
+  const site = getSite()
+  const { jobs } = site
   return (
     <>
       <section className="career-stage">
         <div className="career-hero wrap grid12">
           <div>
-            <Label>Careers at CallCo</Label>
+            <Label>Careers at {brandName(site)}</Label>
             <h1>
               <span>Build Skills.</span> <span>Create Opportunities.</span>{' '}
-              <span className="ink">Grow With CallCo.</span>
+              <span className="ink">Grow With {brandName(site)}.</span>
             </h1>
             <p className="lead">
               Whether you’re new to customer service or have years of calling experience, tell us what you’d
@@ -47,8 +52,9 @@ export default function Careers() {
             <div className="career-portrait">
               <Image
                 src={site.gallery[0].src}
+                unoptimized={site.gallery[0].src.startsWith('/media/')}
                 fill
-                sizes="(max-width:760px) 90vw, 39vw"
+                sizes="(max-width:760px) 135vw, (min-width:1920px) 1344px, 75vw"
                 alt={site.gallery[0].alt}
                 preload
               />
@@ -64,7 +70,7 @@ export default function Careers() {
       <Directory jobs={jobs} />
       <section className="wrap section career-faq grid12" id="faq">
         <div data-reveal>
-          <Label>Applying to CallCo</Label>
+          <Label>Applying to {brandName(site)}</Label>
           <h2>Common questions.</h2>
         </div>
         <div>

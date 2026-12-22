@@ -2,11 +2,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { nav, navCurrent } from '@/lib/content'
+import { nav, navCurrent } from '@/lib/public-site'
+import { useSite } from './SiteContext'
 import { Logo, Action } from './ui'
 import MobileMenu from './MobileMenu'
 
 export default function Header() {
+  const site = useSite()
   const path = usePathname()
   const primary = useRef<HTMLElement>(null)
   const lens = useRef<HTMLSpanElement>(null)
@@ -87,7 +89,7 @@ export default function Header() {
           <span className="bar-gleam" ref={gleam} />
           <span className="bar-sheen" key={path} />
         </div>
-        <Logo />
+        <Logo name={site.name} />
         <nav
           ref={primary}
           aria-label="Primary"

@@ -1,19 +1,23 @@
+'use client'
+
 import { useId } from 'react'
 import Image from 'next/image'
+import { useSite } from '@/components/SiteContext'
 import s from './art.module.css'
 
-const photos: Record<string, string> = {
-  'first-mock-call': 'desk',
-  'listening-on-a-call': 'agent',
-  'customer-service-interview': 'team',
-}
+const galleryIndex = new Map([
+  ['first-mock-call', 2],
+  ['listening-on-a-call', 0],
+  ['customer-service-interview', 1],
+])
 
-export function Cover({ slug, priority = false }: { slug: string; priority?: boolean }) {
-  const photo = photos[slug]
+export function Cover({ slug, cover, priority = false }: { slug: string; cover?: string; priority?: boolean }) {
+  const { gallery } = useSite()
+  const photo = cover ?? gallery[galleryIndex.get(slug) ?? -1]?.src
   return (
     <span className={s.cover} aria-hidden="true" data-cover={slug}>
       {photo ? (
-        <Image src={'/images/' + photo + '.webp'} alt="" fill preload={priority}
+        <Image src={photo} alt="" fill preload={priority} unoptimized={photo.startsWith('/media/')}
           sizes={priority ? '(max-width: 760px) 95vw, 45vw' : '(max-width: 620px) 95vw, (max-width: 980px) 45vw, 30vw'} />
       ) : (
         <svg viewBox="0 0 760 540" fill="none" className={s.art}>

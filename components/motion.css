@@ -162,7 +162,7 @@ footer:before {
     translate: 0 12px;
   }
 }
-.page > :first-child:not(.intro, .hero) {
+#main .page > :first-child:not(.intro, .hero) {
   animation: enter 0.46s var(--ease);
 }
 @media (max-width: 980px) {

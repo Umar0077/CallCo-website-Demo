@@ -1,4 +1,5 @@
-// These descriptors drive both the local form and validation in the server process.
+// Both editors and the server use the same fields and validation rules.
+/** @param {{ choices?: string[], optional?: boolean }} [options] */
 const field = (key, label, max = 100, type = 'text', options = {}) => ({
   key,
   label,
@@ -17,7 +18,7 @@ export const sections = [
     item: 'vacancy',
     min: 0,
     unique: ['id', 'title'],
-    note: 'Publish only approved roles and confirmed pay. A verified role stays open through its deadline in Pakistan. Treat all saved content as public, even unchecked entries.',
+    note: 'Only approved vacancies appear on Careers. They stay open through the deadline in Pakistan. Include pay only when confirmed.',
     fields: [
       field('id', 'Reference', 80, 'id'),
       title,
@@ -128,7 +129,7 @@ export const sections = [
     item: 'image',
     min: 3,
     unique: ['src'],
-    note: 'Place approved images in public/images first. Use paths such as /images/agent.webp. The first three images also appear on other pages. Update the disclosure in Company.',
+    note: 'Keep at least three images. The first three also appear on other pages. Describe each photo for visitors using screen readers.',
     fields: [field('src', 'Local image path', 110), title, paragraph('alt', 'Alternative text', 300)],
   },
   {
@@ -189,6 +190,14 @@ function validProfile(value, platform) {
   }
 }
 
+export function isImagePath(value) {
+  return (
+    typeof value === 'string' &&
+    (/^\/images\/[a-z0-9_-]+\.(?:webp|avif|png|jpe?g)$/i.test(value) ||
+      /^\/media\/[a-f0-9]{64}\.webp$/.test(value))
+  )
+}
+
 function problem(value, field) {
   if (field.type === 'checkbox') return typeof value === 'boolean' ? null : 'Choose a verification status.'
   if (field.type === 'number')
@@ -215,8 +224,8 @@ function problem(value, field) {
       new Date(value).toISOString().slice(0, 10) !== value)
   )
     return 'Choose a valid date.'
-  if (field.key === 'src' && !/^\/images\/[a-z0-9_-]+\.(?:webp|avif|png|jpe?g)$/i.test(value))
-    return 'Choose a local WebP, AVIF, JPEG or PNG with a simple filename.'
+  if (field.key === 'src' && !isImagePath(value))
+    return 'Choose an uploaded image or a local image such as /images/agent.webp.'
   if (field.key === 'category' && /^(all|saved)$/i.test(value)) return 'Choose a specific category.'
 }
 

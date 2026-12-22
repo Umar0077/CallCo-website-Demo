@@ -3,6 +3,8 @@
 import { useId, useRef, useState, useSyncExternalStore } from 'react'
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import { Search } from 'lucide-react'
+import { brandName } from '@/lib/public-site'
+import { useSite } from './SiteContext'
 import { CampaignList, CampaignNotice, type Campaign } from './CampaignList'
 import controls from './DirectoryControls.module.css'
 
@@ -13,6 +15,7 @@ function observePause(listener: () => void) {
 }
 
 export function CampaignDirectory({ campaigns }: { campaigns: Campaign[] }) {
+  const site = useSite()
   const [active, setActive] = useState('All')
   const [query, setQuery] = useState('')
   const input = useRef<HTMLInputElement>(null)
@@ -96,7 +99,7 @@ export function CampaignDirectory({ campaigns }: { campaigns: Campaign[] }) {
           </button>
         </div>
       )}
-      <CampaignNotice />
+      <CampaignNotice brand={brandName(site)} />
     </section>
   )
 }

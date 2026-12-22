@@ -3,34 +3,42 @@ import './shell.css'
 import { GeistSans } from 'geist/font/sans'
 import type { Metadata } from 'next'
 import { origin } from '@/lib/seo'
-import { site } from '@/lib/content'
+import { getSite } from '@/lib/cms'
+import { SiteShell } from '@/components/SiteContext'
 import Header from '@/components/Header'
 import { Motion } from '@/components/Motion'
 import { Footer } from '@/components/Footer'
 
-export const metadata: Metadata = {
-  metadataBase: origin,
-  title: { default: 'CallCo BPO', template: '%s | CallCo BPO' },
-  robots: process.env.SITE_URL ? undefined : { index: false, follow: false },
+export const dynamic = 'force-dynamic'
+
+export function generateMetadata(): Metadata {
+  const { name } = getSite()
+  return {
+    metadataBase: origin,
+    title: { default: name, template: '%s | ' + name },
+    robots: process.env.SITE_URL ? undefined : { index: false, follow: false },
+  }
 }
-const org = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: site.name,
-  logo: new URL('/callco.png', origin).href,
-  url: origin.href,
-  email: site.email,
-  telephone: site.phones[0],
-  foundingDate: String(site.founded),
-  sameAs: Object.values(site.socials),
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: site.address,
-    addressLocality: site.city,
-    addressCountry: 'PK',
-  },
-}
+
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const site = getSite()
+  const org = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: site.name,
+    logo: new URL('/callco.png', origin).href,
+    url: origin.href,
+    email: site.email,
+    telephone: site.phones[0],
+    foundingDate: String(site.founded),
+    sameAs: Object.values(site.socials),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: site.address,
+      addressLocality: site.city,
+      addressCountry: site.country,
+    },
+  }
   return (
     <html lang="en" className={GeistSans.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -50,17 +58,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         />
       </head>
       <body id="top">
-        <a href="#main" className="skip">
-          Skip to content
-        </a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <Motion />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(org).replace(/</g, '\\u003c') }}
-        />
+        <SiteShell
+          site={site}
+          header={<Header />}
+          footer={
+            <>
+              <Footer />
+              <Motion />
+              <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(org).replace(/</g, '\\u003c') }}
+              />
+            </>
+          }
+        >
+          {children}
+        </SiteShell>
       </body>
     </html>
   )

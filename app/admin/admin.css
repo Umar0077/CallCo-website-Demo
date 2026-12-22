@@ -1,0 +1,84 @@
+html:has(.admin-ui) { scroll-padding-top:90px; scroll-behavior:auto }
+.admin-ui {
+  --admin-line: #ffffff1c;
+  --muted: #acadb8;
+  --accent: #ff9416;
+  background: #0c0d10;
+  min-height: 100svh;
+  color:#faf9f7;
+  font-size:15px;
+  letter-spacing:-.012em;
+  line-height:1.55;
+}
+.admin-ui :is(h2,h3,h4) { font-size:20px; font-weight:580; letter-spacing:-.034em; line-height:1.25 }
+.admin-ui h3 { font-size:17px }
+.admin-ui :where(label) { display:block; font-size:14px; font-weight:530; margin-bottom:7px; color:#e8e8eb }
+.admin-ui :where(input:not([type="checkbox"],[type="file"],[type="radio"]), textarea, select) {
+  display:block; width:100%; min-width:0; background:#0f1013; color:white;
+  border:1px solid #ffffff29; border-radius:11px; font-size:15px;
+  padding:12px 14px; line-height:1.45; font-weight:400;
+  transition:border-color .2s, box-shadow .25s, background .2s;
+}
+.admin-ui input::placeholder, .admin-ui textarea::placeholder { color:#85858d }
+.admin-ui textarea { resize:vertical; min-height:105px }
+.admin-ui :where(input:not([type="checkbox"],[type="file"],[type="radio"]), textarea, select):focus {
+  outline:0; background:#141417; border-color:var(--accent); box-shadow:0 0 0 4px #ff970013;
+}
+.admin-ui :focus-visible { outline-offset:3px; outline-width:2px }
+.admin-ui button[disabled] { cursor:not-allowed; opacity:.55 }
+.a-kicker {
+  display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:660;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--accent-light);
+}
+.a-heading { font-weight:570; font-size:clamp(32px,3.6vw,50px); letter-spacing:-.055em; line-height:1.12 }
+.a-heading span { color:var(--accent) }
+.a-muted { color:var(--muted) }
+.a-card { background:#15161a; border:1px solid var(--admin-line); border-radius:18px }
+.a-btn, .a-icon {
+  flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  border-radius:11px; border:1px solid #ffffff21; background:#ffffff07; padding:0 16px;
+  font-size:14px; line-height:1.35; min-height:43px; font-weight:570; letter-spacing:-.015em;
+  transition:transform .35s var(--ease),border-color .25s,color .2s,background-color .25s,box-shadow .3s;
+}
+.a-icon { padding:0; width:40px; height:40px; min-height:0 }
+.a-btn.primary {
+  color:#211202; background-color:#ff951b;
+  background-image:linear-gradient(110deg,#ffc5766e,transparent 80%);
+  border-color:#ffb650; box-shadow:inset 0 1px 0 #ffeeca55,0 6px 28px #ff8a0014;
+}
+.a-btn.danger { color:#ffaaa4; border-color:#ff979445; background-color:#fd65600d }
+.a-btn svg,.a-icon svg { transition:transform .32s var(--ease); flex:none }
+@media (hover:hover) {
+  :is(.a-btn,.a-icon):not(:disabled):hover { transform:translateY(-2px); background-color:#ffffff12; border-color:#ffffff47 }
+  .a-btn.primary:not(:disabled):hover { background-color:#ffac39; box-shadow:0 7px 23px #ff86002a }
+  .a-btn.danger:not(:disabled):hover { background-color:#f5504e20 }
+  .a-btn:hover svg { transform:translateX(2px) }
+}
+.admin-ui :is(.a-btn,.a-icon):active { transform:scale(.97) }
+.a-error { font-size:14px; color:#ffaaa4 }
+.a-field { display:flex; align-items:center; position:relative; color:var(--muted) }
+.a-field > svg { position:absolute; left:16px; pointer-events:none }
+.a-field button { position:absolute; right:6px; padding:11px; border-radius:9px }
+.a-field button:hover,.a-field:focus-within > svg { color:var(--accent-light) }
+.admin-ui .a-field input { height:54px; padding:0 46px; background-color:#17181c }
+.a-waves { width:100%; height:100%; overflow:visible; pointer-events:none }
+.a-ribbon { transform-origin:center; animation:a-flow 8s ease-in-out infinite alternate }
+.a-ribbon-1 { animation:a-echo 11s ease-in-out infinite alternate }
+.a-light { animation:a-packet 5s linear infinite }
+.a-spin { animation:a-turn 1s linear infinite }
+.a-pulse { display:inline-flex; align-items:center; gap:5px; height:58px }
+.a-pulse i {
+  width:5px; border-radius:9px; background:linear-gradient(white,#ffcf94);
+  box-shadow:0 0 13px #ffa63877; animation:a-equalize 1.3s ease-in-out infinite alternate;
+}
+.admin-ui [data-still] * { animation-play-state:paused !important }
+@keyframes a-equalize { 0%{transform:scaleY(.44)} 50%{transform:scaleY(1.06)} 100%{transform:scaleY(.72)} }
+@keyframes a-turn { to {transform:rotate(360deg)} }
+@keyframes a-flow { from {transform:rotate(-4deg) scale(1.08,.86)} to {transform:rotate(6deg) scale(1.12,1.42)} }
+@keyframes a-echo { from {transform:rotate(8deg) scale(1.12,1.36)} to {transform:rotate(-9deg) scale(1.13,.68)} }
+@keyframes a-packet { to {stroke-dashoffset:-494} }
+@keyframes a-rise { from {opacity:0;transform:translateY(16px)} to {opacity:1;transform:translateY(0)} }
+@media(max-width:650px) {
+  .admin-ui :where(input:not([type="checkbox"],[type="file"],[type="radio"]), textarea, select) { font-size:16px }
+  .a-btn { padding-inline:13px }
+}

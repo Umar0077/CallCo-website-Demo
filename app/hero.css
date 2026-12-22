@@ -157,6 +157,8 @@
 .hero h1 span {
   display: block;
   width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding-right: 0.045em;
 }
 .hero h1 .ink {

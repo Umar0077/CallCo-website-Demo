@@ -75,7 +75,7 @@ export function ReadingTools({ headings }: { headings: string[] }) {
         <div className={s.progress} aria-hidden><span ref={progress} /></div>
         <div id="story-links" className={s.links}>
           {headings.map((heading, i) => (
-            <a key={heading} href={'#section-' + (i + 1)}
+            <a key={i} href={'#section-' + (i + 1)}
               aria-current={i === active ? 'location' : undefined}>{heading}</a>
           ))}
         </div>

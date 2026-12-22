@@ -7,6 +7,7 @@ export type Post = {
   category: 'Customer care' | 'Campaigns' | 'Careers'
   summary: string
   intro: string
+  cover?: string
   sections: {
     heading: string
     paragraphs: string[]
@@ -15,15 +16,16 @@ export type Post = {
   }[]
 }
 
-export type Preview = Pick<Post, 'slug' | 'title' | 'category' | 'summary'> & { minutes: number }
+export type Article = Post & { published: boolean; updatedAt?: number }
+export type Preview = Pick<Post, 'slug' | 'title' | 'category' | 'summary' | 'cover'> & { minutes: number }
 
 // Keep the full text in server components. The directory only needs these summaries.
-export function preview({ slug, title, category, summary, intro, sections }: Post): Preview {
+export function preview({ slug, title, category, summary, cover, intro, sections }: Post): Preview {
   const words = [
     intro,
     ...sections.flatMap(s => [s.heading, ...s.paragraphs, ...(s.steps ?? []), s.example]),
   ].join(' ').trim().split(/\s+/).length
-  return { slug, title, category, summary, minutes: Math.ceil(words / 200) }
+  return { slug, title, category, summary, cover, minutes: Math.ceil(words / 200) }
 }
 
 const [featured, ...moreCare] = carePosts

@@ -1,7 +1,7 @@
 import { origin } from '@/lib/seo'
 export default function robots() {
   return {
-    rules: { userAgent: '*', disallow: process.env.SITE_URL ? ['/api/'] : ['/'] },
+    rules: { userAgent: '*', disallow: process.env.SITE_URL ? ['/api/', '/admin'] : ['/'] },
     sitemap: new URL('/sitemap.xml', origin).href,
   }
 }

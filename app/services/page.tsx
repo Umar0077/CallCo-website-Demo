@@ -1,14 +1,17 @@
-import { site } from '@/lib/content'
+import { getSite } from '@/lib/cms'
 import { meta } from '@/lib/seo'
 import { Action, Label, TextLink } from '@/components/ui'
 import { ServicesList, WorkplaceImage } from '@/components/Offerings'
 import styles from './services.module.css'
 
-export const metadata = meta(
-  '/services',
-  'Call center and outsourcing services',
-  `Explore how ${site.name} in ${site.city}, ${site.country} can help with customer engagement, outbound calling and business process outsourcing.`,
-)
+export function generateMetadata() {
+  const site = getSite()
+  return meta(
+    '/services',
+    'Call center and outsourcing services',
+    `Explore how ${site.name} in ${site.city}, ${site.country} can help with customer engagement, outbound calling and business process outsourcing.`,
+  )
+}
 
 // Group the bars into four paths so each phrase can move as a unit.
 const phrases = [
@@ -35,6 +38,7 @@ function VoiceSignal({ closing = false }: { closing?: boolean }) {
 }
 
 export default function Services() {
+  const site = getSite()
   return (
     <>
       <section className={`offer-intro service-intro ${styles.intro}`}>

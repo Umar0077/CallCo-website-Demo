@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import data from '../content/site.json'
 import { posts } from '../lib/blog'
+import { stubOfficeMap } from './office-map'
 
 const pages = [
   '/', '/about', '/services', '/campaigns', '/careers', '/blog',
@@ -21,6 +22,7 @@ test('site routes, responsive layouts, metadata, contact links and visual fallba
     if (m.type() === 'error') errors.push(m.text().slice(0, 150))
   })
   for (const path of pages) {
+    if (path === '/contact') await stubOfficeMap(page)
     const r = await page.goto(path)
     expect(r?.status()).toBe(200)
     expect(r?.headers()['x-content-type-options']).toBe('nosniff')
@@ -48,11 +50,19 @@ test('site routes, responsive layouts, metadata, contact links and visual fallba
     )
     if (path === '/contact') {
       for (const phone of data.phones) expect(links).toContain('tel:' + phone.replaceAll(' ', ''))
-      await page.route('https://www.google.com/**', (route) =>
-        route.fulfill({ body: 'Map test', contentType: 'text/html' }),
+      const map = page.locator('iframe[title^="Google map"]')
+      await expect(page.getByRole('button', { name: 'Load Google Maps' })).toHaveCount(0)
+      await expect(map).toHaveAttribute(
+        'src',
+        `https://www.google.com/maps?q=${encodeURIComponent(data.map)}&z=17&output=embed`,
       )
-      await page.getByText('Load Google Maps').click()
-      await expect(page.locator('iframe[title^="Google map"]')).toHaveAttribute('src', /Silk%20Center/)
+      await map.scrollIntoViewIfNeeded()
+      await expect(map.contentFrame().getByText('Map test')).toBeVisible()
+      await expect(map).not.toBeFocused()
+      await expect(page.getByRole('link', { name: 'Open in Maps' })).toHaveAttribute(
+        'href',
+        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.map)}`,
+      )
     }
     if (path === '/') {
       await expect(page.locator('.intro')).toBeHidden()
@@ -79,6 +89,7 @@ test('site routes, responsive layouts, metadata, contact links and visual fallba
   expect((await request.get('/robots.txt')).ok()).toBeTruthy()
 })
 test('mobile navigation, campaign filters, search and inquiry context', async ({ page }) => {
+  await stubOfficeMap(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const toggle = page.getByRole('button', { name: 'Open menu' })

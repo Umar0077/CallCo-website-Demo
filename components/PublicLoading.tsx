@@ -1,4 +1,5 @@
-export default function Loading() {
+// Keep this boundary off admin redirects and unknown blog slugs so the status is set before streaming.
+export default function PublicLoading() {
   return (
     <div role="status" className="wrap min-h-screen pt-48 animate-pulse">
       <span className="sr-only">Loading page</span>

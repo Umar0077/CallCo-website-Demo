@@ -1,16 +1,20 @@
 import Link from 'next/link'
 import { Label, TextLink } from '@/components/ui'
-import { emailLink, site } from '@/lib/content'
+import { getSite } from '@/lib/cms'
+import { brandName, emailLink } from '@/lib/public-site'
 import { meta } from '@/lib/seo'
 import styles from './legal.module.css'
 
-export const metadata = meta(
-  '/privacy',
-  'Privacy Policy',
-  'See how CallCo handles website inquiries, recruitment information and résumés, and how to request access, corrections or deletion.',
-)
+export function generateMetadata() {
+  return meta(
+    '/privacy',
+    'Privacy Policy',
+    `See how ${brandName(getSite())} handles website inquiries, recruitment information and résumés, and how to request access, corrections or deletion.`,
+  )
+}
 
 export default function Privacy() {
+  const site = getSite()
   return (
     <article className={styles.policy}>
       <header className="wrap">
@@ -65,16 +69,16 @@ export default function Privacy() {
               seen the introduction. You can clear this information in your browser’s site settings.
             </p>
             <p>
-              If you load the office map, your browser connects to Google and shares connection details such
-              as your IP address. Google Maps, WhatsApp and social platforms handle your visits under their
-              own privacy policies.
+              The office map loads automatically on the Contact page. When it loads, your browser connects
+              to Google and shares connection details such as your IP address. Google Maps, WhatsApp and
+              social platforms handle your visits under their own privacy policies.
             </p>
           </section>
           <section>
             <h2>Questions and requests</h2>
             <p>
               To review, correct or delete your information, or to withdraw consent, email{' '}
-              <a href={emailLink}>{site.email}</a> from the address you used on the form. Tell us which form
+              <a href={emailLink(site.email)}>{site.email}</a> from the address you used on the form. Tell us which form
               you used and roughly when. We may ask you to verify your identity before sharing or changing a
               record.
             </p>

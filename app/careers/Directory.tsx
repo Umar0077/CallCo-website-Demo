@@ -3,7 +3,10 @@
 import { memo, useEffect, useMemo, useState, useRef } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Heart, Search, ArrowDownRight } from 'lucide-react'
-import { site, type Job } from '@/lib/content'
+import type { Job } from '@/lib/content'
+import { brandName } from '@/lib/public-site'
+import { applicationPositions } from '@/lib/forms'
+import { useSite } from '@/components/SiteContext'
 import { Label } from '@/components/ui'
 import { ApplicationForm } from '@/components/Forms'
 import controls from '@/components/DirectoryControls.module.css'
@@ -16,6 +19,7 @@ const waveform = [
 const RoleApplication = memo(ApplicationForm)
 
 export function Directory({ jobs }: { jobs: Job[] }) {
+  const site = useSite()
   const [position, choose] = useState('General interest')
   const [selectionId, select] = useState(0)
   const [category, filter] = useState('All')
@@ -26,10 +30,7 @@ export function Directory({ jobs }: { jobs: Job[] }) {
   const reduce = useReducedMotion()
   const timer = useRef<number>(undefined)
   const input = useRef<HTMLInputElement>(null)
-  const positions = useMemo(
-    () => ['General interest', ...jobs.map((j) => j.title), ...site.interests],
-    [jobs],
-  )
+  const positions = useMemo(() => applicationPositions(jobs, site.interests), [jobs, site.interests])
   const categories = [
     'All',
     ...new Set(jobs.length ? jobs.map((j) => j.category) : ['Calling', 'Business support']),
@@ -50,7 +51,7 @@ export function Directory({ jobs }: { jobs: Job[] }) {
       job,
       searchable: [name, group, job?.location, job?.arrangement, job?.shift].join(' ').toLowerCase(),
     }))
-  }, [jobs])
+  }, [jobs, site.interests])
   useEffect(() => {
     const syncMotion = () => setPause(document.documentElement.hasAttribute('data-paused'))
     syncMotion()
@@ -246,7 +247,7 @@ export function Directory({ jobs }: { jobs: Job[] }) {
       </section>
       <section className="application wrap grid12 section" id="apply">
         <div data-reveal>
-          <Label>{jobs.length ? 'Apply to CallCo' : 'Register your interest'}</Label>
+          <Label>{jobs.length ? 'Apply to ' + brandName(site) : 'Register your interest'}</Label>
           <h2>
             Tell us about <span className="ink">yourself.</span>
           </h2>

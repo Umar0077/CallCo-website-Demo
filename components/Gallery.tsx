@@ -2,13 +2,14 @@
 import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { Expand, ArrowLeft, ArrowRight, X } from 'lucide-react'
-import { site } from '@/lib/content'
+import { useSite } from './SiteContext'
 import { Label } from './ui'
 import './gallery.css'
 
 type Slide = { index: number; previous: number | null; direction: number }
 
 export function Gallery() {
+  const site = useSite()
   const dialog = useRef<HTMLDialogElement>(null)
   const start = useRef<{ x: number; y: number } | null>(null)
   const [slide, setSlide] = useState<Slide | null>(null)
@@ -49,7 +50,13 @@ export function Gallery() {
             }}
           >
             <span className="photo-drift">
-              <Image src={img.src} fill sizes="(max-width:760px) 90vw, 45vw" alt={img.alt} />
+              <Image
+                src={img.src}
+                unoptimized={img.src.startsWith('/media/')}
+                fill
+                sizes="(max-width:760px) 90vw, 45vw"
+                alt={img.alt}
+              />
             </span>
             <span className="photo-caption">
               <span className="photo-title">{img.title}</span>
@@ -103,11 +110,13 @@ export function Gallery() {
             [slide.previous, slide.index].map((i) => {
               if (i === null) return null
               const image = site.gallery[i]
+              if (!image) return null
               const current = i === slide.index
               return (
                 <Image
                   key={image.src}
                   src={image.src}
+                  unoptimized={image.src.startsWith('/media/')}
                   fill
                   sizes="min(95vw, 102dvh, 1200px)"
                   loading="eager"
@@ -129,7 +138,7 @@ export function Gallery() {
             <ArrowLeft />
           </button>
           <span aria-live="polite" aria-atomic="true">
-            {slide && (
+            {slide && site.gallery[slide.index] && (
               <span key={slide.index}>
                 {slide.index + 1} / {count} · {site.gallery[slide.index].title}
               </span>

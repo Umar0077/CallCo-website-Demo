@@ -1,12 +1,15 @@
 import Image from 'next/image'
 import { MessagesSquare, Route, Globe2 } from 'lucide-react'
-import { site } from '@/lib/content'
+import { getSite } from '@/lib/cms'
+import { brandName } from '@/lib/public-site'
 import { Label, Action, WaveIcon } from './ui'
 import { Gallery } from './Gallery'
 import { Signal } from './Signal'
 import './story.css'
 
 export function HomeStory() {
+  const site = getSite()
+  const photo = site.gallery[1]
   return (
     <>
       <section className="section process">
@@ -55,7 +58,7 @@ export function HomeStory() {
         </div>
       </section>
       <section className="wrap section">
-        <Label>Why CallCo</Label>
+        <Label>Why {brandName(site)}</Label>
         <h2 data-reveal>What makes a good call?</h2>
         <div className="reasons">
           {[
@@ -85,11 +88,11 @@ export function HomeStory() {
       </section>
       <section className="recruit">
         <div className="recruit-photo">
-          <Image src={site.gallery[1].src} alt={site.gallery[1].alt} fill sizes="100vw" />
+          <Image src={photo.src} unoptimized={photo.src.startsWith('/media/')} alt={photo.alt} fill sizes="100vw" />
         </div>
         <div className="wrap section relative">
           <p className="eyebrow" data-reveal>
-            <WaveIcon /> Careers at CallCo
+            <WaveIcon /> Careers at {brandName(site)}
           </p>
           <h2 data-reveal>{site.home.careers}</h2>
           <p className="lead mt-6" data-reveal>
@@ -112,7 +115,7 @@ export function HomeStory() {
         <div className="wrap">
           <h2>{site.home.closing}</h2>
           <div className="actions justify-center">
-            <Action href="/contact">Contact CallCo</Action>
+            <Action href="/contact">Contact {brandName(site)}</Action>
           </div>
         </div>
       </section>

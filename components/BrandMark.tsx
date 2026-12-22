@@ -1,3 +1,8 @@
+'use client'
+
+import { brandName } from '@/lib/public-site'
+import { useSite } from './SiteContext'
+
 // Outlines keep the supplied lettering independent of the device's fonts.
 // In the short navigation bar the crescent takes less space, leaving more
 // pixels for the two lines of type. The intro and footer use the full lockup.
@@ -5,11 +10,12 @@ const capitalC =
   'M251.5 178.5H235.5C235.4 169.2 230.9 164 221.5 164C205 164 195.2 181.1 195.2 199.1C195.2 210.4 200.5 216.8 211 216.8C220.2 216.8 225.3 211.4 228.2 202.7H244.5C239.7 221.5 227.8 231.5 210.2 231.5C189.5 231.5 177.3 221 177.3 200.3C177.3 173.7 194.4 149.3 222.9 149.3C242.5 149.3 252.4 160.1 251.5 178.5Z'
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
+  const site = useSite()
   return (
     <span className="brand-mark">
       <svg
         role="img"
-        aria-label="CallCo by Bali Tech"
+        aria-label={`${brandName(site)} by ${site.partner}`}
         viewBox={compact ? '92 87 432 180' : '92 87 416 224'}
         width={compact ? 432 : 416}
         height={compact ? 180 : 224}

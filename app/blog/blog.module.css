@@ -13,6 +13,9 @@
   align-items: center;
   padding-block: clamp(150px, 11vw, 208px) clamp(50px, 5vw, 94px);
 }
+.featureCopy, .card {
+  overflow-wrap: anywhere;
+}
 .featureCopy {
   z-index: 1;
 }
@@ -69,6 +72,12 @@
   aspect-ratio: 760 / 540;
   animation: arrive 1s var(--ease) both;
   transition: scale .65s var(--ease);
+}
+.scene:has(img) {
+  width: 96%;
+  margin-inline: auto 0;
+  overflow: hidden;
+  border-radius: clamp(16px, 1.7vw, 28px);
 }
 .scene:hover {
   scale: 1.045;
@@ -276,6 +285,7 @@
   }
   .featureCopy p { width: 100%; }
   .scene { width: 98%; max-width: 450px; margin: 12px auto 0; }
+  .scene:has(img) { width: 100%; margin: 28px auto 8px; }
   .masthead { gap: 12px; }
   .masthead span { padding-left: 12px; font-size: .78rem; }
   .featureCopy > div:last-child { gap: 16px; }

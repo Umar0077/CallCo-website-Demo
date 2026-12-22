@@ -4,18 +4,23 @@ import { SocialLinks } from '@/components/Footer'
 import { ContactForm } from '@/components/Forms'
 import { Signal } from '@/components/Signal'
 import { Label } from '@/components/ui'
-import { emailLink, maps, phoneLink, site, whatsapp } from '@/lib/content'
+import { getSite } from '@/lib/cms'
+import { brandName, emailLink, maps, phoneLink, whatsapp } from '@/lib/public-site'
 import { meta } from '@/lib/seo'
 import OfficeMap from './OfficeMap'
 import styles from './contact.module.css'
 
-export const metadata = meta(
-  '/contact',
-  'Contact our Rawalpindi office',
-  'Discuss customer engagement, outreach and BPO services with CallCo. Send a message, call, use WhatsApp or find our office near Rehmanabad Metro Station.',
-)
+export function generateMetadata() {
+  const site = getSite()
+  return meta(
+    '/contact',
+    `Contact our ${site.city} office`,
+    `Discuss customer engagement, outreach and BPO services with ${brandName(site)}. Send a message, call, use WhatsApp or find our office in ${site.city}.`,
+  )
+}
 
 export default function Contact() {
+  const site = getSite()
   const [primary, ...additional] = site.phones
   return (
     <>
@@ -48,7 +53,7 @@ export default function Contact() {
         <section className={styles.direct} data-reveal>
           <h2>Reach us directly.</h2>
           <div className={styles.methods}>
-            <a href={emailLink}>
+            <a href={emailLink(site.email)}>
               <Mail />
               <span>
                 Email us<strong>{site.email}</strong>
@@ -60,7 +65,7 @@ export default function Contact() {
                 Call us<strong>{primary}</strong>
               </span>
             </a>
-            <a href={whatsapp} target="_blank" rel="noreferrer">
+            <a href={whatsapp(primary)} target="_blank" rel="noreferrer">
               <MessageCircle />
               <span>
                 WhatsApp
@@ -98,7 +103,7 @@ export default function Contact() {
             <br />
             {site.address}
           </address>
-          <a className="text-link" href={maps} target="_blank" rel="noreferrer">
+          <a className="text-link" href={maps(site.map)} target="_blank" rel="noreferrer">
             Open in Maps <ArrowUpRight size={18} />
           </a>
         </div>
