@@ -1,7 +1,93 @@
 import type { Site } from '@/shared/content'
+import { Check } from 'lucide-react'
 import { Action, Label, TextLink } from '@/frontend/components/ui'
-import { ServicesList, WorkplaceImage } from '@/frontend/components/Offerings'
+import { WorkplaceImage } from '@/frontend/components/Offerings'
+import { ServiceArt } from '@/frontend/components/ServiceArt'
 import styles from './services.module.css'
+
+// Match the form's machine values, never the order or icon of an edited service.
+const examples = new Map([
+  ['Customer Engagement', {
+    heading: 'Example handover',
+    text: '“The caller received the reminder and wants to change the appointment. Scheduling team to confirm available times.”',
+    agree: 'Which questions can an agent answer directly? Who handles a request outside that list?',
+    action: 'Discuss customer engagement',
+  }],
+  ['Outbound Outreach', {
+    heading: 'Example opening',
+    text: '“You asked us to call about your enquiry. Is now a good time, or would another time suit you better?”',
+    agree: 'Define the permitted audience, calling window, follow-up rules and how to record a request for no further calls.',
+    action: 'Plan an outbound campaign',
+  }],
+  ['Business Process Outsourcing', {
+    heading: 'Example work queue',
+    text: 'Send appointment changes to scheduling, group outstanding questions for a specialist and flag callback requests with a time and time zone.',
+    agree: 'Which fields belong in a record? Who owns each task? What tells both teams the request is complete?',
+    action: 'Discuss a workflow',
+  }],
+])
+
+const checklist = [
+  'Who should we contact, and why do they expect the call?',
+  'Roughly how many conversations do you anticipate each week?',
+  'Which hours and time zones do you need covered?',
+  'What should happen when an agent reaches the limit of the brief?',
+]
+
+function ServicesList({ services }: { services: Site['services'] }) {
+  return (
+    <section className="wrap service-list" aria-label="Service details">
+      <nav className={styles.index} aria-label="On this page">
+        {services.map((service, index) => (
+          <a key={service.title} href={'#service-' + index}>
+            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            {service.title}
+          </a>
+        ))}
+      </nav>
+      {services.map((service, index) => {
+        const example = examples.get(service.title)
+        return (
+          <article
+            key={service.title}
+            className={styles.service}
+            id={'service-' + index}
+            tabIndex={-1}
+            data-service={service.icon}
+          >
+            <div className={styles.definition}>
+              <p className="micro">Service {String(index + 1).padStart(2, '0')}</p>
+              <h2>{service.title}</h2>
+              <p className="lead">{service.details}</p>
+            </div>
+            <div className={styles.example}>
+              <div className={`service-visual ${styles.art}`}>
+                <ServiceArt shape={service.icon} />
+              </div>
+              {example && (
+                <div className={styles.excerpt}>
+                  <h3 className="micro">{example.heading}</h3>
+                  <p>{example.text}</p>
+                </div>
+              )}
+            </div>
+            <div className={styles.terms}>
+              {example && (
+                <>
+                  <h3>What to agree first</h3>
+                  <p>{example.agree}</p>
+                </>
+              )}
+              <TextLink href={'/contact?' + new URLSearchParams({ service: service.title }) + '#inquiry'}>
+                {example?.action ?? 'Discuss ' + service.title}
+              </TextLink>
+            </div>
+          </article>
+        )
+      })}
+    </section>
+  )
+}
 
 // Group the bars into four paths so each phrase can move as a unit.
 const phrases = [
@@ -13,9 +99,9 @@ const phrases = [
   levels.map((h, i) => `M${40 + index * 120 + i * 6} ${50 - h}v${h * 2}`).join(' '),
 )
 
-function VoiceSignal({ closing = false }: { closing?: boolean }) {
+function VoiceSignal() {
   return (
-    <div className={`${styles.signal} ${closing ? styles.relay : styles.voice}`} aria-hidden="true">
+    <div className={`${styles.signal} ${styles.voice}`} aria-hidden="true">
       <svg viewBox="0 0 560 100" fill="none" strokeLinecap="round" strokeWidth="2.6">
         {phrases.map((phrase) => (
           <path key={phrase} d={phrase} />
@@ -50,20 +136,14 @@ export default function ServicesPage({ site }: { site: Site }) {
         </svg>
         <div className="wrap grid12">
           <div className={`service-intro-copy ${styles.copy}`}>
-            <Label>Our services</Label>
-            <h1>
-              <span className={styles.line}>
-                <span>Before, during</span>
-              </span>{' '}
-              <span className={styles.line}>
-                <span>and <span className="ink">after a call.</span></span>
-              </span>
-            </h1>
-            <p className="lead">
-              Our {site.city} call center can help you answer customer questions, make outbound calls
-              and arrange follow-up.
+            <Label>Services for businesses</Label>
+            <h1>Customer calls and the <span className="ink">work that follows</span></h1>
+            <p className={`lead ${styles.description}`}>
+              You decide where you need help. We can discuss a single step, such as returning a
+              requested call, or a longer process that includes the conversation, a written update
+              and follow-up by another team.
             </p>
-            <TextLink href="/campaigns">See our campaign experience</TextLink>
+            <TextLink href="#brief">What to send us</TextLink>
           </div>
           <div className={styles.studio}>
             <WorkplaceImage gallery={site.gallery} index={2} preload />
@@ -72,13 +152,32 @@ export default function ServicesPage({ site }: { site: Site }) {
         </div>
       </section>
       <ServicesList services={site.services} />
-      <section className={`offer-close ${styles.close}`}>
-        <div className="wrap" data-reveal>
-          <h2>
-            Tell us about your <span className="ink">next campaign.</span>
-          </h2>
-          <VoiceSignal closing />
-          <Action href="/contact#inquiry">Let’s Talk</Action>
+      <section id="brief" className={`offer-close ${styles.close}`}>
+        <div className="wrap">
+          <h2>What to send us</h2>
+          <ul>
+            {checklist.map(item => (
+              <li key={item}><Check aria-hidden="true" size={20} />{item}</li>
+            ))}
+          </ul>
+          <div>
+            <p className="lead">
+              An estimate is enough to start. Save customer lists and private records for an agreed
+              secure process.
+            </p>
+            <div className={`actions ${styles.actions}`}>
+              <Action href="/contact">Send your brief</Action>
+              <TextLink href="/blog/campaign-brief">Read the callback checklist</TextLink>
+            </div>
+          </div>
+          <details className={styles.plan}>
+            <summary>How we plan a campaign</summary>
+            <ol>
+              {site.process.map(([title, text]) => (
+                <li key={title}><h3>{title}</h3><p>{text}</p></li>
+              ))}
+            </ol>
+          </details>
         </div>
       </section>
     </>

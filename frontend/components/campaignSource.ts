@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
-import { utmKeys, utmPattern } from '@/shared/marketing'
+import { utmKeys, utmPattern } from '@/shared/attribution'
 
 // Keep attribution in this tab's memory only, through client-side navigation.
 let source: Record<string, string> = {}

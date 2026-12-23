@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+// The admin editor uses the same CSP-compatible interpreter as the public forms.
+if (typeof window !== 'undefined') z.config({ jitless: true })
+
 export const articlePath = z.templateLiteral(['/blog/', z.string()]).refine(
   path => path.length <= 116 && /^\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path),
   'Choose a valid article path.',

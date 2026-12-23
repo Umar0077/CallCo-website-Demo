@@ -33,10 +33,10 @@ export function revealSections() {
           Array.from(target.children).forEach((child, index) => {
             const enter = child.animate(
               [
-                { opacity: 0.35, transform: child.matches('a') ? 'none' : 'translateY(28px)' },
+                { opacity: 0.72, transform: child.matches('a') ? 'none' : 'translateY(10px)' },
                 { opacity: 1, transform: 'none' },
               ],
-              { duration: 560, delay: index * 90, fill: 'backwards', easing: 'cubic-bezier(.2,.75,.25,1)' },
+              { duration: 260, delay: Math.min(index, 3) * 22, fill: 'backwards', easing: 'cubic-bezier(.2,.75,.25,1)' },
             )
             animations.add(enter)
             enter.onfinish = () => animations.delete(enter)
@@ -47,17 +47,17 @@ export function revealSections() {
         const tile = target.hasAttribute('data-stagger')
         const art = target.classList.contains('service-visual')
         // Stagger only cards that share a row. On phones each enters on its own.
-        const delay = tile && innerWidth > 760 ? Number(target.getAttribute('data-stagger')) * 75 : 0
+        const delay = tile && innerWidth > 760 ? Number(target.getAttribute('data-stagger')) * 30 : 0
         const animation = target.animate(
           [
             {
               opacity: photo ? 0.72 : 0.55,
-              transform: art || tile ? 'translate3d(0,24px,0) scale(.972)' : 'translate3d(0,14px,0)',
+              transform: art || tile ? 'translate3d(0,10px,0) scale(.972)' : 'translate3d(0,10px,0)',
             },
             { opacity: 1, transform: 'none' },
           ],
           {
-            duration: art || tile ? 570 : photo ? 460 : 360,
+            duration: art || tile ? 280 : photo ? 250 : 220,
             delay,
             fill: 'backwards',
             easing: 'cubic-bezier(.2,.75,.25,1)',

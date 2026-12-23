@@ -2,12 +2,38 @@
   --saved: #ffa69a;
   background: linear-gradient(145deg, var(--deep), var(--bg));
   border-block: 1px solid var(--line);
+  padding-top: clamp(42px, 5vw, 70px);
 }
 .role-intro {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 4%;
+}
+.role-status {
+  max-width: 64ch;
+  margin-top: 16px;
+  font-size: clamp(16px, 1.25vw, 19px);
+  color: var(--muted);
+}
+.role-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.role-loading progress {
+  width: 48px;
+  height: 10px;
+}
+@media (scripting: none) {
+  .role-status:has(.role-loading) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-loading progress {
+    display: none;
+  }
 }
 .role-wave {
   display: flex;
@@ -147,7 +173,43 @@
   transition: color 0.24s;
 }
 .role > div:first-child {
-  transition: transform 0.36s var(--ease);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: transform 0.25s var(--ease);
+}
+.role p {
+  font-size: clamp(16px, 1.15vw, 18px);
+  color: var(--muted);
+  margin-top: 10px;
+  max-width: 66ch;
+}
+.role summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  width: fit-content;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--text);
+}
+.role summary::-webkit-details-marker {
+  display: none;
+}
+.role summary svg {
+  transition: transform 0.2s var(--ease);
+  color: var(--role-accent);
+}
+.role details[open] svg {
+  transform: rotate(180deg);
+}
+.role details p {
+  padding-left: 15px;
+  border-left: 2px solid var(--role-accent);
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 16px;
 }
 .role-actions .text-link {
   position: relative;
@@ -350,7 +412,7 @@
     grid-column: 1;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .role-wave {
     display: none;
   }

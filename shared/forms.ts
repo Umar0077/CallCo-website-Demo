@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { Job } from './content'
-import { utmPattern } from './marketing'
+import { utmPattern } from './attribution'
 
 // Use the interpreter in browsers with a strict script policy.
 z.config({ jitless: true })

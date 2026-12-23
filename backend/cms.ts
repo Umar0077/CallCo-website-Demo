@@ -3,6 +3,7 @@ import { cache } from 'react'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { posts, site } from '@/content/defaults'
+import { refreshCopy } from '@/content/refresh-copy'
 import { activeJobs, type Site } from '@/shared/content'
 import type { Article, Post } from '@/shared/blog'
 import { hasImage, readDocument, writeDocument } from '@/database/content.mjs'
@@ -14,7 +15,10 @@ async function read<T>(name: DocumentName, initial: T): Promise<{ revision: numb
     : { revision: 0, value: initial }
 }
 
-export const siteDocument = cache(() => read<Site>('site', site))
+export const siteDocument = cache(async () => {
+  const doc = await read<Site>('site', site)
+  return doc.revision ? { ...doc, value: refreshCopy(doc.value) } : doc
+})
 
 export const blogDocument = cache(() =>
   read<Article[]>('articles', posts.map(post => ({ ...post, published: true }))))

@@ -1,0 +1,161 @@
+.intro {
+  padding-block: clamp(134px, 11vw, 182px) clamp(60px, 6vw, 100px);
+  background: radial-gradient(ellipse at 76% 54%, #51d3fa0c, transparent 43%);
+}
+.copy { grid-column: span 7; }
+.intro h1 {
+  font-size: clamp(2.9rem, 5.1vw, 4.95rem);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  max-width: 16ch;
+  margin-bottom: 24px;
+}
+.copy p:last-child, .guidance p, .life li p, .visit p {
+  font-size: clamp(1rem, 1.22vw, 1.125rem);
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 60ch;
+}
+.copy p:last-child { margin-top: 16px; }
+.place {
+  grid-column: span 5;
+  align-self: center;
+}
+.signal {
+  display: block;
+  width: 100%;
+  background: radial-gradient(ellipse at 50% 40%, #e9951f1a, transparent 48%);
+  mask-image: linear-gradient(to right, transparent, black 12% 88%, transparent);
+}
+.pin { transition: transform .28s var(--ease); }
+.place:hover .pin { transform: translateY(-8px); }
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.facts dt { color: var(--muted); font-size: .85rem; }
+.facts dd { font-size: clamp(1rem, 1.3vw, 1.2rem); font-weight: 550; }
+.coach, .life, .visit {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(56px, 6.5vw, 100px);
+}
+.coach h2, .guidance, .visit h2 { grid-column: span 5; }
+.coach h2 { align-self: end; }
+.coach h2, .life h2, .visit h2 {
+  font-size: clamp(2.1rem, 4vw, 3.8rem);
+  letter-spacing: -.048em;
+}
+.dialogue, .visit > div {
+  grid-column: 7 / -1;
+  align-self: center;
+}
+.dialogue {
+  grid-row: 1 / 3;
+  border: 1px solid var(--line);
+  background: linear-gradient(130deg, #1d2027, var(--deep));
+  border-radius: 22px;
+  padding: clamp(24px, 3vw, 44px);
+}
+.dialogue p:nth-child(3) {
+  color: var(--muted);
+  margin-block: 20px;
+}
+.dialogue p:nth-child(even) {
+  font-size: clamp(1.24rem, 1.8vw, 1.74rem);
+  line-height: 1.36;
+  letter-spacing: -.035em;
+}
+.dialogue strong { color: var(--cyan); font-weight: 550; }
+.guidance a { margin-top: 16px; }
+.life ul { margin-top: 36px; }
+.life li { grid-column: span 4; }
+.life a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  gap: 14px;
+  border-radius: 16px;
+  outline-offset: 6px;
+}
+.life li p { margin-top: 6px; }
+.life a > span { margin-top: auto; }
+.poster {
+  --poster: #b8f1fe;
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1.45;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 16px;
+  color: #0c1520;
+  background:
+    repeating-radial-gradient(circle at 85% 96%, transparent 0 10px, #0c152022 11px 12px),
+    var(--poster);
+}
+.life li:nth-child(2) .poster {
+  --poster: #ffcd90;
+  background: radial-gradient(#27170429 1px, transparent 1.5px) 0 0 / 10px 10px, var(--poster);
+}
+.life li:nth-child(3) .poster {
+  --poster: #e5e3fe;
+  background: repeating-linear-gradient(120deg, transparent 0 10px, #33216514 11px 12px), var(--poster);
+}
+.poster h3 {
+  position: absolute;
+  top: 7cqw;
+  left: 7cqw;
+  width: 63cqw;
+  font-size: 9.9cqw;
+  line-height: .98;
+  letter-spacing: -.063em;
+  font-weight: 770;
+  text-wrap: pretty;
+}
+.graphic {
+  position: absolute;
+  right: -6cqw;
+  bottom: -8cqw;
+  width: 48cqw;
+  height: 48cqw;
+  stroke-width: 1.3;
+  fill: var(--poster);
+  transform: rotate(-14deg);
+  transition: transform .28s var(--ease);
+}
+.play {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 6cqw;
+  left: 7cqw;
+  width: clamp(34px, 13cqw, 52px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--poster);
+  background-color: #0c1520;
+  transition: transform .23s var(--ease);
+}
+.life a:is(:hover, :focus-visible) .graphic { transform: translateY(-6px) rotate(-6deg); }
+.life a:is(:hover, :focus-visible) .play { transform: scale(1.08); }
+.visit p + p { margin-top: 10px; }
+.visit :global(.actions) { gap: 12px 26px; margin-top: 22px; }
+@media (max-width: 980px) and (min-width: 768px) {
+  .copy, .place, .coach h2, .guidance, .visit h2 { grid-column: span 6; }
+  .facts { justify-content: center; text-align: center; }
+}
+@media (max-width: 767px) {
+  .intro { padding-block: 118px 46px; }
+  .intro h1 { font-size: clamp(2.4rem, 9.8vw, 3.8rem); }
+  .signal { max-height: 176px; }
+  .facts { justify-content: center; text-align: center; }
+  .dialogue { grid-row: auto; }
+  .coach, .visit { row-gap: 24px; }
+  .life ul { row-gap: 34px; }
+  .life a { gap: 6px; }
+}

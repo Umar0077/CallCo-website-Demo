@@ -9,11 +9,12 @@ import s from './art.module.css'
 export function Cover({ slug, cover, priority = false }: { slug: string; cover?: string; priority?: boolean }) {
   const { gallery } = useSite()
   const photo = coverPhoto({ slug, cover }, gallery)
+  const alt = gallery.find(image => image.src === photo)?.alt ?? ''
   return (
-    <span className={s.cover} aria-hidden="true" data-cover={slug}>
+    <span className={s.cover} aria-hidden={!alt} data-cover={slug}>
       {photo ? (
-        <Image src={photo} alt="" fill preload={priority} unoptimized={photo.startsWith('/media/')}
-          sizes={priority ? '(max-width: 760px) 95vw, 45vw' : '(max-width: 620px) 95vw, (max-width: 980px) 45vw, 30vw'} />
+        <Image src={photo} alt={alt} fill preload={priority} unoptimized={photo.startsWith('/media/')}
+          sizes={priority ? '(max-width: 767px) 95vw, (max-width: 1440px) 45vw, 560px' : '(max-width: 767px) 95vw, (max-width: 980px) 45vw, (max-width: 1440px) 30vw, 400px'} />
       ) : (
         <svg viewBox="0 0 760 540" fill="none" className={s.art}>
           <Tracks />

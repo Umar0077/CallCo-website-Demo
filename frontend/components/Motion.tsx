@@ -2,53 +2,10 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, useRef } from 'react'
 import { Pause, Play } from 'lucide-react'
-import { BrandMark } from './BrandMark'
 import { revealSections } from './reveals'
 import './motion.css'
 
 const flag = 'data-paused'
-function endIntro() {
-  document.documentElement.removeAttribute('data-intro')
-  try {
-    localStorage.setItem('callco-intro', 'seen')
-  } catch {}
-}
-export function Intro() {
-  useEffect(() => {
-    if (!document.documentElement.hasAttribute('data-intro')) return
-    function skip(e: KeyboardEvent) {
-      if (e.key === 'Escape' || e.key === 'Tab') endIntro()
-    }
-    const id = window.setTimeout(() => {
-      endIntro()
-      detach()
-    }, 2350)
-    window.addEventListener('keydown', skip)
-    window.addEventListener('wheel', endIntro, { passive: true, once: true })
-    function detach() {
-      clearTimeout(id)
-      window.removeEventListener('keydown', skip)
-      window.removeEventListener('wheel', endIntro)
-    }
-    return detach
-  }, [])
-  return (
-    <div className="intro" onTouchMove={endIntro}>
-      <div className="intro-rings" aria-hidden>
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="intro-logo">
-        <BrandMark />
-      </div>
-      <button type="button" onClick={endIntro}>
-        Skip intro
-      </button>
-    </div>
-  )
-}
-
 export function PauseControl() {
   const [paused, setPaused] = useState(false)
   useEffect(() => {

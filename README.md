@@ -2,9 +2,9 @@
 
 A Next.js App Router site with TypeScript, Geist, Tailwind and custom CSS. The home page uses an original Three.js headset model with GLSL studio lighting. Capable desktops start the live scene automatically. Touch devices wait for a tap on the headset. Software graphics, data saver and reduced motion use a matching render. Desktop wheel steps glide with Lenis. Precision gestures and touch scrolling use browser inertia. CSS timelines, viewport observers, Web Animations and Motion handle section and directory transitions.
 
-The CallCo by Bali Tech wordmark is rendered as inline SVG in `frontend/components/BrandMark.tsx`. The header and mobile menu use a wider arrangement for small sizes. The intro and footer use the full proportions. The original PNG is preserved in `public/callco.png` for organization metadata. The browser tab uses a simplified crescent in `app/icon.svg`.
+The CallCo by Bali Tech wordmark is rendered as inline SVG in `frontend/components/BrandMark.tsx`. The header and mobile menu use a wider arrangement for small sizes. The footer uses the full proportions. The original PNG is preserved in `public/callco.png` for organization metadata. The browser tab uses a simplified crescent in `app/icon.svg`.
 
-Move the pointer over the headset or tap a wave to change its shape. The Spin headset control appears when the 3D renderer is active. The footer motion control saves the visitor’s preference across pages. The site also respects the operating system’s reduced motion setting. Hover effects keep the target in place, including the animated primary navigation and gallery. The mobile menu and photo viewer support keyboard dismissal. On browsers without CSS view timelines, static artwork and the copy remain available.
+Move the pointer over the headset or tap a wave to change its shape. The Spin headset control appears when the 3D renderer is active. The footer motion control saves the visitor’s preference across pages. The site also respects the operating system’s reduced motion setting. The homepage callback has three keyboard-accessible steps. With JavaScript off, visitors can read the full sequence. The mobile menu supports keyboard dismissal.
 
 ## Project structure
 
@@ -36,6 +36,12 @@ npm run dev
 Open [localhost on port 3000](http://localhost:3000). Development without a database configuration saves website edits and submissions in private SQLite files under `~/.callco-bpo`. Use synthetic records locally and leave live Web3Forms and Google settings unset.
 
 ## Manage the website
+
+### Public page copy
+
+The editorial draft is [content/site.json](content/site.json). The [copy refresh](content/refresh-copy.ts) compares stored text with [the earlier defaults](content/previous-copy.json) on read. Only unchanged fields get the new copy. It keeps custom text, record order, articles, SEO overrides, phone numbers and vacancies. No database update is needed to preview this release. To adopt an alternative for a custom field, compare the draft with that field in the editor and save only the intended changes. The homepage editor also supplies the About heading and introduction, the team teaser and the closing invitation.
+
+The first number is public for calls and WhatsApp. Additional numbers stay in the editor. About links directly to the three original team reels. Job candidates can compare interests even if the live opening check fails. The public jobs endpoint uses the same approval and deadline rules as the application handler. Existing records lack the publication dates and full job descriptions needed for job structured data, so the site emits no JobPosting entries.
 
 Open `/admin` and sign in through `/admin/login`. Use the sidebar to edit the homepage, services, campaigns, process, gallery, vacancies, career interests, FAQs, company details, phone numbers and social links. **Save changes** publishes the current section. Refresh any already open website tabs to see the changes. Reordering the first three images also changes photos on other pages. A vacancy must be approved and within its deadline to appear on Careers.
 

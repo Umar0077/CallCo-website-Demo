@@ -4,7 +4,7 @@
 .body p, .body li, .body blockquote {
   white-space: pre-line;
 }
-@media (min-width: 761px) {
+@media (min-width: 768px) {
   .links {
     max-height: max(160px, calc(100dvh - 330px));
     overflow-y: auto;
@@ -53,7 +53,7 @@
   aspect-ratio: 1.55;
 }
 .cover > span {
-  transition: scale .7s var(--ease);
+  transition: scale .28s var(--ease);
 }
 .cover:hover > span { scale: 1.04; }
 .layout {
@@ -88,6 +88,7 @@
 }
 .tools a {
   display: block;
+  min-height: 44px;
   color: var(--muted);
   line-height: 1.48;
   padding-block: 11px;
@@ -157,7 +158,7 @@
   .layout { gap: 32px; }
   .tools a { font-size: .94rem; }
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .head {
     padding-block: 103px 28px;
     grid-template-columns: minmax(0,1fr);
@@ -170,6 +171,7 @@
   .head h1 + div { font-size: .91rem; margin-top: 18px; }
   .cover { max-height: 340px; width: 100%; }
   .layout { display: flex; flex-direction: column; padding-top: 28px; }
+  .layout > div { width: 100%; }
   .tools { position: relative; width: 100%; top: auto; }
   .tools nav p { display: none; }
   .toggle {

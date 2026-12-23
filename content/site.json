@@ -10,35 +10,35 @@
   "phones": ["+92 339 2014408", "+92 315 5700700", "+92 318 1524373"],
   "socials": {
     "Facebook": "https://www.facebook.com/CALLCORWP/",
-    "LinkedIn": "https://www.linkedin.com/company/callcobpo123",
+    "LinkedIn": "https://www.linkedin.com/company/callcobpo123/",
     "Instagram": "https://www.instagram.com/callcobpo/"
   },
   "home": {
-    "headline": ["Conversations", "That Connect.", "Results That Matter."],
-    "description": "CallCo brings people, communication and business opportunities together through professional customer engagement, outreach and BPO services.",
-    "about": "People First. Performance Focused.",
-    "intro": "Based in Rawalpindi, Pakistan, CallCo BPO by Bali Tech connects businesses with the people behind international customer engagement campaigns.",
-    "careers": "Your Next Opportunity Starts Here.",
-    "closing": "Let’s Start a Conversation."
+    "headline": ["Your U.S. campaign.", "Our team in", "Rawalpindi."],
+    "description": "CallCo helps businesses make outbound calls, answer customer questions and arrange follow-ups. We work with your team to decide what an agent can handle and when a specialist should take over.",
+    "about": "A call center in the heart of Rawalpindi",
+    "intro": "Founded in 2024, CallCo BPO is based at Silk Center near Rehmanabad Metro Station. Powered by Bali Tech, we support international businesses with customer calls, sales outreach and the follow-up work that keeps a campaign moving.",
+    "careers": "Meet the team between calls",
+    "closing": "What would you like us to handle?"
   },
   "services": [
     {
       "title": "Customer Engagement",
       "icon": "headphones",
-      "summary": "Give customers a clear next step when they reach out with a question.",
-      "details": "For teams managing customer conversations, the starting point is a clear brief. Tell us what customers ask most often, which questions an agent can answer and when a specialist should step in."
+      "summary": "Give callers a clear answer or connect them with someone who can help.",
+      "details": "Someone calls after receiving a message from your business. They want to know why you reached out and whether they need to do anything. An agent can explain the reason for contact, answer questions covered by your brief and identify anything that needs a specialist."
     },
     {
       "title": "Outbound Outreach",
       "icon": "phone",
-      "summary": "Start relevant conversations with people who expect to hear from your business.",
-      "details": "For marketing and sales teams, a useful call starts with a specific reason to get in touch. We can discuss your audience, contact permissions, follow-up questions and how to pass an interested customer to the right person."
+      "summary": "Reach people who expect your call and agree on the next step.",
+      "details": "A useful outbound call starts before anyone dials. We agree on who expects to hear from you, the purpose of the call and the choices the person can make. The agent can introduce the business, confirm whether the timing works and record the outcome."
     },
     {
       "title": "Business Process Outsourcing",
       "icon": "network",
-      "summary": "Connect the work behind a call with the teams responsible for follow-up.",
-      "details": "For businesses coordinating an international campaign, we can explore which repeatable tasks to delegate. Bring a sample workflow and outline what your team needs to know at each handover."
+      "summary": "Keep track of requests, callbacks and the work that follows a conversation.",
+      "details": "A phone call can create several small tasks. A customer needs a callback, a specialist needs context and someone has to check that the request reaches the right place. We can help organise the repeatable parts of that process."
     }
   ],
   "campaigns": [
@@ -47,42 +47,42 @@
       "short": "ACA",
       "category": "Healthcare",
       "icon": "heart",
-      "text": "Customer outreach and routing questions about ACA campaigns to the appropriate team."
+      "text": "Help people who have asked for an ACA follow-up reach the right team."
     },
     {
       "title": "Final Expense",
       "short": "Final Expense",
       "category": "Insurance",
       "icon": "shield",
-      "text": "Introductory calls and follow-up coordination for final expense insurance campaigns."
+      "text": "Arrange a considerate first conversation about a final expense enquiry."
     },
     {
       "title": "Medicare",
       "short": "Medicare",
       "category": "Healthcare",
       "icon": "activity",
-      "text": "Phone conversations and referral support for Medicare-related inquiries."
+      "text": "Help a caller distinguish between an existing enquiry and a new question so the right person can respond."
     },
     {
       "title": "Hospital Indemnity",
       "short": "Hospital Indemnity",
       "category": "Insurance",
       "icon": "hospital",
-      "text": "Capturing customer questions about hospital indemnity and coordinating a follow-up."
+      "text": "Capture a specific question for someone qualified to explain the policy."
     },
     {
       "title": "Amazon Virtual Assistant",
       "short": "Amazon VA",
       "category": "Business Support",
       "icon": "store",
-      "text": "Virtual assistance with the day-to-day work of sellers on the Amazon marketplace."
+      "text": "Help a seller organise recurring marketplace tasks and flag items that need a decision."
     },
     {
       "title": "Human Resources",
       "short": "HR Support",
       "category": "Recruitment",
       "icon": "users",
-      "text": "Candidate communication, interview coordination and recruitment support."
+      "text": "Help keep candidates and hiring teams informed as an application moves forward."
     }
   ],
   "process": [
@@ -126,20 +126,20 @@
   ],
   "faq": [
     [
-      "Can I apply without an open position?",
-      "Yes. Choose an area of interest or send a general application. This lets the recruitment team consider you for relevant future opportunities."
+      "Can I register if I’m new to call center work?",
+      "Yes. You can express interest without experience. Some positions require previous campaign work, so check the requirements of each opening."
     ],
     [
-      "Are there remote or night shift roles?",
-      "CallCo has recruited for remote and office-based work, including night shifts. Arrangements depend on the campaign. Tell us your preference in the application."
+      "Can I choose a remote role?",
+      "You can state your preference. Remote work depends on the campaign and the position available."
     ],
     [
-      "Do I need call center experience?",
-      "Requirements vary by role. Describe your experience honestly, including any practice with customer conversations, languages or sales. You can also tell us you’re new to the field."
+      "Do I need to visit the office to register?",
+      "You can register online. If recruitment invites you to the office, confirm the time before travelling."
     ],
     [
-      "What should I include in my résumé?",
-      "Share your skills, work history and preferred contact details in a PDF up to 3 MB. Leave out identity numbers, financial details and medical information."
+      "How can I practise for a voice role?",
+      "Ask a friend to play a caller who changes the request halfway through. Practise summarising what changed before you suggest the next step."
     ]
   ]
 }

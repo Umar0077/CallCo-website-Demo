@@ -1,5 +1,4 @@
 .hero {
-  --cue: 0s;
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -8,9 +7,6 @@
     radial-gradient(ellipse 33% 44% at 76% 51%, #ff810032, #ed630513 49%, transparent 100%),
     radial-gradient(ellipse 55% 85% at 87% 35%, #18181c, transparent 87%),
     var(--bg);
-}
-[data-intro] .hero {
-  --cue: 1.28s;
 }
 .voice-wave {
   position: absolute;
@@ -54,8 +50,8 @@
 .hero .core {
   position: absolute;
   z-index: -1;
-  left: 74.5%;
-  width: min(61vw, 1140px);
+  left: calc(50% + min(24.5vw, 360px));
+  width: min(61vw, 935px);
   aspect-ratio: 1.22;
   top: 50.5%;
   transform: translate(-50%, -50%);
@@ -74,7 +70,7 @@
   display: none;
   position: absolute;
   z-index: 1;
-  right: max(var(--gutter), calc(50% - 820px));
+  right: max(var(--gutter), calc(50% - 620px));
   bottom: max(13%, 82px);
   width: 46px;
   height: 46px;
@@ -113,14 +109,16 @@
   translate: 0;
 }
 .hero-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0,1fr));
   align-items: center;
-  min-height: max(100svh, 730px);
+  min-height: clamp(730px, 96svh, 960px);
   padding-block: 140px 120px;
   position: relative;
 }
 .hero-content {
-  width: 100%;
+  grid-column: span 7;
+  min-width: 0;
 }
 .hero-id {
   font-size: clamp(11px, 0.83vw, 15px);
@@ -149,7 +147,7 @@
   background: #fff6ed54;
 }
 .hero h1 {
-  font-size: clamp(55px, 5.56vw, 107px);
+  font-size: clamp(55px, 5.15vw, 74px);
   line-height: 1.045;
   font-weight: 550;
   letter-spacing: -0.052em;
@@ -166,13 +164,13 @@
   margin-bottom: -.05em;
 }
 .hero .lead {
-  max-width: 28em;
+  max-width: min(100%, 32em);
   margin-top: clamp(22px, 1.9vw, 36px);
   font-size: clamp(17px, 1.33vw, 23px);
   line-height: 1.58;
 }
 .hero .actions {
-  margin-top: clamp(28px, 2.65vw, 52px);
+  margin-top: 28px;
 }
 .hero-bottom {
   position: absolute;
@@ -209,18 +207,16 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-paused]) .hero h1 span {
     transform-origin: 20% 90%;
-    animation: lift-line .82s var(--ease) calc(var(--cue) + var(--line-delay, 0s)) backwards;
+    animation: lift-line .28s var(--ease) backwards;
   }
-  .hero h1 span:nth-child(2) { --line-delay: .095s; }
-  .hero h1 span:nth-child(3) { --line-delay: .19s; }
   html:not([data-paused]) .hero .core {
-    animation: headset-arrive 1s var(--ease) var(--cue) backwards;
+    animation: headset-arrive 0.7s var(--ease) backwards;
   }
   html:not([data-paused]) .hero .core[data-renderer='poster'] img {
     animation: headset-idle 5s ease-in-out infinite alternate;
   }
   html:not([data-paused]) .hero .lead {
-    animation: lead-arrive .65s var(--ease) calc(var(--cue) + .31s) backwards;
+    animation: lead-arrive .28s var(--ease) backwards;
   }
   html:not([data-paused]) .hero-id .voice-meter > span {
     animation: meter .83s ease-in-out var(--beat, 0s) infinite alternate;
@@ -244,18 +240,10 @@
   }
 }
 @keyframes lift-line {
-  from {
-    opacity: 0;
-    clip-path: inset(0 0 90%);
-    transform: perspective(850px) rotateX(-38deg) translateY(.56em);
-  }
-  to {
-    clip-path: inset(-.08em);
-    transform: perspective(850px) rotateX(0) translateY(0);
-  }
+  from { opacity: .8; transform: translateY(10px); }
 }
 @keyframes lead-arrive {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: .75; transform: translateY(10px); }
 }
 @keyframes headset-arrive {
   from { opacity: 0; scale: .75; rotate: 12deg; }
@@ -274,7 +262,7 @@
 @supports (animation-timeline: view()) {
   @media (min-width: 981px) and (prefers-reduced-motion: no-preference) {
     html:not([data-paused]) .hero .core {
-      animation: headset-arrive 1s var(--ease) var(--cue) backwards, headset-exit linear both;
+      animation: headset-arrive 0.7s var(--ease) backwards, headset-exit linear both;
       animation-timeline: auto, --hero;
       animation-range: normal, exit 0% exit 100%;
     }
@@ -293,7 +281,7 @@
 }
 @media (min-width: 1940px) {
   .hero .core {
-    left: calc(50% + 480px);
+    left: calc(50% + 360px);
   }
   .voice-wave {
     width: min(66%, 1600px);
@@ -307,7 +295,7 @@
     padding: 120px 0 96px;
   }
   .hero h1 {
-    font-size: min(5.55vw, 10.1vh);
+    font-size: min(5.15vw, 9.3vh, 74px);
   }
   .hero-id {
     margin-bottom: 16px;
@@ -319,23 +307,25 @@
     width: min(62vw, 110vh);
   }
 }
-@media (max-width: 980px) and (min-width: 761px) {
+@media (max-width: 980px) and (min-width: 768px) {
   .hero .core {
     top: 43%;
     left: 77%;
     width: 63vw;
   }
+  .hero .actions { gap: 9px; }
+  .hero .action { padding: 0 14px; gap: 8px; font-size: 13px; }
   .hero .lead {
-    max-width: 53%;
+    max-width: 100%;
   }
   .hero h1 {
-    font-size: 5.8vw;
+    font-size: 5.3vw;
   }
   .hero-inner {
     min-height: max(85svh, 720px);
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .hero {
     background:
       radial-gradient(ellipse 62% 45vw at 60% calc(100% - 46vw - 51px), var(--halo), transparent),
@@ -364,7 +354,7 @@
     padding-bottom: calc(82vw + 68px);
   }
   .hero h1 {
-    font-size: 9.48vw;
+    font-size: 9.1vw;
     line-height: 1.085;
   }
   .hero-id {
@@ -384,7 +374,7 @@
   .hero .actions {
     gap: 10px;
     margin-top: 24px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
   .hero .action {
     padding: 0 clamp(8px, 2.8vw, 26px);

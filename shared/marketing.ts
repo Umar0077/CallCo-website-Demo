@@ -1,9 +1,8 @@
 import { z } from 'zod'
+import { utmKeys, utmPattern } from './attribution'
 import { articlePath, robotsSettings, snippet } from './page-settings'
 
-// Campaign names are public labels, never free-form form contents.
-export const utmPattern = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/
-export const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign'] as const
+export { utmKeys, utmPattern }
 const utm = z.string().trim().regex(utmPattern, 'Use 1–64 letters, digits, underscores or hyphens.')
 const sitePath = z.enum(['/', '/about', '/blog', '/services', '/campaigns', '/careers', '/contact', '/privacy', '/terms'])
 const pagePath = z.union([sitePath, articlePath])

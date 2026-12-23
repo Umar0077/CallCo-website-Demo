@@ -1,17 +1,65 @@
+.intro {
+  padding-block: clamp(134px, 10.6vw, 176px) clamp(42px, 3.7vw, 64px);
+  align-items: end;
+}
+.intro > div { grid-column: span 7; }
+.intro h1 {
+  max-width: 18ch;
+  font-size: clamp(2.75rem, 4.9vw, 4.8rem);
+  text-wrap: pretty;
+}
+.intro > p { grid-column: span 5; padding-bottom: .2em; }
+.paths { padding-bottom: clamp(36px, 3.5vw, 62px); }
+.paths h2 {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 22px;
+  font-size: clamp(1.85rem, 2.75vw, 2.65rem);
+}
+.paths h2::after {
+  content: '';
+  height: 1px;
+  flex-grow: 1;
+  background: linear-gradient(90deg,var(--cyan) 0 40px, var(--line) 40px);
+}
+.paths li { grid-column: span 4; }
+.paths li > svg {
+  color: var(--cyan);
+  transition: transform .22s var(--ease);
+}
+.paths li:is(:hover, :focus-within) > svg { transform: translateY(-4px); }
+.paths h3 {
+  margin-block: 16px 10px;
+  font-size: clamp(1.25rem, 1.65vw, 1.61rem);
+  letter-spacing: -.035em;
+}
+.paths p {
+  max-width: 42ch;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.paths li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.paths li a { gap: 4px; font-size: .935rem; }
+.paths li a svg { width: 16px; }
 .hero {
   position: relative;
   overflow: clip;
   background:
     radial-gradient(ellipse at 78% 40%, #dcdde20d, transparent 55%),
     linear-gradient(transparent 72%, #ffffff03);
-  border-bottom: 1px solid var(--line);
+  border-block: 1px solid var(--line);
 }
 .feature {
   position: relative;
   display: grid;
   grid-template-columns: 49% 51%;
   align-items: center;
-  padding-block: clamp(150px, 11vw, 208px) clamp(50px, 5vw, 94px);
+  padding-block: clamp(45px, 4vw, 72px);
 }
 .featureCopy, .card {
   overflow-wrap: anywhere;
@@ -19,44 +67,24 @@
 .featureCopy {
   z-index: 1;
 }
-.masthead {
-  display: flex;
-  align-items: center;
-  margin-bottom: clamp(18px, 1.7vw, 29px);
-  gap: 16px;
-}
-.masthead h1 {
-  margin: 0;
-}
-.masthead span {
-  color: var(--muted);
-  font-weight: 520;
-  font-size: .85rem;
-  line-height: 1.2;
-  padding-left: 16px;
-  border-left: 1px solid #ffffff40;
-}
 .featureCopy h2 {
-  font-size: clamp(3.4rem, 5.85vw, 6.9rem);
+  font-size: clamp(3.2rem, 5vw, 4.8rem);
   letter-spacing: -.06em;
   line-height: 1.01;
   max-width: 13.4ch;
   margin-bottom: 23px;
-  animation: rise .72s var(--ease) both;
 }
 .featureCopy h2 span {
   display: block;
   width: fit-content;
 }
-.featureCopy p {
+.featureCopy p:global(.lead) {
   width: 92%;
   max-width: 47ch;
-  animation: rise .72s .08s var(--ease) both;
 }
 .featureCopy > div:last-child {
   gap: 26px;
   margin-top: clamp(22px, 2.1vw, 36px);
-  animation: rise .68s .15s var(--ease) both;
 }
 .time {
   display: inline-flex;
@@ -70,8 +98,7 @@
   width: 108%;
   margin-left: -2%;
   aspect-ratio: 760 / 540;
-  animation: arrive 1s var(--ease) both;
-  transition: scale .65s var(--ease);
+  transition: scale .28s var(--ease);
 }
 .scene:has(img) {
   width: 96%;
@@ -104,8 +131,10 @@
 }
 .topics {
   gap: 4px;
+  flex-wrap: wrap;
 }
 .topics button {
+  min-width: 44px;
   position: relative;
   border-radius: 100px;
   padding-inline: clamp(12px, 1.1vw, 20px);
@@ -158,8 +187,9 @@
 .search button {
   display: grid;
   place-items: center;
-  padding-inline: 8px;
-  height: 40px;
+  width: 44px;
+  flex: none;
+  height: 44px;
   margin-inline: -8px;
 }
 .empty {
@@ -179,10 +209,12 @@
   height: 100%;
   border-radius: 20px 20px 0 0;
   outline-offset: 7px;
-  animation: rise .48s var(--ease) backwards;
+  animation: rise .24s var(--ease) backwards;
 }
-.cards li:nth-child(3n+2) .card { animation-delay: 55ms; }
-.cards li:nth-child(3n+3) .card { animation-delay: 110ms; }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-paused])) .cards li:nth-child(3n+2) .card { animation-delay: 35ms; }
+  :global(html:not([data-paused])) .cards li:nth-child(3n+3) .card { animation-delay: 60ms; }
+}
 .thumbnail {
   aspect-ratio: 1.64;
   position: relative;
@@ -192,7 +224,7 @@
   isolation: isolate;
 }
 .thumbnail > span {
-  transition: scale .65s var(--ease);
+  transition: scale .28s var(--ease);
 }
 .thumbnail::after {
   content: '';
@@ -201,7 +233,7 @@
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px var(--line);
   background: linear-gradient(128deg, transparent 28%, #fffaf426, transparent 72%) 150% 0 / 300% 100% no-repeat;
-  transition: background-position .8s var(--ease), box-shadow .32s;
+  transition: background-position .3s var(--ease), box-shadow .25s;
 }
 .meta {
   display: flex;
@@ -253,10 +285,7 @@
 }
 .card:focus-visible .name { color: var(--accent-soft); }
 @keyframes rise {
-  from { opacity: .3; transform: translateY(18px); }
-}
-@keyframes arrive {
-  from { opacity: .3; transform: translate(4%,3%) scale(.91) rotate(3deg); }
+  from { opacity: .75; transform: translateY(10px); }
 }
 @media (max-width: 1110px) {
   .toolbar {
@@ -273,9 +302,15 @@
   .featureCopy h2 { font-size: 5.95vw; }
   .scene { width: 114%; margin-left: -6%; }
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
+  .intro { padding-block: 116px 40px; row-gap: 22px; }
+  .intro h1 { font-size: clamp(2.4rem, 9.7vw, 3.8rem); }
+  .paths ul { row-gap: 24px; }
+  .paths li + li { border-top: 1px solid var(--line); padding-top: 24px; }
+  .paths p { max-width: 56ch; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
   .feature {
-    padding-block: 116px 22px;
+    padding-block: 42px 22px;
     grid-template-columns: minmax(0,1fr);
   }
   .featureCopy h2 {
@@ -283,11 +318,9 @@
     max-width: 16ch;
     margin-bottom: 16px;
   }
-  .featureCopy p { width: 100%; }
+  .featureCopy p:global(.lead) { width: 100%; }
   .scene { width: 98%; max-width: 450px; margin: 12px auto 0; }
   .scene:has(img) { width: 100%; margin: 28px auto 8px; }
-  .masthead { gap: 12px; }
-  .masthead span { padding-left: 12px; font-size: .78rem; }
   .featureCopy > div:last-child { gap: 16px; }
   .directory { padding-top: 38px; }
   .toolbar { gap: 18px; }
@@ -300,7 +333,6 @@
   .time { font-size: .84rem; gap: 6px; }
 }
 @media (max-width: 620px) {
-  .cards { grid-template-columns: minmax(0, 1fr); }
   .search { width: 100%; }
   .search input { font-size: 1rem; }
   .topics { justify-content: space-between; }

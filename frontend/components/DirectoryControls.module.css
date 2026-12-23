@@ -1,5 +1,9 @@
 /* Reserve the expanded field's footprint so focus never wraps a filter row.
    Slide the icon and placeholder separately to keep the text at its native scale. */
+.toolbar button {
+  min-height: 44px;
+  min-width: 44px;
+}
 .toolbar .search {
   transition: border-color 0.16s ease-out;
 }

@@ -123,6 +123,9 @@ export default function Core() {
     }
     function update() {
       clearTimeout(startTimer)
+      if (reduced.matches || document.documentElement.hasAttribute('data-paused')) {
+        waveRef.current?.removeAttribute('data-ready')
+      }
       wave?.setRunning(
         visible && !scrolling && !document.hidden && !reduced.matches &&
           !document.documentElement.hasAttribute('data-paused'),

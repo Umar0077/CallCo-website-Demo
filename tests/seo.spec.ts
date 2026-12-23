@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { posts, site } from '../content/defaults'
 import { marketingSchema } from '../shared/marketing'
-import { crawlExclusions, pageDefaults, pageRules, publicPages, resolvePage } from '../shared/page-meta'
+import { crawlExclusions, pageDefaults, pageRules, pageTitle, publicPages, resolvePage } from '../shared/page-meta'
 import { articlePath, robotsSettings, snippet } from '../shared/page-settings'
 import { stubOfficeMap } from './office-map'
 
@@ -98,9 +98,13 @@ test('search and share cards use the public defaults and ignore campaign paramet
   await stubOfficeMap(page)
   for (const { path, title, description } of pageDefaults(site)) {
     const result = await readPage(page, path)
-    expect(result.title).toBe(title + ' | ' + site.name)
+    expect(result.title).toBe(pageTitle(title, site.name))
     expect(result.description).toBe(description)
+    if (path === '/careers') expect(result.schema('JobPosting')).toBeUndefined()
     if (path === '/') {
+      const example = page.locator('#conversation')
+      for (const text of ['I’m at work', 'Yes, that works', 'Follow-up team to call'])
+        await expect(example.getByText(new RegExp(text))).toBeVisible()
       expect(result.schema('WebSite')).toMatchObject({ name: site.name, publisher: result.publisher })
     } else {
       expect(result.schema('BreadcrumbList').itemListElement).toMatchObject([

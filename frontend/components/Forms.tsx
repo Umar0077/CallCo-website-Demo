@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'next/navigation'
 import {
   Controller,
   useForm,
@@ -24,6 +25,13 @@ import { useSite } from './SiteContext'
 import { trackSubmission } from './Analytics'
 import { getCampaignSource } from './campaignSource'
 import styles from './forms.module.css'
+
+const fieldNames: Record<string, string> = {
+  name: 'Full name', email: 'Email address', phone: 'Phone', city: 'City',
+  inquiryType: 'Inquiry type', company: 'Company name', message: 'Message',
+  position: 'Position', experience: 'Experience', arrangement: 'Preferred work arrangement',
+  resume: 'CV', consent: 'Consent',
+}
 
 type FieldProps = {
   input: UseFormRegisterReturn
@@ -98,6 +106,7 @@ type SubmissionProps<T extends FieldValues> = {
   consent: UseFormRegisterReturn
   trap: UseFormRegisterReturn
   selection?: string
+  subject?: string
   children: ReactNode
 }
 
@@ -141,6 +150,7 @@ function Submission<T extends FieldValues>({
   consent,
   trap,
   selection = '',
+  subject,
   children,
 }: SubmissionProps<T>) {
   const site = useSite()
@@ -152,13 +162,14 @@ function Submission<T extends FieldValues>({
   const previous = useRef<{ id: string; values: T } | null>(null)
   const posting = useRef(false)
   const { isSubmitting, errors } = form.formState
+  const invalidFields = Object.keys(errors).filter((name) => Object.hasOwn(fieldNames, name))
+  const retry = !!failure && !invalidFields.length
 
   useEffect(() => {
     if (received) confirmation.current?.focus()
   }, [received])
 
   async function submit(values: T) {
-    setFailure('')
     try {
       const body = new FormData()
       const entries = Object.entries(values)
@@ -201,7 +212,11 @@ function Submission<T extends FieldValues>({
         first ??= field as Path<T>
         form.setError(field as Path<T>, { type: 'server', message })
       }
-      if (first) requestAnimationFrame(() => form.setFocus(first))
+      if (first) {
+        // Let React enable the fieldset again before moving keyboard focus.
+        requestAnimationFrame(() => form.setFocus(first))
+        return
+      }
       setFailure(
         typeof result?.error === 'string'
           ? result.error
@@ -216,7 +231,7 @@ function Submission<T extends FieldValues>({
 
   if (received)
     return (
-      <div className={styles.received} ref={confirmation} tabIndex={-1} role="status">
+      <div className={styles.received} ref={confirmation} tabIndex={-1} role="status" aria-live="polite">
         <div aria-hidden="true">
           <Check size={34} />
         </div>
@@ -250,13 +265,36 @@ function Submission<T extends FieldValues>({
         event.preventDefault()
         if (posting.current) return
         posting.current = true
+        setFailure('')
         void form
-          .handleSubmit(submit, () => setFailure('Please check the highlighted fields.'))(event)
+          .handleSubmit(submit)(event)
           .finally(() => {
             posting.current = false
           })
       }}
     >
+      {subject && (
+        <p className={styles.subject}>
+          Enquiry about <strong>{subject}</strong>
+        </p>
+      )}
+      {!!form.formState.submitCount && invalidFields.length > 0 && (
+        <div className={styles.failure} role="alert">
+          <p>Please check the highlighted fields.</p>
+          <ul>
+            {invalidFields.map(name => (
+              <li key={name}>
+                <button type="button" onClick={() => form.setFocus(name as Path<T>)}>
+                  {fieldNames[name]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <span className="sr-only" role="status">
+        {isSubmitting && (applying ? 'Submitting your application…' : 'Sending your message…')}
+      </span>
       <fieldset disabled={isSubmitting} className={styles.fields}>
         <input {...trap} type="text" aria-label="Leave this blank" autoComplete="off" hidden />
         {children}
@@ -287,7 +325,7 @@ function Submission<T extends FieldValues>({
             </p>
           )}
         </div>
-        {failure && (
+        {retry && (
           <p className={`${styles.wide} ${styles.failure}`} role="alert">
             {failure}
           </p>
@@ -306,8 +344,8 @@ function Submission<T extends FieldValues>({
             </>
           ) : (
             <>
-              <span>{applying ? 'Submit Application' : 'Send Message'}</span>
-              <ArrowUpRight size={19} />
+              <span>{retry && 'Retry · '}{applying ? 'Submit Application' : 'Send Message'}</span>
+              {retry ? <RotateCcw size={18} /> : <ArrowUpRight size={19} />}
             </>
           )}
         </button>
@@ -318,6 +356,15 @@ function Submission<T extends FieldValues>({
 
 export function ContactForm() {
   const site = useSite()
+  const query = useSearchParams()
+  const campaign = site.campaigns.find(
+    (item) => item.title === query.get('campaign') || item.short === query.get('campaign'),
+  )
+  const service = site.services.find((item) => item.title === query.get('service'))
+  const inquiryType = campaign ? 'Campaigns' : service ? 'Business services' : 'General inquiry'
+  const message = campaign
+    ? `I’d like to discuss the ${campaign.title} campaign.`
+    : service ? `I’d like to discuss ${service.title}.` : ''
   const form = useForm<ContactFields>({
     resolver: zodResolver(contactSchema, undefined, { raw: true }),
     mode: 'onChange',
@@ -327,9 +374,9 @@ export function ContactForm() {
       phone: '',
       website: '',
       consent: false,
-      inquiryType: 'General inquiry',
+      inquiryType,
       company: '',
-      message: '',
+      message,
     },
   })
   const {
@@ -338,28 +385,14 @@ export function ContactForm() {
     formState: { errors },
   } = form
   useEffect(() => {
-    const query = new URLSearchParams(window.location.search)
-    const campaign = site.campaigns.find(
-      (item) => item.title === query.get('campaign') || item.short === query.get('campaign'),
-    )
-    const service = site.services.find((item) => item.title === query.get('service'))
-    if (campaign || service)
-      reset(
-        (current) => ({
-          ...current,
-          inquiryType: campaign ? 'Campaigns' : 'Business services',
-          message: campaign
-            ? `I’d like to discuss the ${campaign.title} campaign.`
-            : `I’d like to discuss ${service?.title}.`,
-        }),
-        { keepDirtyValues: true },
-      )
-  }, [reset, site.campaigns, site.services])
+    reset((current) => ({ ...current, inquiryType, message }), { keepDirtyValues: true })
+  }, [reset, inquiryType, message])
 
   return (
     <Submission
       endpoint="/api/contact"
       form={form}
+      subject={campaign?.title ?? service?.title}
       consent={register('consent')}
       trap={register('website')}
     >
@@ -408,6 +441,10 @@ export function ContactForm() {
         maxLength={3000}
         error={errors.message?.message}
       />
+      <p className={`${styles.wide} ${styles.example}`}>
+        <strong>Example brief</strong> “We need help returning around 80 requested calls a week during Eastern
+        business hours. Our in-house team will handle product questions. Can we discuss a callback process?”
+      </p>
     </Submission>
   )
 }

@@ -397,7 +397,7 @@ footer a:hover,
   }
   .bar .action {
     font-size: 13px;
-    min-height: 42px;
+    min-height: 44px;
     padding: 0 14px;
     gap: 9px;
   }
@@ -405,8 +405,8 @@ footer a:hover,
     width: 16px;
   }
   .bar .menu-toggle {
-    height: 42px;
-    width: 42px;
+    height: 44px;
+    width: 44px;
   }
   .footer-grid {
     grid-template-columns: 1fr 1.2fr;

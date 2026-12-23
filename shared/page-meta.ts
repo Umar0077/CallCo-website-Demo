@@ -1,4 +1,5 @@
 import type { Site } from './content'
+import { brandName } from './public-site'
 import { coverPhoto, type Post } from './blog'
 import type { Marketing, PagePath } from './marketing'
 import { validCanonical } from './page-settings'
@@ -6,51 +7,52 @@ import { validCanonical } from './page-settings'
 export type SeoPath = PagePath | `/blog/${string}`
 export type SeoArticle = Pick<Post, 'slug' | 'title' | 'summary' | 'cover' | 'updatedAt'> & { published?: boolean }
 
-// The admin preview and public routes share these defaults. Titles omit the site name.
+// The admin preview and public routes share these defaults. Explicit editorial titles keep the site’s title template.
 export function pageDefaults(site: Site) {
-  const { name, partner, city, country, founded } = site
+  const { name, partner, city } = site
+  const brand = brandName(site)
   return [
     {
       path: '/',
       label: 'Home',
-      title: `Call center & BPO services in ${city}, ${country}`,
-      description: `${name} helps businesses answer customer questions, make outbound calls and coordinate follow-up from our call center in ${city}, ${country}.`,
+      title: `Call Center in ${city} for U.S. Campaigns – ${name}`,
+      description: `Meet the ${city} team supporting U.S. customer calls, outbound outreach and follow-ups. Discuss a campaign or explore careers at ${brand}.`,
     },
     {
       path: '/about',
       label: 'About',
-      title: `About our ${city} call center`,
-      description: `Founded in ${founded} and powered by ${partner}, ${name} is based in ${city}. Learn about our campaigns and the skills we look for in new agents.`,
+      title: `About ${name} – Our Team in ${city}`,
+      description: `Get to know ${name}, powered by ${partner}. See how our ${city} team approaches customer conversations and life between calls.`,
     },
     {
       path: '/services',
       label: 'Services',
-      title: 'Customer support & outbound calling services',
-      description: `Plan customer support, outbound calls and business process outsourcing with ${name} in ${city}. Tell us what your customers need before and after a call.`,
+      title: `Customer Support and Outbound Calling – ${name}`,
+      description: `Explore customer engagement, outbound calling and back-office support. See example handovers and learn what to include in your campaign brief.`,
     },
     {
       path: '/campaigns',
       label: 'Campaigns',
-      title: 'Healthcare & insurance call center campaigns',
-      description: `Explore ${name}’s experience with ACA, Medicare and final expense calls, Amazon virtual assistance and recruitment support. Ask about availability.`,
+      title: `Healthcare and Insurance Campaigns – ${name}`,
+      description: `See how ${brand} can support ACA, Medicare, final expense and hospital indemnity enquiries, plus recruitment and virtual assistance.`,
     },
     {
       path: '/careers',
       label: 'Careers',
-      title: `Call center careers in ${city}`,
-      description: `Check for open call center jobs in ${city} or send your résumé to ${name} for future roles in customer service, sales and outreach.`,
+      title: `Call Center Careers in ${city} – ${name}`,
+      description: `Compare calling, sales, HR and virtual assistant roles at ${brand}. Check current availability and register your interest in future positions.`,
     },
     {
       path: '/blog',
       label: 'Blog',
-      title: 'Call center guides for agents and teams',
-      description: `Read practical guides from ${name} on handling customer calls, planning outreach campaigns and preparing for your first customer service interview.`,
+      title: `Call Center Guides for Agents and Managers – ${name}`,
+      description: `Practise a mock call, plan a callback campaign or improve a handover with practical guides for agents, applicants and managers.`,
     },
     {
       path: '/contact',
       label: 'Contact',
-      title: `Contact our ${city} office`,
-      description: `Call, email or message ${name} on WhatsApp to discuss a campaign. Find our office in ${city}, ${country}, or send a service inquiry online.`,
+      title: `Contact ${name} – Rehmanabad, ${city}`,
+      description: `Send a campaign brief, contact recruitment on WhatsApp or find our office near Rehmanabad Metro Station on Murree Road in ${city}.`,
     },
     {
       path: '/privacy',
@@ -68,7 +70,7 @@ export function pageDefaults(site: Site) {
 }
 
 export function pageTitle(title: string, name: string) {
-  return title === name || title.endsWith(' | ' + name) ? title : `${title} | ${name}`
+  return title.toLowerCase().includes(name.toLowerCase()) ? title : `${title} | ${name}`
 }
 
 export function articleDefaults(post: SeoArticle) {

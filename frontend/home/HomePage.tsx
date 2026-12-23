@@ -1,8 +1,8 @@
 import type { Site } from '@/shared/content'
 import { Action, WaveIcon } from '@/frontend/components/ui'
 import Core from '@/frontend/components/Core'
-import { Intro } from '@/frontend/components/Motion'
-import { AboutPreview, ServicesPreview, CampaignsPreview } from '@/frontend/components/Offerings'
+import { Callback } from './Callback'
+import { ServicesPreview, CampaignsPreview } from '@/frontend/components/Offerings'
 import { HomeStory } from '@/frontend/components/HomeStory'
 import { Signal } from '@/frontend/components/Signal'
 import { ArrowDown } from 'lucide-react'
@@ -11,7 +11,6 @@ import './hero.css'
 export default function HomePage({ site }: { site: Site }) {
   return (
     <>
-      <Intro />
       <section className="hero">
         <Signal />
         <Core />
@@ -32,9 +31,9 @@ export default function HomePage({ site }: { site: Site }) {
             </h1>
             <p className="lead">{site.home.description}</p>
             <div className="actions">
-              <Action href="/services">Explore Our Services</Action>
+              <Action href="/contact">Discuss a campaign</Action>
               <Action href="/careers" secondary>
-                Build Your Career
+                Explore careers
               </Action>
             </div>
           </div>
@@ -45,15 +44,17 @@ export default function HomePage({ site }: { site: Site }) {
               </span>
               <span className="scroll-caption">Scroll to explore</span>
             </a>
-            <div className="place micro">
-              <i />
-              {site.city}, {site.country}
-            </div>
+            <WaveIcon />
           </div>
         </div>
       </section>
-      <AboutPreview site={site} />
+      <ul className="wrap home-facts" id="about" aria-label="Company facts">
+        <li>{site.city}, {site.country}</li>
+        <li>Established in {site.founded}</li>
+        <li>International calling and business support</li>
+      </ul>
       <ServicesPreview services={site.services} />
+      <Callback />
       <CampaignsPreview site={site} />
       <HomeStory site={site} />
     </>

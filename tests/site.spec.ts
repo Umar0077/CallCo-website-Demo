@@ -49,7 +49,8 @@ test('site routes, responsive layouts, metadata, contact links and visual fallba
       ]),
     )
     if (path === '/contact') {
-      for (const phone of data.phones) expect(links).toContain('tel:' + phone.replaceAll(' ', ''))
+      expect(links).toContain('tel:+923392014408')
+      for (const phone of data.phones.slice(1)) expect(links).not.toContain('tel:' + phone.replaceAll(' ', ''))
       const map = page.locator('iframe[title^="Google map"]')
       await expect(page.getByRole('button', { name: 'Load Google Maps' })).toHaveCount(0)
       await expect(map).toHaveAttribute(
@@ -69,7 +70,7 @@ test('site routes, responsive layouts, metadata, contact links and visual fallba
       await expect(page.locator('.core canvas')).toHaveCount(0)
       await expect(page.locator('.core img')).toBeVisible()
     }
-    for (const width of [1440, 1024, 768, 390, 320]) {
+    for (const width of [1440, 1024, 768, 390, 360, 320]) {
       await page.setViewportSize({ width, height: 844 })
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth), {
@@ -104,7 +105,7 @@ test('mobile navigation, campaign filters, search and inquiry context', async ({
   await expect(page.locator('.campaign-list li')).toHaveCount(2)
   const search = page.getByRole('searchbox')
   await search.fill('none')
-  await page.getByText('Clear filters and search').click()
+  await page.getByText('Clear filters').click()
   await expect(page.locator('.campaign-list li')).toHaveCount(6)
   await search.fill('medicare')
   await page.locator('.campaign-list a').click()
@@ -131,20 +132,41 @@ test('career preferences persist, can be cleared and prefill the application', a
   await page.locator('summary').first().click()
   await expect(page.locator('details[open]')).toHaveCount(1)
 })
-test('gallery, keyboard and previous focus', async ({ page }) => {
+test('callback steps work with a keyboard and the team links lead to the original reels', async ({ page }) => {
   await page.goto('/')
-  const btn = page.locator('.photos button').first()
-  await btn.focus()
-  await btn.press('Enter')
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await page.keyboard.press('ArrowRight')
-  await expect(page.locator('.gallery-nav')).toContainText('2 / 3')
-  await page.getByLabel('Previous image').click()
-  await expect(page.locator('.gallery-nav')).toContainText('1 / 3')
-  await page.keyboard.press('Escape')
-  await expect(btn).toBeFocused()
+  const controls = page.getByRole('group', { name: 'Conversation steps' })
+  const transcript = page.locator('#conversation')
+  await expect(transcript).toContainText('I’m at work')
+  const next = page.getByRole('button', { name: 'Next step' })
+  await next.press('Enter')
+  await expect(controls.getByRole('button').nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await expect(transcript.getByText(/Yes, that works/)).toBeVisible()
+  await next.press('Space')
+  await expect(transcript.getByText(/Follow-up team to call/)).toBeVisible()
+  await page.getByRole('button', { name: 'Start again' }).click()
+  await expect(transcript.getByText(/I’m at work/)).toBeVisible()
+  await page.getByRole('link', { name: 'Life at CallCo', exact: true }).click()
+  const life = page.locator('#life-at-callco')
+  await expect(life).toBeInViewport()
+  const links = life.locator('a[target="_blank"]')
+  await expect(links).toHaveCount(3)
+  expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual([
+    'https://www.instagram.com/callcobpo/reel/DhLhUPOt3US/',
+    'https://www.instagram.com/callcobpo/reel/Dg-7dsnianI/',
+    'https://www.facebook.com/reel/2293602557868473/',
+  ])
+  await expect(life.locator('iframe,video')).toHaveCount(0)
 })
-test('intro, adaptive renderer, motion switch and scroll cue', async ({ page }) => {
+
+test('unrecognised enquiry subjects cannot become submitted content', async ({ page }) => {
+  await stubOfficeMap(page)
+  await page.goto('/contact?service=Unknown&campaign=Unknown')
+  await expect(page.locator('[name=inquiryType]')).toHaveValue('General inquiry')
+  await expect(page.locator('[name=message]')).toHaveValue('')
+  await expect(page.getByText('Example brief')).toBeVisible()
+})
+
+test('adaptive renderer, motion switch and scroll cue', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('.intro')).toBeHidden()
@@ -179,7 +201,7 @@ test('intro, adaptive renderer, motion switch and scroll cue', async ({ page }) 
   await expect(page.locator('#about')).toBeInViewport()
 })
 
-test('touch layout with WebGL unavailable, swipe controls and service deep link', async ({ page }) => {
+test('touch layout with WebGL unavailable, callback steps and service deep link', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.addInitScript(() => {
@@ -194,22 +216,8 @@ test('touch layout with WebGL unavailable, swipe controls and service deep link'
   await page.goto('/')
   await page.locator('.hero').dispatchEvent('pointerdown', { pointerType: 'touch' })
   await expect(page.locator('.core img')).toBeVisible()
-  const gallery = page.locator('.photos button').first()
-  await gallery.click()
-  const dialog = page.locator('.culture dialog')
-  await dialog.evaluate((el) => {
-    for (const [type, x] of [
-      ['touchstart', 300],
-      ['touchend', 110],
-    ] as const) {
-      const touches = [{ clientX: x }]
-      el.dispatchEvent(
-        Object.assign(new Event(type, { bubbles: true }), { touches, changedTouches: touches }),
-      )
-    }
-  })
-  await expect(page.locator('.gallery-nav')).toContainText('2 / 3')
-  await page.getByRole('button', { name: 'Close gallery' }).click()
+  await page.getByRole('button', { name: /Internal note/ }).click()
+  await expect(page.locator('#conversation').getByText(/Follow-up team to call/)).toBeVisible()
   await page.locator('.service-tiles a').nth(1).click()
   await expect(page).toHaveURL(/services#service-1$/)
   await expect(page.locator('#service-1')).toBeInViewport()

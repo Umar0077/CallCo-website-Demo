@@ -110,7 +110,7 @@ export const sections = [
         paragraph('description', 'Hero introduction', 350),
         field('about', 'About heading'),
         paragraph('intro', 'Company introduction', 500),
-        field('careers', 'Careers heading'),
+        field('careers', 'Life at CallCo teaser heading'),
         field('closing', 'Closing heading'),
       ]),
   },

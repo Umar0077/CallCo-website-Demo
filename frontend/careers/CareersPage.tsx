@@ -1,7 +1,7 @@
 import type { Site } from '@/shared/content'
 import Image from 'next/image'
 import { brandName } from '@/shared/public-site'
-import { Action, Label } from '@/frontend/components/ui'
+import { Action, Label, TextLink } from '@/frontend/components/ui'
 import { Plus } from 'lucide-react'
 import './careers.css'
 import './directory.css'
@@ -14,23 +14,17 @@ export default function CareersPage({ site }: { site: Site }) {
       <section className="career-stage">
         <div className="career-hero wrap grid12">
           <div>
-            <Label>Careers at {brandName(site)}</Label>
+            <Label>Careers in {site.city} and beyond</Label>
             <h1>
-              <span>Build Skills.</span> <span>Create Opportunities.</span>{' '}
-              <span className="ink">Grow With {brandName(site)}.</span>
+              Which part of the conversation <span className="ink">suits you?</span>
             </h1>
             <p className="lead">
-              {jobs.length
-                ? 'Compare shifts, locations and experience requirements, then apply for the role that fits you.'
-                : `Interested in a call center job in ${site.city}? Send your résumé for future roles, even if you’re new to customer service.`}
+              You might enjoy starting a call, solving a customer’s problem or keeping a busy interview
+              schedule organised. Explore what each role involves and tell us where your experience fits.
             </p>
             <div className="actions">
-              <Action href={jobs.length ? '#directory' : '#apply'}>
-                {jobs.length ? 'View open roles' : 'Register Your Interest'}
-              </Action>
-              <Action href="#faq" secondary>
-                Read FAQs
-              </Action>
+              <Action href="#roles">Explore roles</Action>
+              <Action href="#apply" secondary>Register interest</Action>
             </div>
           </div>
           <figure>
@@ -44,7 +38,7 @@ export default function CareersPage({ site }: { site: Site }) {
                 src={site.gallery[0].src}
                 unoptimized={site.gallery[0].src.startsWith('/media/')}
                 fill
-                sizes="(max-width:760px) 135vw, (min-width:1920px) 1344px, 75vw"
+                sizes="(max-width:767px) 100vw, (min-width:1440px) 660px, 48vw"
                 alt={site.gallery[0].alt}
                 preload
               />
@@ -57,11 +51,15 @@ export default function CareersPage({ site }: { site: Site }) {
           </figure>
         </div>
       </section>
-      <Directory jobs={jobs} />
+      <Directory initialJobs={jobs} />
       <section className="wrap section career-faq grid12" id="faq">
         <div data-reveal>
           <Label>Applying to {brandName(site)}</Label>
-          <h2>Common questions.</h2>
+          <h2>Questions before you apply</h2>
+          <div className="career-reading">
+            <TextLink href="/blog/first-mock-call">Try a first mock call</TextLink>
+            <TextLink href="/blog/customer-service-interview">Prepare an interview example</TextLink>
+          </div>
         </div>
         <div>
           {site.faq.map(([q, a]) => (

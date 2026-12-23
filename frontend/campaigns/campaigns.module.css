@@ -1,0 +1,19 @@
+.intro > div h1 {
+  font-size: clamp(2.5rem, 4.9vw, 4.8rem);
+  max-width: 17ch;
+}
+.intro > div h1 span {
+  display: inline;
+}
+.intro > div h1 + p {
+  max-width: 51ch;
+}
+.close > div h2 {
+  font-size: clamp(2.1rem, 3.5vw, 3.35rem);
+  max-width: 23ch;
+}
+@media (max-width: 767px) {
+  .intro > div > svg {
+    max-height: 150px;
+  }
+}

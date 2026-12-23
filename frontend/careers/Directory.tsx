@@ -2,14 +2,15 @@
 
 import { memo, useEffect, useMemo, useState, useRef } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { Heart, Search, ArrowDownRight } from 'lucide-react'
-import type { Job } from '@/shared/content'
+import { Heart, Search, ArrowDownRight, ChevronDown } from 'lucide-react'
+import { activeJobs, type Job } from '@/shared/content'
 import { brandName } from '@/shared/public-site'
 import { applicationPositions } from '@/shared/forms'
 import { useSite } from '@/frontend/components/SiteContext'
 import { Label } from '@/frontend/components/ui'
 import { ApplicationForm } from '@/frontend/components/Forms'
 import controls from '@/frontend/components/DirectoryControls.module.css'
+import { guides } from './roles'
 
 const key = 'callco-saved'
 const waveform = [
@@ -18,8 +19,13 @@ const waveform = [
 // A search keystroke should not rerender the upload controller and application fields.
 const RoleApplication = memo(ApplicationForm)
 
-export function Directory({ jobs }: { jobs: Job[] }) {
+const noOpenings = 'We have no confirmed openings right now. You can still register your interest so our recruitment team can consider you for future opportunities.'
+
+export function Directory({ initialJobs }: { initialJobs: Job[] }) {
   const site = useSite()
+  const [jobs, setJobs] = useState(initialJobs)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(initialJobs.length ? 'ready' : 'loading')
+  const [attempt, retry] = useState(0)
   const [position, choose] = useState('General interest')
   const [selectionId, select] = useState(0)
   const [category, filter] = useState('All')
@@ -30,20 +36,22 @@ export function Directory({ jobs }: { jobs: Job[] }) {
   const reduce = useReducedMotion()
   const timer = useRef<number>(undefined)
   const input = useRef<HTMLInputElement>(null)
+  const vacancyStatus = useRef<HTMLDivElement>(null)
   const positions = useMemo(() => applicationPositions(jobs, site.interests), [jobs, site.interests])
   const categories = [
     'All',
-    ...new Set(jobs.length ? jobs.map((j) => j.category) : ['Calling', 'Business support']),
+    ...new Set(['Calling', 'Business support', ...jobs.map((j) => j.category)]),
     'Saved',
   ]
   const entries = useMemo(() => {
-    const roles: { id: string; name: string; group: string; job?: Job }[] = jobs.length
-      ? jobs.map((job) => ({ id: job.id, name: job.title, job, group: job.category }))
-      : site.interests.map((name) => ({
-          id: name,
-          name,
-          group: /human resources|virtual assistant/i.test(name) ? 'Business support' : 'Calling',
-        }))
+    const roles: { id: string; name: string; group: string; job?: Job }[] = [
+      ...jobs.map((job) => ({ id: job.id, name: job.title, job, group: job.category })),
+      ...site.interests.map((name) => ({
+        id: name,
+        name,
+        group: /human resources|virtual assistant/i.test(name) ? 'Business support' : 'Calling',
+      })),
+    ]
     return roles.map(({ name, group, job, id }) => ({
       id,
       name,
@@ -52,6 +60,37 @@ export function Directory({ jobs }: { jobs: Job[] }) {
       searchable: [name, group, job?.location, job?.arrangement, job?.shift].join(' ').toLowerCase(),
     }))
   }, [jobs, site.interests])
+  // Refresh the server-rendered publication in case a prefetched page is stale.
+  // A failed request never means that there are zero openings.
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 12000)
+    let active = true
+    setStatus('loading')
+    async function refresh() {
+      try {
+        const response = await fetch('/api/jobs', { cache: 'no-store', signal: controller.signal })
+        if (!response.ok) throw new Error()
+        const data = await response.json()
+        if (!Array.isArray(data?.jobs)) throw new Error()
+        if (!active) return
+        setJobs(activeJobs({ ...site, jobs: data.jobs }))
+        setStatus('ready')
+      } catch {
+        if (!active) return
+        setJobs([])
+        setStatus('failed')
+      } finally {
+        clearTimeout(timer)
+      }
+    }
+    void refresh()
+    return () => {
+      active = false
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [attempt, site])
   useEffect(() => {
     const syncMotion = () => setPause(document.documentElement.hasAttribute('data-paused'))
     syncMotion()
@@ -82,6 +121,10 @@ export function Directory({ jobs }: { jobs: Job[] }) {
       hold(false)
     }, 950)
   }
+  function register(name: string) {
+    choose(name)
+    select((i) => i + 1)
+  }
   const query = term.trim().toLowerCase()
   const matching = entries.filter(
     (e) =>
@@ -90,18 +133,41 @@ export function Directory({ jobs }: { jobs: Job[] }) {
   )
   return (
     <>
-      <section id="directory" className="role-directory section">
-        <div className="wrap">
+      <section id="roles" className="role-directory section">
+        <div className="wrap" id="directory">
           <div className="role-intro" data-reveal>
             <div>
               <Label>Career directory</Label>
-              <h2>{jobs.length ? 'Open positions.' : 'Areas of interest.'}</h2>
-              {!jobs.length && (
-                <p className="lead mt-5">
-                  There are no confirmed openings right now. Choose an area below to register for future
-                  opportunities.
-                </p>
-              )}
+              <h2>Explore roles</h2>
+              <div className="role-status" role="status" aria-atomic="true" tabIndex={-1} ref={vacancyStatus}>
+                {status === 'loading' && (
+                  <p className="role-loading"><progress aria-label="Checking vacancies" /> Checking current openings…</p>
+                )}
+                {status === 'failed' && (
+                  <>
+                    <p>We couldn’t load current openings. Try again or register your interest.</p>
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => {
+                        vacancyStatus.current?.focus({ preventScroll: true })
+                        retry((value) => value + 1)
+                      }}
+                    >
+                      Retry
+                    </button>
+                  </>
+                )}
+                {status === 'ready' && (
+                  <p>{jobs.length
+                    ? `${jobs.length} confirmed ${jobs.length === 1 ? 'opening' : 'openings'}. You can also register your interest in future roles.`
+                    : noOpenings}</p>
+                )}
+              </div>
+              {!initialJobs.length && <noscript><p>{noOpenings}</p></noscript>}
+              <a className="text-link" href="#apply" onClick={() => register('General interest')}>
+                Send a general application <ArrowDownRight size={17} />
+              </a>
             </div>
             <div className="role-wave" aria-hidden="true">
               {waveform.map((height, i) => (
@@ -153,11 +219,24 @@ export function Directory({ jobs }: { jobs: Job[] }) {
           </p>
           {matching.map(({ id, name, job, group }) => {
             const marked = saved.includes(id)
+            const guide = !job && guides.get(name)
             return (
               <article key={id} className={`role ${controls.result}`} data-reveal data-saved={marked}>
                 <div>
-                  <span className="micro">{group}</span>
+                  <span className="micro">{job ? 'Current opening · ' : ''}{group}</span>
                   <h3>{name}</h3>
+                  {guide && (
+                    <>
+                      <p>{guide.summary}</p>
+                      <details>
+                        <summary>
+                          In your application <span className="sr-only">for {name}</span>
+                          <ChevronDown size={17} />
+                        </summary>
+                        <p>{guide.tip}</p>
+                      </details>
+                    </>
+                  )}
                   {job && (
                     <dl>
                       {Object.entries({
@@ -183,7 +262,7 @@ export function Directory({ jobs }: { jobs: Job[] }) {
                   <button
                     type="button"
                     className="icon-button like"
-                    aria-label={'Save ' + name}
+                    aria-label={(job ? 'Save opening for ' : 'Save ') + name}
                     aria-pressed={marked}
                     onClick={() => update(marked ? saved.filter((s) => s !== id) : [...saved, id])}
                   >
@@ -193,13 +272,10 @@ export function Directory({ jobs }: { jobs: Job[] }) {
                   <a
                     className="text-link"
                     href="#apply"
-                    aria-label={(job ? 'Apply for ' : 'Register interest in ') + name}
-                    onClick={() => {
-                      choose(name)
-                      select((i) => i + 1)
-                    }}
+                    aria-label={(job ? 'Apply now for ' : 'Register interest in ') + name}
+                    onClick={() => register(name)}
                   >
-                    {job ? 'Apply' : 'Register interest'} <ArrowDownRight size={18} />
+                    {job ? 'Apply now' : 'Register interest'} <ArrowDownRight size={18} />
                   </a>
                 </div>
               </article>
@@ -245,15 +321,41 @@ export function Directory({ jobs }: { jobs: Job[] }) {
           )}
         </div>
       </section>
-      <section className="application wrap grid12 section" id="apply">
+      <section className="wrap section grid12 career-arrangements" data-reveal>
+        <h2>Working on site, remotely or at night</h2>
+        <p className="lead">
+          CallCo has recruited for both office-based and remote roles. Some U.S. campaigns involve
+          evening or night shifts in Pakistan. The work arrangement and schedule depend on the opening.
+          Include the hours you can work in Pakistan time and whether you can commute to Rehmanabad.
+        </p>
+      </section>
+      <section className="career-guide">
+        <div className="wrap section">
+          <h2 data-reveal>A useful application in three steps</h2>
+          <ol className="grid12">
+            <li data-reveal>
+              <h3>Choose an area</h3>
+              <p>Pick a role or send a general application if you’re still deciding.</p>
+            </li>
+            <li data-reveal>
+              <h3>Give one example</h3>
+              <p>A customer conversation, a college project or a task in a family business can show how you listen and follow through.</p>
+            </li>
+            <li data-reveal>
+              <h3>Check your details</h3>
+              <p>Enter your phone number, city and availability. Attach a PDF CV up to 3 MB with no password. Leave out identity numbers and private medical or financial details.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section className="application wrap grid12 section" id="apply" tabIndex={-1}>
         <div data-reveal>
-          <Label>{jobs.length ? 'Apply to ' + brandName(site) : 'Register your interest'}</Label>
+          <Label>Apply to {brandName(site)}</Label>
           <h2>
             Tell us about <span className="ink">yourself.</span>
           </h2>
           <p className="lead mt-6">
-            Choose a role or send a general application. Share a little about your experience and the kind
-            of work you’re looking for.
+            Choose a role or send a general application. Use the message to share your availability in Pakistan time.
           </p>
         </div>
         <div data-reveal>

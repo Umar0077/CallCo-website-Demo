@@ -1,143 +1,193 @@
-.rows .row[data-symbol='heart'] {
-  --topic: #ffb288;
+.rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 4vw, 68px);
 }
-.rows .row[data-symbol='shield'] {
-  --topic: #e4e1dc;
-}
+.rows .row[data-symbol='heart'],
 .rows .row[data-symbol='activity'] {
-  --topic: #ffd087;
+  --topic: var(--cyan, #28ddfc);
 }
+.rows .row[data-symbol='shield'],
 .rows .row[data-symbol='hospital'] {
-  --topic: #d6d6de;
-}
-.rows .row[data-symbol='store'] {
-  --topic: var(--accent-light);
-}
-.rows .row[data-symbol='users'] {
   --topic: var(--accent-soft);
 }
-.rows .link {
+.rows .row[data-symbol='users'] {
+  --topic: #e4e1dc;
+}
+.row .icon {
+  width: clamp(46px, 4.3vw, 60px);
+  flex: none;
+}
+.rows .row .link {
+  grid-template-columns: auto 1fr auto;
+  gap: clamp(14px, 1.5vw, 22px);
+  padding-block: 22px;
   isolation: isolate;
-  --lit: 0;
-  --shift: 0px;
 }
-.rows .link:is(:hover, :focus-visible, :active) {
-  --lit: 1;
+.preview .row h3 {
+  margin: 0;
+  font-size: clamp(1.16rem, 1.6vw, 1.45rem);
 }
-.link:focus-visible {
-  outline-color: var(--topic);
-}
-
-/* The hit area and all four columns stay put while the tint and rule unfold. */
-.rows .row > .link::before {
+.rows .row .link::before {
   z-index: -1;
-  background: linear-gradient(
-    105deg,
-    color-mix(in srgb, var(--topic) 11%, transparent),
-    color-mix(in srgb, var(--topic) 3%, transparent) 48%,
-    color-mix(in srgb, var(--topic) 7%, transparent)
-  );
-  opacity: var(--lit);
-  transform-origin: left;
-  transition:
-    opacity 0.24s ease-out,
-    transform 0.46s var(--ease);
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--topic) 9%, transparent));
+  opacity: 0;
+  transition: opacity .23s var(--ease);
 }
-.link::after {
-  content: '';
+.rows .row .link:is(:hover, :focus-visible, :active)::before {
+  opacity: 1;
+}
+.link > svg {
+  color: var(--muted);
+  margin-right: 6px;
+  transition: transform .24s var(--ease), color .2s;
+}
+.link:is(:hover, :focus-visible, :active) > svg {
+  color: var(--topic);
+}
+.notice {
+  color: var(--muted);
+  padding-left: 16px;
+  border-left: 2px solid var(--line);
+  text-wrap: pretty;
+}
+.catalogue .toolbar {
+  margin-bottom: 12px;
+}
+.count {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 22px;
+  color: var(--muted);
+  font-size: .95rem;
+  margin-bottom: 10px;
+}
+.count button {
+  min-height: 44px;
+  font-weight: 550;
+  color: var(--accent-light);
+  transition: color .18s;
+}
+.count button:hover {
+  color: var(--text);
+}
+.directory {
+  border-bottom: 0;
+  align-items: start;
+}
+.card {
+  position: relative;
+  padding-block: clamp(24px, 2.5vw, 38px);
+  scroll-margin-top: 12px;
+}
+.card::before {
   position: absolute;
-  inset: auto 0 0;
+  content: '';
+  inset: -1px 0 auto;
   height: 1px;
-  pointer-events: none;
   background: linear-gradient(90deg, var(--topic), transparent);
-  opacity: calc(var(--lit) * 0.75);
   transform-origin: left;
-  transition:
-    transform 0.52s var(--ease),
-    opacity 0.24s ease-out;
+  transform: scaleX(.12);
+  transition: transform .28s var(--ease);
 }
-.rows .row .link .icon {
-  position: relative;
-  transform: translateX(var(--shift));
-  transition: transform 0.35s var(--ease);
+.card:is(:hover, :focus-within, :target)::before {
+  transform: scaleX(1);
 }
-.icon::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border: 1px solid currentColor;
-  border-radius: inherit;
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  opacity: calc(var(--lit) * 0.78);
-  transition:
-    opacity 0.24s ease-out,
-    transform 0.44s var(--ease);
+.card:focus-visible {
+  outline: 2px solid var(--topic);
+  outline-offset: 8px;
+  border-radius: 10px;
 }
-.icon svg {
-  transition: transform 0.4s cubic-bezier(0.18, 0.82, 0.3, 1.45);
+.card header {
+  display: flex;
+  gap: clamp(14px, 1.5vw, 20px);
+  align-items: center;
 }
-.subject {
-  transform: translateX(var(--shift));
-  transition: transform 0.38s var(--ease);
+.card header h3 {
+  font-size: clamp(1.38rem, 2.12vw, 1.95rem);
 }
-.action {
-  transform: translateX(calc(-1 * var(--shift)));
-  transition:
-    transform 0.35s var(--ease),
-    color 0.2s;
+.description {
+  color: #cbcad0;
+  font-size: clamp(1rem, 1.22vw, 1.14rem);
+  max-width: 62ch;
+  margin-block: 16px 10px;
 }
-.arrows {
-  position: relative;
-  width: 21px;
-  height: 21px;
-  overflow: hidden;
+.details summary {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  font-weight: 550;
+  list-style: none;
+  transition: color .2s;
 }
-.rows .row .link .arrows svg {
-  position: absolute;
-  inset: 0;
-  transform: none;
-  transition: transform 0.38s var(--ease);
+.details summary::-webkit-details-marker {
+  display: none;
 }
-.rows .row .link .arrows svg + svg {
-  transform: translate(-110%, 110%);
+.details summary svg {
+  color: var(--topic);
+  transition: transform .23s var(--ease);
 }
-
+.details summary:is(:hover, :focus-visible) {
+  color: var(--topic);
+}
+.details[open] summary svg {
+  transform: rotate(180deg);
+}
+.details:not([open]) .hide,
+.details[open] .view {
+  display: none;
+}
+.example {
+  background: var(--deep);
+  border-left: 2px solid var(--topic);
+  padding: 18px 22px;
+  border-radius: 0 12px 12px 0;
+  margin-block: 6px 14px;
+  max-width: 65ch;
+}
+.example p + p {
+  margin-top: 14px;
+  color: var(--muted);
+}
+.example strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--topic);
+  font-weight: 550;
+}
+.enquire {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.enquire svg {
+  flex: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-paused]) .rows .link::before {
-    transform: scaleX(calc(0.72 + var(--lit) * 0.28));
+  html:not([data-paused]) .link:is(:hover, :focus-visible, :active) > svg {
+    transform: translate(4px, -4px);
   }
-  html:not([data-paused]) .link::after {
-    transform: scaleX(var(--lit));
+  html:not([data-paused]) .link:is(:hover, :focus-visible, :active) .icon,
+  html:not([data-paused]) .card:is(:hover, :focus-within) .icon {
+    transform: scale(1.06) rotate(-5deg);
   }
-  html:not([data-paused]) .link .icon::before {
-    transform: scale(calc(0.8 + var(--lit) * 0.2));
-  }
-  html:not([data-paused]) .link .icon svg {
-    transform: scale(calc(1 + var(--lit) * 0.17));
-  }
-  html:not([data-paused]) .rows .link .arrows svg {
-    transform: translate(calc(var(--lit) * 110%), calc(var(--lit) * -110%));
-  }
-  html:not([data-paused]) .rows .link .arrows svg + svg {
-    transform: translate(calc((var(--lit) - 1) * 110%), calc((1 - var(--lit)) * 110%));
-  }
-  /* Stagger the existing directory entrance only when rows are newly mounted. */
-  html:not([data-paused]) .directory .row {
-    animation-duration: 0.3s;
-    animation-fill-mode: backwards;
-  }
-  html:not([data-paused]) .directory .row:nth-child(2) {
-    animation-delay: 35ms;
-  }
-  html:not([data-paused]) .directory .row:nth-child(3) {
-    animation-delay: 70ms;
-  }
-  html:not([data-paused]) .directory .row:nth-child(n + 4) {
-    animation-delay: 105ms;
+  html:not([data-paused]) .details[open] .example {
+    animation: example-in .24s var(--ease);
   }
 }
-@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
-  html:not([data-paused]) .link:is(:hover, :focus-visible, :active) {
-    --shift: clamp(6px, 0.85vw, 14px);
+@keyframes example-in {
+  from {
+    opacity: .62;
+    transform: translateY(8px);
+  }
+}
+@media (max-width: 767px) {
+  .rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rows .row .link {
+    padding-block: 17px;
   }
 }

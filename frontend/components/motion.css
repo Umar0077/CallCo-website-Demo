@@ -34,88 +34,6 @@
 .motion-toggle svg {
   color: var(--accent);
 }
-.intro {
-  display: none;
-}
-[data-intro] .intro {
-  display: flex;
-  position: fixed;
-  inset: 0;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  background: radial-gradient(ellipse at center, #282421, var(--bg) 65%);
-  z-index: 110;
-  animation: fade-out 0.46s 1.3s forwards;
-  overflow: hidden;
-}
-.intro-logo {
-  position: relative;
-  animation: intro-focus 1.55s both;
-  width: min(64vw, 312px);
-}
-@keyframes intro-focus {
-  0% { opacity: 0; transform: perspective(700px) rotateY(-40deg) scale(.7); }
-  42% { opacity: 1; transform: perspective(700px) rotateY(4deg) scale(1.015); }
-  80% { transform: perspective(700px) rotateY(0) scale(1); }
-  100% { transform: scale(1.075); }
-}
-.intro-rings,
-.intro-rings i,
-.intro-rings:before {
-  position: absolute;
-  border-radius: 50%;
-  width: 16px;
-  height: 16px;
-}
-.intro-rings i {
-  width: min(80vmin, 640px);
-  aspect-ratio: 1;
-  height: auto;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  border: 1px solid var(--accent-soft);
-  animation: ring 1.5s both;
-}
-.intro-rings i:nth-child(2) {
-  border-color: var(--accent);
-  animation-delay: 0.21s;
-}
-.intro-rings i:nth-child(3) {
-  animation-delay: 0.43s;
-}
-.intro-rings:before {
-  content: '';
-  background: #fff3df;
-  box-shadow: 0 0 30px 6px var(--accent);
-  animation: fade-out 0.4s 0.2s both;
-}
-.intro button {
-  position: absolute;
-  bottom: 6%;
-  right: 6%;
-  padding: 10px 24px;
-  border-radius: 60px;
-  border: 1px solid var(--line);
-  font-size: 14px;
-}
-@keyframes fade-out {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-@keyframes ring {
-  from {
-    transform: scale(0.015);
-    opacity: 0.8;
-  }
-  to {
-    transform: scale(2);
-    opacity: 0;
-  }
-}
 .scroll svg {
   animation: scroll-indicator 2.8s ease-in-out infinite;
 }
@@ -146,8 +64,7 @@ footer:before {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .motion-toggle,
-  [data-intro] .intro {
+  .motion-toggle {
     display: none;
   }
 }
@@ -162,13 +79,8 @@ footer:before {
     translate: 0 12px;
   }
 }
-#main .page > :first-child:not(.intro, .hero) {
-  animation: enter 0.46s var(--ease);
-}
-@media (max-width: 980px) {
-  .intro-rings i {
-    animation-duration: 1.7s;
-  }
+#main .page > :first-child:not(.hero) {
+  animation: enter 0.26s var(--ease);
 }
 
 /* Let the compositor sample scroll position, without a parallel JS scrub loop. */

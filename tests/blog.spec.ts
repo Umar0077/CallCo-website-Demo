@@ -84,6 +84,7 @@ test('an unknown article returns 404', async ({ request }) => {
 test('blog artwork responds to pointer movement and both motion preferences', async ({ page }) => {
   await page.goto('/blog')
   const art = page.locator('main [data-cover]').first()
+  await art.scrollIntoViewIfNeeded()
   const loops = () => art.evaluate(el => el.getAnimations({ subtree: true })
     .filter(a => a.effect?.getTiming().iterations === Infinity && a.playState === 'running').length)
   await expect.poll(loops).toBe(0)

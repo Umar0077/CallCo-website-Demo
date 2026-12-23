@@ -54,12 +54,6 @@ export default async function Layout({ children }: { children: React.ReactNode }
             __html: `try {
               const d = document.documentElement
               if (localStorage.getItem('callco-motion') === 'off') d.setAttribute('data-paused','')
-              else if (location.pathname === '/' && !location.hash &&
-                !localStorage.getItem('callco-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                d.setAttribute('data-intro','')
-                localStorage.setItem('callco-intro','seen')
-                setTimeout(() => d.removeAttribute('data-intro'), 2350)
-              }
             } catch {}`,
           }}
         />
