@@ -47,6 +47,11 @@ const config: NextConfig = {
         source: '/((?!admin|api|_next).*)',
         headers: [{ key: 'Content-Security-Policy', value: policy(true) }],
       },
+      // Keep the OAuth code and state out of the same-site callback handoff.
+      {
+        source: '/api/admin/google/callback',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+      },
     ]
   },
 }
