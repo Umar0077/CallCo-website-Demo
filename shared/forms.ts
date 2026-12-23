@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Job } from './content'
+import { utmPattern } from './marketing'
 
 // Use the interpreter in browsers with a strict script policy.
 z.config({ jitless: true })
@@ -29,6 +30,9 @@ const common = {
 
 export const contactSchema = z.strictObject({
   ...common,
+  utm_source: z.string().regex(utmPattern).optional(),
+  utm_medium: z.string().regex(utmPattern).optional(),
+  utm_campaign: z.string().regex(utmPattern).optional(),
   inquiryType: z.string().refine((value) => inquiryTypes.includes(value), 'Select an inquiry type.'),
   company: line().max(120).optional(),
   message: text().min(10, 'Please add a few details (at least 10 characters).').max(3000),

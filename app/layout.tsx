@@ -4,6 +4,10 @@ import { GeistSans } from 'geist/font/sans'
 import type { Metadata } from 'next'
 import { origin } from '@/backend/seo'
 import { getSite } from '@/backend/cms'
+import { marketingDocument } from '@/backend/marketing'
+import { googleConnection } from '@/backend/google-oauth'
+import Analytics from '@/frontend/components/Analytics'
+import { CampaignSource } from '@/frontend/components/campaignSource'
 import { SiteShell } from '@/frontend/components/SiteContext'
 import Header from '@/frontend/components/Header'
 import { Motion } from '@/frontend/components/Motion'
@@ -21,10 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const site = await getSite()
+  const [site, { value: { measurementId, mode, containerId, tracking, verification } }] = await Promise.all([getSite(), marketingDocument()])
+  const enabled = tracking && (await googleConnection()).connected
   const org = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': new URL('/#organization', origin).href,
     name: site.name,
     logo: new URL('/callco.png', origin).href,
     url: origin.href,
@@ -42,6 +48,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   return (
     <html lang="en" className={GeistSans.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {verification && <meta name="google-site-verification" content={verification} />}
         <script
           dangerouslySetInnerHTML={{
             __html: `try {
@@ -63,7 +70,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
           header={<Header />}
           footer={
             <>
-              <Footer site={site} />
+              <Footer site={site} analyticsEnabled={enabled} />
+              <CampaignSource />
+              {enabled && <Analytics measurementId={mode === 'ga4' ? measurementId : ''} containerId={mode === 'gtm' ? containerId : ''} />}
               <Motion />
               <script
                 type="application/ld+json"

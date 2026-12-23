@@ -27,6 +27,15 @@ export default function PrivacyPage({ site }: { site: Site }) {
               We collect your name, email address, phone number, inquiry type, message and any company name
               you provide. We use this information to understand your request and follow up with you.
             </p>
+            <p>
+              After we save a new inquiry, your browser may also send these contact details and your
+              message to Web3Forms to email our team. Web3Forms receives connection details including
+              your IP address. We never send job applications or résumés to Web3Forms.
+            </p>
+            <p>
+              If a link includes public campaign labels (UTM tags), we may save its source, medium and
+              campaign name with your business inquiry. These labels help us see how people find us.
+            </p>
           </section>
           <section>
             <h2>When you apply</h2>
@@ -48,8 +57,14 @@ export default function PrivacyPage({ site }: { site: Site }) {
               this information to operate the site. We also limit repeated requests to help prevent spam.
             </p>
             <p>
-              Our standard retention period for website inquiries and applications is 90 days. You can ask
-              us to delete a submission sooner.
+              We normally keep inquiries and applications in our website database for 90 days.
+              You can ask us to delete a submission sooner.
+            </p>
+            <p>
+              Email copies and Web3Forms records have separate retention periods. The{' '}
+              <a href="https://web3forms.com/privacy" rel="noreferrer">Web3Forms privacy policy</a>{' '}
+              describes a default expiry of three years for submissions. The period can vary with
+              the form settings.
             </p>
           </section>
           <section>
@@ -62,6 +77,27 @@ export default function PrivacyPage({ site }: { site: Site }) {
               The office map loads automatically on the Contact page. When it loads, your browser connects
               to Google and shares connection details such as your IP address. Google Maps, WhatsApp and
               social platforms handle your visits under their own privacy policies.
+            </p>
+          </section>
+          <section id="analytics">
+            <h2>Optional analytics</h2>
+            <p>
+              If you allow analytics, we may load Google Analytics directly or through Google Tag
+              Manager. Analytics uses cookies to recognize visits for
+              up to 90 days after your last visit. We count page views, clicks on phone, email and
+              WhatsApp links, and successful inquiries and job applications. We don’t send Google your
+              form answers or résumé.
+            </p>
+            <p>
+              If you opt in, Google receives browser and connection details, including your IP address.
+              We turn off advertising features. You can read{' '}
+              <a href="https://policies.google.com/privacy" rel="noreferrer">Google’s privacy policy</a>{' '}
+              for more information.
+            </p>
+            <p>
+              When analytics is available, we remember your choice in this browser. To change it, open
+              Analytics settings in the footer. Choosing Decline stops future tracking and clears our
+              analytics cookies. You can use all our forms either way.
             </p>
           </section>
           <section>

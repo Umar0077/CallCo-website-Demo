@@ -20,8 +20,9 @@ export default function CareersPage({ site }: { site: Site }) {
               <span className="ink">Grow With {brandName(site)}.</span>
             </h1>
             <p className="lead">
-              Whether you’re new to customer service or have years of calling experience, tell us what you’d
-              like to do next.
+              {jobs.length
+                ? 'Compare shifts, locations and experience requirements, then apply for the role that fits you.'
+                : `Interested in a call center job in ${site.city}? Send your résumé for future roles, even if you’re new to customer service.`}
             </p>
             <div className="actions">
               <Action href={jobs.length ? '#directory' : '#apply'}>

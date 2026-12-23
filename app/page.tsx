@@ -1,12 +1,18 @@
+import { PageSchema } from '@/app/PageSchema'
 import { getSite } from '@/backend/cms'
 import { meta } from '@/backend/seo'
 import HomePage from '@/frontend/home/HomePage'
 
 export async function generateMetadata() {
-  const site = await getSite()
-  return meta('/', `${site.name} | Call center & BPO services in ${site.city}`, site.home.description)
+  return meta('/')
 }
 
 export default async function Home() {
-  return <HomePage site={await getSite()} />
+  const site = await getSite()
+  return (
+    <>
+      <HomePage site={site} />
+      <PageSchema page="/" site={site} />
+    </>
+  )
 }

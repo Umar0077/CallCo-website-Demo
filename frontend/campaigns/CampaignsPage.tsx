@@ -15,8 +15,8 @@ export default function CampaignsPage({ site }: { site: Site }) {
               Our <span className="ink">campaigns.</span>
             </h1>
             <p className="lead">
-              Explore the work behind our calls and business support. Select a campaign to ask about current
-              availability.
+              Browse our call center campaigns and business support work by category. Select a campaign
+              to ask about availability.
             </p>
           </div>
           <CampaignArt />

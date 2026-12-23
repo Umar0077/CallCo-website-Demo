@@ -1,9 +1,12 @@
 import 'server-only'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import { authenticate, signedIn, signOut } from './admin-auth'
+import { addViewer, adminRole, authenticate, listViewers, removeViewer, signedIn, signOut } from './admin-auth'
 import { blogDocument, knownImage, saveDocument } from './cms'
 import { saveImage } from '@/database/content.mjs'
+import { saveMarketing } from './marketing'
+import { googleAction, matchesWebsite } from './google-admin'
+import { marketingUpdate } from '@/shared/marketing'
 import { articleSchema } from '@/shared/post-schema'
 import { validate } from '@/shared/content-schema.mjs'
 import type { Site } from '@/shared/content'
@@ -15,6 +18,9 @@ const conflict = () => fail('Someone saved changes in another tab. Copy your edi
 const password = z.string().min(1).max(256)
 const login = z.strictObject({ username: z.string().max(100), password })
 const change = z.strictObject({ password, replacement: password.min(15) })
+const viewer = z.strictObject({
+  username: z.string().trim().toLowerCase().regex(/^[a-z][a-z0-9_.-]{2,39}$/).refine(value => value !== 'admin'),
+})
 const revision = z.number().int().nonnegative()
 const articleEvent = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('save'), revision, article: articleSchema, originalSlug: z.string().optional() }),
@@ -104,18 +110,27 @@ export async function handleAdminRequest(request: Request, action: string) {
   try {
     if (!sameOrigin(request)) return fail('Use the admin page on this website.', 403)
     const type = request.headers.get('content-type')?.split(';')[0].trim()
-    if (action !== 'login' && !await signedIn()) return fail('Your session ended. Please sign in again.', 401)
+    const authorize = async () => {
+      if (action === 'login') return
+      const role = await adminRole()
+      if (!role) return fail('Your session ended. Please sign in again.', 401)
+      if (role !== 'super' && action !== 'google-reports' && action !== 'logout')
+        return fail('Super Admin access required.', 403)
+    }
+    const blocked = await authorize()
+    if (blocked) return blocked
     if (action === 'upload') {
       if (type !== 'application/octet-stream') return fail('Expected image data.', 415)
       const bytes = await readBody(request, 5 * 1024 * 1024)
       return bytes ? await upload(bytes) : fail('Choose a file under 5 MB.', 413)
     }
     if (type !== 'application/json') return fail('Expected JSON.', 415)
-    const bytes = await readBody(request, ['site', 'blog'].includes(action) ? 1024 * 1024 : 4096)
+    const bytes = await readBody(request, ['site', 'blog', 'marketing'].includes(action) ? 1024 * 1024 : 4096)
     if (!bytes) return fail('The request is too large.', 413)
     let data: unknown
     try { data = JSON.parse(bytes.toString('utf8')) } catch { return fail('Invalid request.') }
-    if (action !== 'login' && !await signedIn()) return fail('Please sign in again.', 401)
+    const expired = await authorize()
+    if (expired) return expired
     switch (action) {
       case 'login':
       case 'password': {
@@ -133,7 +148,43 @@ export async function handleAdminRequest(request: Request, action: string) {
       case 'logout':
         await signOut()
         return reply({ ok: true })
+      case 'viewers': return reply({ usernames: await listViewers() })
+      case 'viewer-create': {
+        const parsed = viewer.extend({ password: password.min(15) }).safeParse(data)
+        if (!parsed.success) return fail('Choose a unique username and a password of at least 15 characters.', 422)
+        if (!await addViewer(parsed.data.username, parsed.data.password)) return fail('This username is already in use.', 409)
+        return reply({ usernames: await listViewers() })
+      }
+      case 'viewer-remove': {
+        const parsed = viewer.safeParse(data)
+        if (!parsed.success) return fail('Invalid username.', 422)
+        await removeViewer(parsed.data.username)
+        return reply({ usernames: await listViewers() })
+      }
       case 'blog': return await editBlog(data)
+      case 'google-status':
+      case 'google-disconnect':
+      case 'google-reports':
+      case 'google-sitemap': {
+        const result = await googleAction(action, data)
+        return reply(result, 'error' in result && result.error && !('connected' in result) ? 422 : 200)
+      }
+      case 'marketing': {
+        const parsed = marketingUpdate.safeParse(data)
+        if (!parsed.success) return fail(parsed.error.issues[0].message, 422)
+        const { revision, marketing } = parsed.data
+        if (marketing.searchSite && !matchesWebsite(marketing.searchSite))
+          return fail('Choose a Search Console property for this website.', 422)
+        if (marketing.redirects.length) {
+          const published = new Set((await blogDocument()).value.filter(post => post.published).map(post => '/blog/' + post.slug))
+          for (const rule of marketing.redirects) {
+            if (published.has(rule.from)) return fail('Choose an old address that is no longer published.', 422)
+            if (rule.to.startsWith('/blog/') && !published.has(rule.to)) return fail('Choose a published article as the destination.', 422)
+          }
+        }
+        if (!await saveMarketing(revision, marketing)) return conflict()
+        return reply({ value: marketing, revision: revision + 1 })
+      }
       case 'site': return await saveSite(data)
       default: return fail('Unknown action.', 404)
     }

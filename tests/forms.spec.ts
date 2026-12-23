@@ -4,13 +4,15 @@ import { PDFDocument } from 'pdf-lib'
 import site from '../content/site.json'
 import { stubOfficeMap } from './office-map'
 
-test.use({ reducedMotion: 'reduce' })
+test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' })
 
-test.beforeEach(({ baseURL }) => {
+test.beforeEach(async ({ baseURL, context }) => {
   test.skip(
     !baseURL || !['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseURL).hostname),
     'These tests write synthetic records to an isolated local inbox.',
   )
+  // Never send a real email, even if the local test server has notifications enabled.
+  await context.route('https://api.web3forms.com/**', route => route.abort())
 })
 
 async function fillIdentity(form: Locator) {
@@ -31,6 +33,44 @@ test('a service inquiry starts with its subject and leaves it editable', async (
   await expect(message).toHaveValue(new RegExp(service))
   await message.fill('I have a question about a new project.')
   await expect(message).toHaveValue('I have a question about a new project.')
+})
+
+test('a new contact requests one email and keeps its receipt if the provider fails', async ({ page }) => {
+  await stubOfficeMap(page)
+  const publicId = randomUUID()
+  const messages: FormData[] = []
+  let saved = 0
+  await page.route('**/api/contact', route => route.fulfill({
+    json: ++saved === 1 ? { ok: true, web3formsAccessKey: publicId } : { ok: true },
+  }))
+  await page.route('https://api.web3forms.com/submit', async route => {
+    const request = route.request()
+    const headers = { 'Content-Type': request.headers()['content-type'] }
+    messages.push(await new Response(request.postData(), { headers }).formData())
+    await route.fulfill({
+      status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, json: { success: false },
+    })
+  })
+  await page.goto('/contact?utm_source=internal_test')
+  const form = page.getByRole('form', { name: 'Contact form' })
+  const success = page.getByText("Your message has been received. We'll be in touch.")
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const email = await fillIdentity(form)
+    await form.getByLabel('Message').fill('I have a question about calling campaigns.')
+    await form.getByRole('checkbox').check()
+    await form.getByRole('button', { name: 'Send Message' }).click()
+    await expect(success).toBeVisible()
+    if (!attempt) {
+      await expect.poll(() => messages.length).toBe(1)
+      expect(Object.fromEntries(messages[0])).toEqual({
+        access_key: publicId, subject: 'CallCo website · General inquiry', name: 'CallCo Test',
+        email, phone: '+1 202 555 0147', inquiryType: 'General inquiry',
+        message: 'I have a question about calling campaigns.',
+      })
+      await page.getByRole('button', { name: 'Return to form' }).click()
+    }
+  }
+  expect(messages).toHaveLength(1)
 })
 
 test('campaign inquiry validates, retries unchanged data once and waits for receipt', async ({ page }) => {

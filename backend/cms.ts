@@ -31,7 +31,7 @@ export const getSite = cache(async (): Promise<Site> => {
 
 export const getPublishedPosts = cache(async (): Promise<Post[]> =>
   (await blogDocument()).value.filter(article => article.published)
-    .map(({ published, updatedAt, ...post }) => post))
+    .map(({ published, ...post }) => post))
 
 export async function knownImage(path: string) {
   if (/^\/images\/[a-z0-9_-]+\.(?:webp|avif|png|jpe?g)$/i.test(path))

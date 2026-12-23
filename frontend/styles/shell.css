@@ -173,6 +173,16 @@
     transform 0.4s cubic-bezier(0.22, 0.87, 0.24, 1.045),
     opacity 0.2s;
 }
+.bar > nav a span[aria-busy="true"] {
+  color: var(--accent-light);
+  cursor: progress;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .bar > nav a span[aria-busy="true"] {
+    animation: nav-wait .65s .15s ease-in-out infinite alternate;
+  }
+  @keyframes nav-wait { to { opacity: .6; } }
+}
 .bar > nav a::after {
   content: '';
   position: absolute;

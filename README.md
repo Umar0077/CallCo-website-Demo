@@ -33,13 +33,19 @@ npm ci
 npm run dev
 ```
 
-Open [localhost on port 3000](http://localhost:3000). Development without a database configuration saves website edits and submissions in private SQLite files under `~/.callco-bpo`. Use synthetic records locally. No test or live form sends an email.
+Open [localhost on port 3000](http://localhost:3000). Development without a database configuration saves website edits and submissions in private SQLite files under `~/.callco-bpo`. Use synthetic records locally and leave live Web3Forms and Google settings unset.
 
 ## Manage the website
 
 Open `/admin` and sign in through `/admin/login`. Use the sidebar to edit the homepage, services, campaigns, process, gallery, vacancies, career interests, FAQs, company details, phone numbers and social links. **Save changes** publishes the current section. Refresh any already open website tabs to see the changes. Reordering the first three images also changes photos on other pages. A vacancy must be approved and within its deadline to appear on Careers.
 
-The website uses one administrator account. There is no public registration. In **Account settings**, changing the password signs out all sessions. The admin is for website content only. Submissions and résumés stay in the separate private inbox.
+The existing administrator is the Super Admin. **Report access** creates and revokes individual read-only reporting accounts. Changing the Super Admin password signs out all sessions. **Form leads** shows recent business inquiries to the Super Admin. Applications and résumés stay in the private operator inbox.
+
+## Marketing and reporting
+
+Follow the [Google Cloud, OAuth and Web3Forms setup guide](research/marketing.md). **Existing PostgreSQL installations must rerun `node scripts/init-postgres.mjs` before switching releases** to add the report account and session tables. Google is optional. The website and SEO controls work while Google is disconnected.
+
+Use **Page SEO** to manage search and social previews, canonical links, schema, robots rules and indexing for public pages and articles. Use **Redirects** for retired URLs, including previous blog slugs. **Campaign links** creates tagged outreach links. **Google tools** connects one shared Google account. **Analytics** shows its reports through CallCo logins.
 
 ### Blog
 
@@ -65,6 +71,7 @@ Keep private backups of the entire PostgreSQL database or both SQLite files (`we
    npm ci
    npm run typecheck
    npm run build
+   node scripts/init-postgres.mjs  # PostgreSQL deployments
    node scripts/inbox.mjs list
    npm start
    ```

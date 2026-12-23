@@ -5,6 +5,7 @@ import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, Building2, ChevronRight, CircleHelp, FilePenLine,
   Globe, Headset, House, Images, LayoutDashboard, ListOrdered, LogOut, Megaphone, Menu, Newspaper,
   Pencil, Phone, Plus, Share2, ShieldCheck, UsersRound, X, type LucideIcon,
+  Inbox, ChartNoAxesCombined, Link2, Search, Waypoints, ArrowRightLeft,
 } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import type { Article } from '@/shared/blog'
@@ -14,6 +15,11 @@ import { Cover } from '../blog/Cover'
 import { Password } from './Password'
 import SiteEditor from './SiteEditor'
 import BlogEditor from './BlogEditor'
+import Leads from './Leads'
+import MarketingEditor from './MarketingEditor'
+import Reports from './Reports'
+import ReportAccess from './ReportAccess'
+import type { Marketing } from '@/shared/marketing'
 import { request } from './api'
 import { StudioBackdrop, Waves } from './Waves'
 import './dashboard.css'
@@ -25,6 +31,11 @@ const groups: { label: string; links: [string, string, LucideIcon][] }[] = [
   { label: 'Workspace', links: [
     ['overview', 'Overview', LayoutDashboard], ['blog', 'Blog', Newspaper],
   ] },
+  { label: 'Marketing', links: [
+    ['reports', 'Analytics', ChartNoAxesCombined], ['leads', 'Form leads', Inbox],
+    ['seo', 'Page SEO', Search], ['google', 'Google tools', Waypoints],
+    ['redirects', 'Redirects', ArrowRightLeft], ['links', 'Campaign links', Link2],
+  ] },
   { label: 'Website', links: [
     ['home', 'Homepage', House], ['services', 'Services', Headset],
     ['campaigns', 'Campaigns', Megaphone], ['process', 'How we work', ListOrdered], ['gallery', 'Images', Images],
@@ -34,13 +45,18 @@ const groups: { label: string; links: [string, string, LucideIcon][] }[] = [
   ] },
   { label: 'Business', links: [
     ['company', 'Company', Building2], ['phones', 'Phone numbers', Phone], ['socials', 'Social links', Share2],
+    ['access', 'Report access', ShieldCheck],
   ] },
 ]
 
-export default function Dashboard({ website, blog }: { website: Document<Site>; blog: Document<Article[]> }) {
+export default function Dashboard({ website, blog, marketing, base, google }: {
+  website: Document<Site>; blog: Document<Article[]>; marketing: Document<Marketing>; base: string
+  google?: 'connected' | 'error'
+}) {
   const [content, setContent] = useState(website)
+  const [settings, setSettings] = useState(marketing)
   const [library, setLibrary] = useState(blog)
-  const [page, setPage] = useState('overview')
+  const [page, setPage] = useState(google ? 'google' : 'overview')
   const [panel, setPanel] = useState(0)
   const [slug, setSlug] = useState('')
   const [dirty, setDirty] = useState(false)
@@ -97,10 +113,11 @@ export default function Dashboard({ website, blog }: { website: Document<Site>; 
     }
   }
 
-  async function persist(type: 'site' | 'blog', fields: object) {
+  async function persist(type: 'site' | 'blog' | 'marketing', fields: object) {
     setBusy(true)
     try {
       if (type === 'site') setContent(await request<Document<Site>>(type, { ...fields, revision: content.revision }))
+      else if (type === 'marketing') setSettings(await request<Document<Marketing>>(type, { ...fields, revision: settings.revision }))
       else setLibrary(await request<Document<Article[]>>(type, { ...fields, revision: library.revision }))
       setDirty(false)
       setExpired(false)
@@ -131,7 +148,7 @@ export default function Dashboard({ website, blog }: { website: Document<Site>; 
       </nav>
       <div className="a-side-foot">
         <button onClick={() => navigate('account')} className="a-profile" aria-label="Account settings">
-          <span>A</span><span>Admin<small>Account settings</small></span>
+          <span>A</span><span>Super Admin<small>Account settings</small></span>
         </button>
         <button className="a-icon" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={16}/></button>
       </div>
@@ -152,7 +169,7 @@ export default function Dashboard({ website, blog }: { website: Document<Site>; 
           <a className="a-btn" href="/" target="_blank" rel="noreferrer"><Globe size={15}/>View website<ArrowUpRight size={15}/></a>
         </div>
         <main tabIndex={-1} ref={main}>
-          {expired && <p className="a-error" role="alert">Your session ended. <a href="/admin/login" target="_blank" rel="noreferrer">Sign in in another tab</a> and save again.</p>}
+          {expired && <p className="a-error" role="alert">Your session ended. <a href="/admin/login" target="_blank" rel="noreferrer">Sign in in another tab</a> and try again.</p>}
           {error && !expired && <p role="alert" className="a-error">{error}</p>}
           <div key={panel} className="a-panel">
             {page === 'overview' ? <Overview articles={library.value} site={content.value} navigate={navigate}/> :
@@ -160,6 +177,13 @@ export default function Dashboard({ website, blog }: { website: Document<Site>; 
                 onSave={(article, originalSlug) => persist('blog', { type: 'save', article, originalSlug })}
                 onDelete={slug => persist('blog', { type: 'delete', slug })}/> :
               page === 'account' ? <Account/> :
+              page === 'leads' ? <Leads/> :
+              page === 'reports' ? <Reports configure={() => navigate('google')}/> :
+              page === 'access' ? <ReportAccess/> :
+              page === 'seo' || page === 'google' || page === 'links' || page === 'redirects' ?
+                <MarketingEditor section={page} site={content.value} initial={settings.value} base={base} articles={library.value}
+                  oauthError={panel === 0 && google === 'error'}
+                  busy={busy} onDirty={setDirty} onSave={marketing => persist('marketing', { marketing })}/> :
               <SiteEditor site={content.value} section={page} onDirty={setDirty}
                 onSave={site => persist('site', { site })}/>}
           </div>

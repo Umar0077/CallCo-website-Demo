@@ -3,17 +3,12 @@
 import { useId } from 'react'
 import Image from 'next/image'
 import { useSite } from '@/frontend/components/SiteContext'
+import { coverPhoto } from '@/shared/blog'
 import s from './art.module.css'
-
-const galleryIndex = new Map([
-  ['first-mock-call', 2],
-  ['listening-on-a-call', 0],
-  ['customer-service-interview', 1],
-])
 
 export function Cover({ slug, cover, priority = false }: { slug: string; cover?: string; priority?: boolean }) {
   const { gallery } = useSite()
-  const photo = cover ?? gallery[galleryIndex.get(slug) ?? -1]?.src
+  const photo = coverPhoto({ slug, cover }, gallery)
   return (
     <span className={s.cover} aria-hidden="true" data-cover={slug}>
       {photo ? (

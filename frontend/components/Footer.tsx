@@ -4,6 +4,7 @@ import type { Site } from '@/shared/content'
 import { brandName, nav, emailLink, phoneLink, whatsapp } from '@/shared/public-site'
 import { Logo } from './ui'
 import { PauseControl } from './Motion'
+import { AnalyticsSettings } from './Analytics'
 
 export function SocialLinks({ socials }: { socials: Site['socials'] }) {
   return (
@@ -17,7 +18,7 @@ export function SocialLinks({ socials }: { socials: Site['socials'] }) {
     </div>
   )
 }
-export function Footer({ site }: { site: Site }) {
+export function Footer({ site, analyticsEnabled }: { site: Site; analyticsEnabled: boolean }) {
   return (
     <footer>
       <div className="wrap">
@@ -68,6 +69,7 @@ export function Footer({ site }: { site: Site }) {
           </span>
           <Link href="/privacy">Privacy Policy</Link>
           <Link href="/terms">Terms and Conditions</Link>
+          {analyticsEnabled && <AnalyticsSettings />}
           <PauseControl />
         </div>
       </div>

@@ -63,7 +63,7 @@ function matches(expected, actual) {
 async function transfer(tx, sources, checkOnly) {
   if (!checkOnly) {
     // Protect the empty-target check from concurrent imports and application writes.
-    await tx`LOCK TABLE account, sessions, documents, images, callco_submissions, callco_limits
+    await tx`LOCK TABLE account, sessions, report_viewers, report_sessions, documents, images, callco_submissions, callco_limits
       IN SHARE ROW EXCLUSIVE MODE NOWAIT`
     for (const { table } of sources) {
       const rows = await tx`SELECT 1 FROM ${tx(table)} LIMIT 1`
@@ -106,10 +106,15 @@ export async function migratePostgres({ checkOnly }) {
   try {
     website = snapshot(directory, 'website.sqlite')
     inbox = snapshot(directory, 'inbox.sqlite')
+    const viewerColumns = ['id', 'username', 'digest']
+    const hasViewers = website.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='report_viewers'").get()
     const sources = [
       source(website, 'account', ['id', 'digest', 'attempts', 'until_ms']),
-      // Never import authentication tokens. Verify the target has no sessions.
+      hasViewers ? source(website, 'report_viewers', viewerColumns)
+        : { table: 'report_viewers', columns: viewerColumns, rows: () => [] },
+      // Never import administrator sessions. Verify both target session tables are empty.
       { table: 'sessions', columns: ['id'], rows: () => [] },
+      { table: 'report_sessions', columns: ['id'], rows: () => [] },
       source(website, 'documents', ['name', 'revision', 'body'], missingDocuments(website)),
       source(website, 'images', ['path', 'data']),
       source(inbox, 'callco_submissions', ['id', 'kind', 'received', 'payload', 'resume', 'fingerprint']),

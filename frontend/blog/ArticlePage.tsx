@@ -8,8 +8,9 @@ import { ReadingTools } from './ReadingTools'
 import blog from './blog.module.css'
 import s from './article.module.css'
 
-export default function ArticlePage({ post, posts }: { post: Post; posts: Post[] }) {
+export default function ArticlePage({ post, posts, publisher }: { post: Post; posts: Post[]; publisher: string }) {
   const { slug, title, category, sections } = post
+  const modified = post.updatedAt ? new Date(post.updatedAt) : undefined
   const related = posts.filter(p => p.slug !== slug)
     .sort((a, b) => Number(b.category === category) - Number(a.category === category))
     .slice(0, 3)
@@ -25,6 +26,16 @@ export default function ArticlePage({ post, posts }: { post: Post; posts: Post[]
                 <span>{category}</span>
                 <span>{preview(post).minutes} min read</span>
               </div>
+              <p className={s.credit}>
+                Published by <Link href="/about">{publisher}</Link>
+                {modified && (
+                  <time dateTime={modified.toISOString()}>
+                    Updated {modified.toLocaleDateString('en-GB', {
+                      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Karachi',
+                    })}
+                  </time>
+                )}
+              </p>
             </div>
             <div className={s.cover} data-tilt><Cover slug={slug} cover={post.cover} priority /></div>
           </div>

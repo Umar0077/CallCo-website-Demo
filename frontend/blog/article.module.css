@@ -40,6 +40,12 @@
   line-height: 1.055;
 }
 .head h1 + div { font-size: 1rem; }
+.credit {
+  font-size: .9rem;
+  color: var(--muted);
+}
+.credit a { color: var(--accent-soft); }
+.credit time { display: block; }
 .cover {
   position: relative;
   border-radius: clamp(15px, 1.7vw, 28px);

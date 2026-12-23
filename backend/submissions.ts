@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import { z } from 'zod'
 import { getSite } from './cms'
+import { setting } from './private-settings'
 import { applicationPositions, applicationSchema, contactSchema, MAX_RESUME_BYTES } from '@/shared/forms'
 import { inbox } from '@/database/inbox.mjs'
 
@@ -94,6 +95,19 @@ async function currentApplicationSchema() {
   return applicationSchema(applicationPositions(jobs, interests))
 }
 
+// The Web3Forms access key is a public form ID used by the browser after a new contact is saved.
+async function contactFormId() {
+  try {
+    const value = await setting('WEB3FORMS_ACCESS_KEY')
+    if (!value) return undefined
+    return z.guid().parse(value)
+  } catch {
+    // The private inbox remains available even when notifications are misconfigured.
+    console.warn('[CallCo] Web3Forms configuration is unavailable.')
+    return undefined
+  }
+}
+
 export async function submit(kind: Kind, request: Request) {
   let stage = 'configuration'
   try {
@@ -153,7 +167,8 @@ export async function submit(kind: Kind, request: Request) {
     // Save only the validated fields and binary bytes. Discard original filenames and transport metadata.
     const saved = await db.save(id.data.toLowerCase(), kind, { ...data, resume: undefined }, resume)
     if (!saved) return fail(409, 'This submission has changed. Start a new submission to send the changes.')
-    return Response.json({ ok: true }, { headers: responseHeaders })
+    const web3formsAccessKey = kind === 'contact' && saved.created ? await contactFormId() : undefined
+    return Response.json({ ok: true, web3formsAccessKey }, { headers: responseHeaders })
   } catch {
     console.error('[CallCo]', kind, 'submission failed during', stage)
     return fail(503, 'We couldn’t confirm receipt. Please try again shortly or contact us directly.')

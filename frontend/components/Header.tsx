@@ -1,11 +1,17 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link, { useLinkStatus } from 'next/link'
 import { usePathname } from 'next/navigation'
 import { nav, navCurrent } from '@/shared/public-site'
 import { useSite } from './SiteContext'
 import { Logo, Action } from './ui'
 import MobileMenu from './MobileMenu'
+
+// Leave the main document intact for visitors and crawlers without JavaScript.
+function NavLabel({ label }: { label: string }) {
+  const { pending } = useLinkStatus()
+  return <span aria-busy={pending}>{label}</span>
+}
 
 export default function Header() {
   const site = useSite()
@@ -108,7 +114,7 @@ export default function Header() {
               onPointerEnter={(e) => aim(e.currentTarget)}
               onFocus={(e) => aim(e.currentTarget)}
             >
-              <span>{label}</span>
+              <NavLabel label={label}/>
             </Link>
           ))}
         </nav>

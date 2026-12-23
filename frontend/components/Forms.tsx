@@ -21,6 +21,8 @@ import {
   type ContactFields,
 } from '@/shared/forms'
 import { useSite } from './SiteContext'
+import { trackSubmission } from './Analytics'
+import { getCampaignSource } from './campaignSource'
 import styles from './forms.module.css'
 
 type FieldProps = {
@@ -99,6 +101,40 @@ type SubmissionProps<T extends FieldValues> = {
   children: ReactNode
 }
 
+// Web3Forms accepts direct browser submissions. Send only the contact fields needed for a reply.
+async function notifyContact(accessKey: string, values: unknown) {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+  try {
+    const contact = contactSchema.parse(values)
+    const body = new FormData()
+    body.set('access_key', accessKey)
+    body.set('subject', 'CallCo website · ' + contact.inquiryType)
+    body.set('name', contact.name)
+    body.set('email', contact.email)
+    body.set('phone', contact.phone)
+    if (contact.company) body.set('company', contact.company)
+    body.set('inquiryType', contact.inquiryType)
+    body.set('message', contact.message)
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body,
+      keepalive: true,
+      credentials: 'omit',
+      referrerPolicy: 'origin',
+      redirect: 'error',
+      signal: controller.signal,
+    })
+    if (!response.ok || (await response.json())?.success !== true) throw new Error('Notification not confirmed')
+  } catch {
+    // The browser may block third-party requests. Never expose form values or ask for a duplicate.
+    console.warn('[CallCo] Inquiry saved. Email notification could not be confirmed.')
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 function Submission<T extends FieldValues>({
   endpoint,
   form,
@@ -139,6 +175,9 @@ function Submission<T extends FieldValues>({
         previous.current = { id: crypto.randomUUID(), values: { ...values } }
       }
       body.set('requestId', previous.current!.id)
+      if (!applying) {
+        for (const [key, value] of Object.entries(getCampaignSource())) body.set(key, value)
+      }
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), 45000)
       const response = await fetch(endpoint, { method: 'POST', body, signal: controller.signal }).finally(
@@ -146,9 +185,12 @@ function Submission<T extends FieldValues>({
       )
       const result = await response.json().catch(() => null)
       if (response.ok && result?.ok === true) {
+        if (!applying && typeof result.web3formsAccessKey === 'string')
+          void notifyContact(result.web3formsAccessKey, values)
         previous.current = null
         form.reset()
         setReceipt(selection)
+        trackSubmission(applying ? 'job_application_submit' : 'generate_lead')
         return
       }
 

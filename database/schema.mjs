@@ -8,11 +8,22 @@ export async function initWebsite({ query, postgres }) {
     id TEXT PRIMARY KEY, expires BIGINT NOT NULL
     ${postgres ? ', generation INTEGER NOT NULL' : ''}
   )`)
+  if (!postgres) await query('PRAGMA foreign_keys=ON')
+  await query(`CREATE TABLE IF NOT EXISTS report_viewers (
+    id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE CHECK(username <> 'admin'), digest TEXT NOT NULL
+  )`)
+  await query(`CREATE TABLE IF NOT EXISTS report_sessions (
+    id TEXT PRIMARY KEY, expires BIGINT NOT NULL, viewer_id TEXT NOT NULL REFERENCES report_viewers(id) ON DELETE CASCADE
+    ${postgres ? ', generation INTEGER NOT NULL' : ''}
+  )`)
+  await query('CREATE INDEX IF NOT EXISTS report_sessions_viewer ON report_sessions(viewer_id)')
   await query('CREATE TABLE IF NOT EXISTS documents (name TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL)')
   await query('CREATE TABLE IF NOT EXISTS images (path TEXT PRIMARY KEY, data BYTEA NOT NULL)')
   if (!postgres) {
     await query(`CREATE TRIGGER IF NOT EXISTS reset_sessions AFTER UPDATE OF digest ON account
       BEGIN DELETE FROM sessions; END`)
+    await query(`CREATE TRIGGER IF NOT EXISTS reset_report_sessions AFTER UPDATE OF digest ON account
+      BEGIN DELETE FROM report_sessions; END`)
   }
 }
 

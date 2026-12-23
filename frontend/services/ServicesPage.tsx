@@ -60,8 +60,8 @@ export default function ServicesPage({ site }: { site: Site }) {
               </span>
             </h1>
             <p className="lead">
-              From the first introduction to the next follow-up, explore where our {site.city} team could
-              support your customers.
+              Our {site.city} call center can help you answer customer questions, make outbound calls
+              and arrange follow-up.
             </p>
             <TextLink href="/campaigns">See our campaign experience</TextLink>
           </div>

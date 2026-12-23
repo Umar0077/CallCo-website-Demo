@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { mkdtempSync, readFileSync, rmdirSync, unlinkSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -50,11 +50,15 @@ test('private inbox, validation, deduplication, PDFs, operator review and limits
   delete process.env.DATABASE_URL
   delete process.env.DATABASE_URL_FILE
   delete process.env.CALLCO_TRUST_PROXY
+  delete process.env.WEB3FORMS_ACCESS_KEY_FILE
+  const publicId = randomUUID()
+  process.env.WEB3FORMS_ACCESS_KEY = publicId
   process.env.SITE_URL = origin
   const directory = mkdtempSync(join(tmpdir(), 'callco-inbox-'))
   process.env.CALLCO_DATA_DIR = directory
   const db = await inbox()
   const path = join(directory, 'resume.pdf')
+  const keyFile = join(directory, 'test-form-id')
   const clock = Date.now
   const now = clock()
   try {
@@ -69,7 +73,9 @@ test('private inbox, validation, deduplication, PDFs, operator review and limits
     expect((await contact(post(inquiry, { origin: 'https://other.example' }))).status).toBe(403)
     expect((await contact(post(inquiry, { 'content-type': 'text/plain' }))).status).toBe(415)
     expect((await contact(post({ ...inquiry, consent: 'false' }))).status).toBe(422)
-    expect((await contact(post({ ...inquiry, website: 'test' }))).status).toBe(400)
+    const honeypot = await contact(post({ ...inquiry, website: 'test' }))
+    expect(honeypot.status).toBe(400)
+    expect(await honeypot.text()).not.toContain(publicId)
     // Model a chunked incoming HTTP body. Serializing the FormData first keeps
     // Node's outbound encoder from writing again after the handler cancels it.
     const oversized = post({ ...inquiry, message: 'x'.repeat(70000) })
@@ -80,7 +86,9 @@ test('private inbox, validation, deduplication, PDFs, operator review and limits
     const id = randomUUID()
     const payload = { ...inquiry, requestId: id }
     const results = await Promise.all([contact(post(payload)), contact(post(payload))])
-    for (const result of results) expect(await result.json()).toEqual({ ok: true })
+    const receipts = await Promise.all(results.map(result => result.json()))
+    expect(receipts).toEqual(expect.arrayContaining([{ ok: true }, { ok: true, web3formsAccessKey: publicId }]))
+    for (const result of results) expect(result.headers.get('cache-control')).toContain('no-store')
     expect((await contact(post({ ...payload, message: 'A second message' }))).status).toBe(409)
     expect(await db.list()).toHaveLength(1)
     expect(cli('list')).toContain(id)
@@ -94,7 +102,9 @@ test('private inbox, validation, deduplication, PDFs, operator review and limits
     const file = await resume()
     expect((await apply(post({ ...fields, position: 'Unknown', resume: file }))).status).toBe(422)
     const job = randomUUID()
-    expect((await apply(post({ ...fields, resume: file, requestId: job }))).status).toBe(200)
+    const application = await apply(post({ ...fields, resume: file, requestId: job }))
+    expect(application.status).toBe(200)
+    expect(await application.json()).toEqual({ ok: true })
     cli('resume', job, path)
     expect(readFileSync(path).equals(Buffer.from(await file.arrayBuffer()))).toBe(true)
     cli('delete', job)
@@ -102,11 +112,24 @@ test('private inbox, validation, deduplication, PDFs, operator review and limits
     const denied = await contact(post(inquiry))
     expect(denied.status).toBe(429)
     expect(Number(denied.headers.get('Retry-After'))).toBeGreaterThan(0)
+
+    delete process.env.WEB3FORMS_ACCESS_KEY
+    writeFileSync(keyFile, publicId + '\n', { mode: 0o600 })
+    process.env.WEB3FORMS_ACCESS_KEY_FILE = keyFile
+    const fromFile = await contact(post({ ...inquiry, email: 'file@example.invalid' }))
+    expect(await fromFile.json()).toEqual({ ok: true, web3formsAccessKey: publicId })
+    process.env.WEB3FORMS_ACCESS_KEY_FILE = 'invalid-relative-path'
+    const record = randomUUID()
+    const misconfigured = await contact(post({ ...inquiry, email: 'saved@example.invalid', requestId: record }))
+    expect(await misconfigured.json()).toEqual({ ok: true })
+    expect((await db.show(record))?.fields.message).toBe(inquiry.message)
+    delete process.env.WEB3FORMS_ACCESS_KEY_FILE
+    expect(await (await contact(post({ ...inquiry, email: 'disabled@example.invalid' }))).json()).toEqual({ ok: true })
   } finally {
     Date.now = clock
     await db.close()
     await closeWebsite()
-    for (const file of [path, join(directory, 'inbox.sqlite'), join(directory, 'website.sqlite')]) {
+    for (const file of [path, keyFile, join(directory, 'inbox.sqlite'), join(directory, 'website.sqlite')]) {
       try {
         unlinkSync(file)
       } catch {

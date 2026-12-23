@@ -1,6 +1,6 @@
 # Website storage and private form inbox
 
-Both forms save to a database. A successful response confirms storage only. There is no email integration or public inbox endpoint. The trusted operator uses the server CLI below. Assign someone to review the inbox regularly.
+Both forms save to a database. A successful response confirms storage only. The optional [Web3Forms integration](marketing.md#contact-email) requests an email for each new contact. The Super Admin can search business inquiries under Form leads. The trusted operator can use the CLI below for all submissions including applications. Assign someone to review the inbox regularly.
 
 ## Deployment
 
@@ -15,7 +15,7 @@ CALLCO_TRUST_PROXY=0
 ```
 
 - **PostgreSQL** stores the CMS and inbox together. Give the app and operator commands either `DATABASE_URL` or `DATABASE_URL_FILE`. The file must contain the full connection URL and have an absolute path outside the project and web root. Use an owner-only file (0600 on Unix) in a private directory. Remote connections validate server certificates. Configure a trusted CA for private servers.
-- Use an isolated PostgreSQL database and a dedicated account. Before first use, run `node scripts/init-postgres.mjs` with permission to create tables in the target schema. It initializes `account`, `sessions`, `documents`, `images`, `callco_submissions` and `callco_limits`. The application needs read and write access to these tables. A configured PostgreSQL connection takes priority over SQLite. Connection failures never switch the app to SQLite.
+- Use an isolated PostgreSQL database and a dedicated account. Before first use and before installing the reporting release, run `node scripts/init-postgres.mjs` with permission to create tables in the target schema. It initializes `account`, `sessions`, `report_viewers`, `report_sessions`, `documents`, `images`, `callco_submissions` and `callco_limits`. The application needs read and write access to these tables. A configured PostgreSQL connection takes priority over SQLite. Connection failures never switch the app to SQLite.
 - **SQLite** supports a single host. Leave both PostgreSQL settings empty and set `CALLCO_DATA_DIR` to a persistent absolute path outside the project, web root and cloud-sync folders. Restrict access to the service account (0700 on Unix or an owner-only ACL on Windows). The CMS uses `website.sqlite` and forms use `inbox.sqlite`. Without any storage settings, development uses `~/.callco-bpo` and production serves bundled content with writes disabled.
 
 ## Migrate from SQLite
@@ -32,7 +32,7 @@ CALLCO_TRUST_PROXY=0
 3. The import reads both SQLite files, preserves the admin password hash, content, uploads, submissions, PDFs and rate limits, and skips sessions. It seeds missing site and article documents from the release. It refuses a populated target and verifies every row before committing. The read-only `--check` compares both stores again **before any new writes**, including logins or inbox commands.
 4. After verification, start the app and scheduled jobs with the same PostgreSQL setting. Check the public site, blog and admin sign-in. Keep the SQLite originals private. For rollback before new writes, restore the previous release and SQLite settings. After any new writes, reconcile changes before switching stores to avoid losing data.
 
-Back up all six PostgreSQL tables together using a provider snapshot or `pg_dump`. For SQLite, use the online backup API for each file. Test restores in isolation.
+Back up all eight PostgreSQL tables together using a provider snapshot or `pg_dump`. For SQLite, use the online backup API for each file. Back up the OAuth token encryption key separately. Test restores in isolation with Google and Web3Forms credentials removed.
 
 ## Form protection
 

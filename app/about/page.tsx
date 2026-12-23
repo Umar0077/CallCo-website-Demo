@@ -1,17 +1,18 @@
+import { PageSchema } from '@/app/PageSchema'
 import { getSite } from '@/backend/cms'
 import { meta } from '@/backend/seo'
 import AboutPage from '@/frontend/about/AboutPage'
-import { brandName } from '@/shared/public-site'
 
 export async function generateMetadata() {
-  const site = await getSite()
-  return meta(
-    '/about',
-    `About ${brandName(site)} in ${site.city}`,
-    `Get to know ${site.name}, powered by ${site.partner}. Learn about our call center in ${site.city} and the people behind our customer engagement work.`,
-  )
+  return meta('/about')
 }
 
 export default async function About() {
-  return <AboutPage site={await getSite()} />
+  const site = await getSite()
+  return (
+    <>
+      <AboutPage site={site} />
+      <PageSchema page="/about" site={site} />
+    </>
+  )
 }

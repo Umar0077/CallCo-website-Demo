@@ -1,17 +1,18 @@
+import { PageSchema } from '@/app/PageSchema'
 import { getSite } from '@/backend/cms'
 import { meta } from '@/backend/seo'
 import PrivacyPage from '@/frontend/legal/PrivacyPage'
-import { brandName } from '@/shared/public-site'
 
 export async function generateMetadata() {
-  const site = await getSite()
-  return meta(
-    '/privacy',
-    'Privacy Policy',
-    `See how ${brandName(site)} handles website inquiries, recruitment information and résumés, and how to request access, corrections or deletion.`,
-  )
+  return meta('/privacy')
 }
 
 export default async function Privacy() {
-  return <PrivacyPage site={await getSite()} />
+  const site = await getSite()
+  return (
+    <>
+      <PrivacyPage site={site} />
+      <PageSchema page="/privacy" site={site} />
+    </>
+  )
 }
