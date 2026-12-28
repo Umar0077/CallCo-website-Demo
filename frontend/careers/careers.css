@@ -20,7 +20,7 @@
   grid-column: span 7;
 }
 .career-hero h1 {
-  font-size: clamp(40px, 4.9vw, 76px);
+  font-size: clamp(40px, 4.9vw, 4.75rem);
 }
 .career-hero h1 span {
   display: block;

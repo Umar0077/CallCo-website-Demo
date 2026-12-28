@@ -65,41 +65,39 @@ function SignalSlices({ shape }: { shape: string }) {
   if (shape === 'phone') {
     return (
       <g transform="translate(2 36) scale(.92) rotate(-24 180 110)">
-        <g className={styles.aperture}>
-          <g className={styles.cone}>
-            {Array.from({ length: 26 }, (_, i) => (
-              <ellipse
-                key={i}
-                cx={95 + i * 6.9}
-                cy={110}
-                rx={12 + i * 1.68}
-                ry={18 + i * 2.95}
-                strokeWidth={i === 25 ? 2 : 1.1}
-                opacity={0.96 - i * 0.02}
-              />
-            ))}
-            <path d="M52 110h305" stroke="#f3eadf" strokeDasharray="2 5" opacity=".7" />
-            {['var(--accent-light)', '#fffaf2', '#ffd19a'].map((stroke) => (
-              <ellipse
-                key={stroke}
-                className={styles.ripple}
-                cx="95"
-                cy="110"
-                rx="12"
-                ry="18"
-                opacity="0"
-                stroke={stroke}
-                strokeWidth="2.2"
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-            <g transform="translate(52 110)">
-              <g className={styles.beam}>
-                <path d="M-36 0H0" stroke={orange} strokeWidth="2" strokeLinecap="round" />
-                <Beacon color="#ffca82" />
-              </g>
-              <Beacon />
+        <g className={styles.cone}>
+          {Array.from({ length: 26 }, (_, i) => (
+            <ellipse
+              key={i}
+              cx={95 + i * 6.9}
+              cy={110}
+              rx={12 + i * 1.68}
+              ry={18 + i * 2.95}
+              strokeWidth={i === 25 ? 2 : 1.1}
+              opacity={0.96 - i * 0.02}
+            />
+          ))}
+          <path d="M52 110h305" stroke="#f3eadf" strokeDasharray="2 5" opacity=".7" />
+          {['var(--accent-light)', '#fffaf2', '#ffd19a'].map((stroke) => (
+            <ellipse
+              key={stroke}
+              className={styles.ripple}
+              cx="95"
+              cy="110"
+              rx="12"
+              ry="18"
+              opacity="0"
+              stroke={stroke}
+              strokeWidth="2.2"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          <g transform="translate(52 110)">
+            <g className={styles.beam}>
+              <path d="M-36 0H0" stroke={orange} strokeWidth="2" strokeLinecap="round" />
+              <Beacon color="#ffca82" />
             </g>
+            <Beacon />
           </g>
         </g>
       </g>
@@ -109,30 +107,28 @@ function SignalSlices({ shape }: { shape: string }) {
     <g transform="translate(180 108) rotate(-7) scale(.87)">
       {[-40, 0, 40].map((layer, n) => (
         <g key={layer} transform={`translate(0 ${layer})`} className={styles.deck}>
-          <g className={styles.unfold}>
-            <g className={styles.layer}>
-              {Array.from({ length: 8 }, (_, i) => (
-                <path
-                  key={i}
-                  opacity={0.97 - 0.055 * i}
-                  transform={`translate(0 ${i * 1.5})`}
-                  fill={i === 0 ? '#ac693442' : undefined}
-                  strokeWidth={i === 0 ? 2 : 0.85}
-                  d={plate}
-                />
-              ))}
+          <g className={styles.layer}>
+            {Array.from({ length: 8 }, (_, i) => (
               <path
-                className={styles.trace}
+                key={i}
+                opacity={0.97 - 0.055 * i}
+                transform={`translate(0 ${i * 1.5})`}
+                fill={i === 0 ? '#ac693442' : undefined}
+                strokeWidth={i === 0 ? 2 : 0.85}
                 d={plate}
-                stroke={n === 1 ? orange : '#fffdf7'}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                pathLength="100"
-                strokeDasharray="7 93"
               />
-              <g className={styles.spark} style={{ offsetPath: `path("${plate}")` }}>
-                <Beacon color={n === 1 ? orange : '#fff4e9'} />
-              </g>
+            ))}
+            <path
+              className={styles.trace}
+              d={plate}
+              stroke={n === 1 ? orange : '#fffdf7'}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              pathLength="100"
+              strokeDasharray="7 93"
+            />
+            <g className={styles.spark} style={{ offsetPath: `path("${plate}")` }}>
+              <Beacon color={n === 1 ? orange : '#fff4e9'} />
             </g>
           </g>
         </g>
@@ -155,7 +151,7 @@ export function ServiceArt({ shape }: { shape: string }) {
           <stop offset="1" stopColor={colors[4]} />
         </linearGradient>
       </defs>
-      <g stroke={`url(#${id})`} className={styles.slices}>
+      <g stroke={`url(#${id})`}>
         <SignalSlices shape={shape} />
       </g>
     </svg>

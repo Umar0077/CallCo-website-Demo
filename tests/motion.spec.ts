@@ -39,19 +39,22 @@ test('the new wordmark fits the navigation and live waves respect motion setting
 test('hover keeps the CTA and tilt container stable, and a page change resets scroll', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('callco-intro', 'seen'))
   await page.goto('/')
-  await expect(page.locator('html')).toHaveClass(/lenis/)
   const button = page.locator('.hero .action').first()
   const label = button.locator('span')
   const bounds = await button.boundingBox()
-  await button.hover({ position: { x: 12, y: 22 } })
-  await expect.poll(() => label.evaluate((el) => el.style.transform)).toContain('translate3d')
+  await expect.poll(async () => {
+    await button.hover({ position: { x: 12, y: 22 } })
+    return label.evaluate((el) => el.style.transform)
+  }).toContain('translate3d')
   expect(await button.boundingBox()).toEqual(bounds)
   await page.mouse.wheel(0, 250)
   await expect(page.locator('.bar')).toHaveClass(/compact/)
   await expect.poll(() => label.evaluate((el) => el.style.transform)).toBe('')
-  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(250)
+  const position = () => page.evaluate(() => scrollY)
+  const afterWheel = await position()
+  expect(afterWheel).toBeGreaterThan(0)
   await page.mouse.wheel(0, 10)
-  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(260)
+  await expect.poll(position).toBeGreaterThan(afterWheel)
   const card = page.locator('[data-tilt]').first()
   await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.waitForTimeout(500)
@@ -65,7 +68,6 @@ test('hover keeps the CTA and tilt container stable, and a page change resets sc
   await expect(page).toHaveURL(/about$/)
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(page.locator('html')).not.toHaveClass(/lenis/)
   await expect(page.locator('.follower')).toHaveCSS('opacity', '0')
 })
 
@@ -79,8 +81,7 @@ test('mobile swiping across the hero keeps the lightweight scene', async ({ page
     .locator('.hero')
     .dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 180, clientY: 600 })
   await page.mouse.wheel(0, 260)
-  await page.waitForTimeout(750)
-  await expect(page.locator('html')).not.toHaveClass(/lenis/)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
   await expect(core.locator('canvas')).toHaveCount(0)
   await expect(core.locator('img')).toBeVisible()
 })
@@ -127,6 +128,42 @@ function serviceFrame(art: Locator) {
     }),
   ))
 }
+
+test('Services allows repeated native wheel input and reversal over artwork and navigation', async ({ page }) => {
+  await page.goto('/services')
+  const art = page.locator('#service-1 .service-art')
+  const index = page.getByRole('navigation', { name: 'On this page' })
+  await art.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(index.locator('a[aria-current]')).toHaveAttribute('href', '#service-1')
+  await expect.poll(() => serviceFrame(art)).not.toEqual([])
+
+  // Inspect actual wheel events after dispatch, including listeners registered on window.
+  const wheels = await page.evaluateHandle(() => {
+    const events: WheelEvent[] = []
+    window.addEventListener('wheel', event => events.push(event), { capture: true, passive: true })
+    return events
+  })
+  const position = () => page.evaluate(() => scrollY)
+  for (const target of [art, index]) {
+    await target.hover()
+    const start = await position()
+    for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 120)
+    await expect.poll(position).toBeGreaterThan(start + 180)
+    for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -120)
+    await expect.poll(position).toBeLessThan(start + 90)
+  }
+  expect(await wheels.evaluate(events => events.length)).toBeGreaterThan(0)
+  expect(await wheels.evaluate(events => events.some(event => event.defaultPrevented))).toBe(false)
+  await expect(art).toBeInViewport()
+  await expect.poll(() => serviceFrame(art)).not.toEqual([])
+  const frame = await serviceFrame(art)
+  await expect.poll(async () => {
+    const next = await serviceFrame(art)
+    return next.length === frame.length && next.some((value, i) => value !== frame[i])
+  }).toBe(true)
+  await index.getByRole('link').last().click()
+  await expect(index.locator('a[aria-current]')).toHaveAttribute('href', '#service-2')
+})
 
 test('services hero animates without hover and the index follows scrolling', async ({ page }) => {
   await page.goto('/services')

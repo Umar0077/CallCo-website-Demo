@@ -24,7 +24,14 @@
   accent-color: var(--accent);
   --ease: cubic-bezier(0.22, 0.86, 0.26, 1);
   --gutter: clamp(22px, 6.55vw, 150px);
+  --page-width: 1640px;
   --space: clamp(64px, 7.5vw, 112px);
+}
+/* Let wide screens grow with the header, preserving browser text-size preferences. */
+@media (min-width: 1440px) {
+  html:has(.bar) {
+    font-size: clamp(100%, calc(40% + .67vw), 125%);
+  }
 }
 html {
   scroll-padding-top: 110px;
@@ -34,7 +41,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font:
-    400 16px/1.6 var(--font-geist-sans),
+    400 1rem/1.6 var(--font-geist-sans),
     Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -65,7 +72,7 @@ button {
   outline-offset: 5px;
 }
 .wrap {
-  width: min(calc(100% - 2 * var(--gutter)), 1240px);
+  width: min(calc(100% - 2 * var(--gutter)), var(--page-width));
   margin-inline: auto;
 }
 .section {
@@ -144,14 +151,14 @@ h3 {
   justify-content: center;
   gap: 20px;
   padding: 0 26px;
-  min-height: 56px;
+  min-height: clamp(56px, 3.3vw, 64px);
   border-radius: 60px;
   background: var(--accent-gradient);
   box-shadow:
     0 8px 32px var(--halo),
     inset 0 1px 0 #ffefcf80;
   color: var(--on-accent);
-  font-size: 15px;
+  font-size: .9375rem;
   font-weight: 610;
   letter-spacing: -0.015em;
   isolation: isolate;

@@ -1,6 +1,6 @@
 # CallCo BPO
 
-A Next.js App Router site with TypeScript, Geist, Tailwind and custom CSS. The home page uses an original Three.js headset model with GLSL studio lighting. Capable desktops start the live scene automatically. Touch devices wait for a tap on the headset. Software graphics, data saver and reduced motion use a matching render. Desktop wheel steps glide with Lenis. Precision gestures and touch scrolling use browser inertia. CSS timelines, viewport observers, Web Animations and Motion handle section and directory transitions.
+A Next.js App Router site with TypeScript, Geist, Tailwind and custom CSS. The home page uses an original Three.js headset model with GLSL studio lighting. Capable desktops start the live scene automatically. Touch devices wait for a tap on the headset. Software graphics, data saver and reduced motion use a matching render. Wheel, trackpad and touch input use native browser scrolling. Decorative loops rest during scrolling and while offscreen. CSS timelines, viewport observers, Web Animations and Motion handle section and directory transitions.
 
 The CallCo by Bali Tech wordmark is rendered as inline SVG in `frontend/components/BrandMark.tsx`. The header and mobile menu use a wider arrangement for small sizes. The footer uses the full proportions. The original PNG is preserved in `public/callco.png` for organization metadata. The browser tab uses a simplified crescent in `app/icon.svg`.
 

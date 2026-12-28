@@ -1,46 +1,6 @@
-import Lenis from 'lenis'
-
-// A wheel with distinct notches benefits from a short glide. Let the browser
-// handle precision gestures (which already have inertia), zoom and horizontal pans.
-function smoothWheel() {
-  let precisionUntil = 0
-  const lenis = new Lenis({
-    autoRaf: true,
-    lerp: 0.135,
-    stopInertiaOnNavigate: true,
-    prevent: (el) => el.matches('dialog, textarea, select, [contenteditable]'),
-    virtualScroll: ({ event }) => {
-      if (!(event instanceof WheelEvent) || event.ctrlKey || event.shiftKey || event.defaultPrevented)
-        return false
-      if (
-        event.deltaMode === WheelEvent.DOM_DELTA_PIXEL &&
-        (event.deltaX !== 0 || Math.abs(event.deltaY) < 25 || !Number.isInteger(event.deltaY))
-      ) {
-        precisionUntil = event.timeStamp + 160
-      }
-      if (event.timeStamp < precisionUntil) {
-        interrupt()
-        return false
-      }
-      return true
-    },
-  })
-  function interrupt() {
-    if (lenis.isScrolling === 'smooth') lenis.reset()
-  }
-  // Stop gliding before a keyboard command, link, scrollbar drag or modal.
-  window.addEventListener('keydown', interrupt, true)
-  window.addEventListener('pointerdown', interrupt, true)
-  return () => {
-    window.removeEventListener('keydown', interrupt, true)
-    window.removeEventListener('pointerdown', interrupt, true)
-    lenis.destroy()
-  }
-}
-
 // Read the stationary hit area only on entry. Move a child, never the surface
 // that the pointer position is measured against.
-function pointerMotion(cursor: HTMLDivElement) {
+export function animateDesktop(cursor: HTMLDivElement) {
   const poster = document.querySelector<HTMLElement>('.hero .core img')
   const movers = new Map<HTMLElement, { x: number; y: number; tilt: boolean }>()
   let item: HTMLElement | null = null
@@ -134,14 +94,5 @@ function pointerMotion(cursor: HTMLDivElement) {
     cancelAnimationFrame(frame)
     for (const node of movers.keys()) node.style.transform = ''
     if (poster) poster.style.translate = ''
-  }
-}
-
-export function animateDesktop(cursor: HTMLDivElement) {
-  const stopWheel = smoothWheel()
-  const stopPointer = pointerMotion(cursor)
-  return () => {
-    stopPointer()
-    stopWheel()
   }
 }

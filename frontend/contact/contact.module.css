@@ -9,7 +9,7 @@
   position: relative;
 }
 .hero h1 {
-  font-size: clamp(40px, 5.48vw, 86px);
+  font-size: clamp(40px, 5.48vw, 5.375rem);
   line-height: 1.08;
 }
 .hero > svg {

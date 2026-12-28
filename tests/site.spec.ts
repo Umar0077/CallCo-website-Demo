@@ -70,7 +70,7 @@ test('site routes, responsive layouts, metadata, contact links and visual fallba
       await expect(page.locator('.core canvas')).toHaveCount(0)
       await expect(page.locator('.core img')).toBeVisible()
     }
-    for (const width of [1440, 1024, 768, 390, 360, 320]) {
+    for (const width of [1920, 1440, 1024, 768, 390, 360, 320]) {
       await page.setViewportSize({ width, height: 844 })
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth), {
@@ -89,6 +89,22 @@ test('site routes, responsive layouts, metadata, contact links and visual fallba
   expect(locations.map(([, href]) => new URL(href).pathname).sort()).toEqual([...pages].sort())
   expect((await request.get('/robots.txt')).ok()).toBeTruthy()
 })
+test('wide desktop hero and cards grow with the navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 1905, height: 911 })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  const header = (await page.locator('header.bar').boundingBox())!
+  for (const selector of ['.hero-inner', '.service-tiles']) {
+    const region = (await page.locator(selector).boundingBox())!
+    expect(region.width).toBeGreaterThan(header.width * .93)
+    expect(region.x).toBeGreaterThanOrEqual(header.x)
+  }
+  const headline = page.locator('.hero h1')
+  expect(await headline.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(85)
+  const actions = (await page.locator('.hero .actions').boundingBox())!
+  expect(actions.y + actions.height).toBeLessThan(911)
+})
+
 test('mobile navigation, campaign filters, search and inquiry context', async ({ page }) => {
   await stubOfficeMap(page)
   await page.setViewportSize({ width: 390, height: 844 })

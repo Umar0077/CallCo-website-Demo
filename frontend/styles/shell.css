@@ -6,7 +6,7 @@
   pointer-events: none;
 }
 .bar {
-  --bar-width: min(calc(100vw - 2 * var(--gutter) + 48px), 1688px);
+  --bar-width: min(calc(100vw - 2 * var(--gutter) + 48px), calc(var(--page-width) + 48px));
   --bar-scale: 0.96;
   --bar-inset: calc(var(--bar-width) * (1 - var(--bar-scale)) / 2);
   position: fixed;
@@ -31,23 +31,14 @@
   overflow: hidden;
   border-radius: 60px;
   border: 1px solid #fff8ed38;
-  background: linear-gradient(125deg, #2a2b30f7, #16171bfa 43%, #242324f7);
+  background:
+    linear-gradient(104deg, #fffcf417, transparent 26% 68%, #ffb7690f),
+    linear-gradient(180deg, #232429fb, #101115fb);
   box-shadow:
     inset 0 1px 0 #ffffff36,
     inset 0 -1px 0 #fff2e41a,
     inset 0 0 18px #ffe5c105,
     0 10px 32px #0003;
-}
-@supports (backdrop-filter: blur(1px)) {
-  .bar-glass {
-    background:
-      linear-gradient(104deg, #fffcf417, transparent 26% 68%, #ffb7690f),
-      linear-gradient(180deg, #232429cf, #101115e6);
-  }
-  /* The top of each page is already a smooth gradient. Blur moving content only. */
-  .bar.compact .bar-glass {
-    backdrop-filter: blur(14px) saturate(135%);
-  }
 }
 .bar-glass::before,
 .bar-glass::after {
@@ -98,17 +89,7 @@
 }
 @media (min-width: 1500px) {
   .bar {
-    --bar-scale: 0.87;
-  }
-}
-@media (min-width: 1660px) {
-  .bar {
-    --bar-scale: 0.8;
-  }
-}
-@media (min-width: 1810px) {
-  .bar {
-    --bar-scale: 0.74;
+    --bar-scale: 0.92;
   }
 }
 .brand,
@@ -140,7 +121,7 @@
   position: relative;
   padding: 12px clamp(10px, 1.06vw, 20px);
   border-radius: 50px;
-  font-size: clamp(15px, 0.81vw, 17px);
+  font-size: clamp(15px, .94vw, 18px);
   letter-spacing: -0.012em;
   color: #d7d6da;
   font-weight: 510;

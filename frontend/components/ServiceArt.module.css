@@ -33,7 +33,7 @@
 .trace { stroke-dashoffset: -22px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Hover and scroll use outer groups, so neither restarts an idle loop. */
+  /* Hover on the outer groups keeps each idle loop in phase. */
   html:not([data-paused]) .wave {
     transform-origin: 180px 120px;
     transform: scaleY(calc(1 + 0.08 * var(--lit, 0)));
@@ -122,42 +122,4 @@
   from { transform: translateX(0); opacity: 0 }
   14%, 78% { opacity: 1 }
   to { transform: translateX(305px); opacity: 0 }
-}
-
-/* Use the unclipped card as the timeline subject. The clipped SVG wrapper
-   would otherwise treat its own bounds as the scrollport. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-paused]) [data-service]:has(.slices) {
-      view-timeline-name: --service-entry;
-    }
-    html:not([data-paused]) :is(.band, .aperture, .unfold) {
-      animation: assemble linear both;
-      animation-timeline: --service-entry;
-      animation-range: entry 4% entry 64%;
-    }
-    .band {
-      transform-origin: 180px 120px;
-      --start: scaleY(0.18);
-    }
-    .aperture {
-      transform-origin: 72px 110px;
-      --start: rotate(12deg) scale(0.56, 0.32);
-    }
-    .unfold {
-      --start: translateY(calc(-38px * var(--depth))) scaleY(0.56);
-    }
-    html:not([data-paused]) .band:nth-child(2),
-    html:not([data-paused]) .deck:nth-child(2) .unfold {
-      animation-range: entry 12% entry 72%;
-    }
-    html:not([data-paused]) .band:last-child,
-    html:not([data-paused]) .deck:first-child .unfold {
-      animation-range: entry 20% entry 80%;
-    }
-  }
-}
-@keyframes assemble {
-  from { opacity: 0.54; transform: var(--start) }
-  to { opacity: 1; transform: none }
 }

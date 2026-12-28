@@ -41,15 +41,33 @@ export function Motion() {
     let stopDesktop: (() => void) | undefined
     let stopReveals: (() => void) | undefined
     let revision = 0
-    // A route can still be hydrating when the layout becomes interactive.
-    // Pause the actual loops without mutating attributes on server-rendered nodes.
+    // Cache visible loops at intersection boundaries. No DOM reads or scroll position
+    // writes on wheel/touch input, and no per-frame work to drive scrolling.
+    const visible = new Map<Element, Animation[]>()
+    let resumeTimer: number | undefined
+    function sync(loops: Animation[], running: boolean) {
+      for (const loop of loops) {
+        if (running && loop.playState === 'paused') loop.play()
+        else if (!running && loop.playState === 'running') loop.pause()
+      }
+    }
+    function resume() {
+      resumeTimer = undefined
+      visible.forEach(loops => sync(loops, true))
+    }
+    function onScroll() {
+      if (!visible.size && resumeTimer === undefined) return
+      if (resumeTimer === undefined) visible.forEach(loops => sync(loops, false))
+      clearTimeout(resumeTimer)
+      resumeTimer = window.setTimeout(resume, 140)
+    }
     const backgrounds = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
-        for (const loop of target.getAnimations({ subtree: true })) {
-          if (loop.effect?.getTiming().iterations !== Infinity) continue
-          if (isIntersecting && loop.playState === 'paused') loop.play()
-          else if (!isIntersecting && loop.playState === 'running') loop.pause()
-        }
+        const loops = target.getAnimations({ subtree: true })
+          .filter(loop => loop.effect?.getTiming().iterations === Infinity)
+        if (isIntersecting && loops.length) visible.set(target, loops)
+        else visible.delete(target)
+        sync(loops, isIntersecting && resumeTimer === undefined)
       }
     })
     function setup() {
@@ -57,6 +75,7 @@ export function Motion() {
       stopDesktop?.()
       stopDesktop = undefined
       backgrounds.disconnect()
+      visible.clear()
       if (media.matches || document.documentElement.hasAttribute(flag)) {
         stopReveals?.()
         stopReveals = undefined
@@ -73,12 +92,15 @@ export function Motion() {
       }
     }
     const frame = requestAnimationFrame(setup)
+    window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('callco-motion', setup)
     media.addEventListener('change', setup)
     desktop.addEventListener('change', setup)
     return () => {
       ++revision
       backgrounds.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      clearTimeout(resumeTimer)
       cancelAnimationFrame(frame)
       stopDesktop?.()
       stopReveals?.()

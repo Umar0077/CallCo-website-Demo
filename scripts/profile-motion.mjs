@@ -88,12 +88,6 @@ try {
   await page.mouse.move(475, 370)
   await sample('hero scroll', wheel)
   async function inspect(selector) {
-    // Finish any wheel inertia before repositioning to a specific card.
-    await page.waitForFunction(() => !document.documentElement.classList.contains('lenis-scrolling'))
-    // Lenis ignores a synthetic jump on the same frame as its last wheel event.
-    await page.evaluate(
-      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-    )
     await page
       .locator(selector)
       .first()
@@ -102,13 +96,18 @@ try {
     await hover(selector)
   }
   await inspect('[data-tilt]')
-  await sample('services scroll', wheel)
+  await sample('homepage cards scroll', wheel)
   await inspect('.campaign-preview li a')
   await inspect('.process li:nth-child(2)')
   await inspect('.reasons article')
   await inspect('.recruit .action')
   await inspect('.photos button')
   await inspect('.bar > nav a[href="/careers"]')
+  await page.goto(new URL('/services', base).href)
+  await page.waitForTimeout(1000)
+  await sample('services hero scroll', wheel)
+  await inspect('#service-1 .service-visual')
+  await sample('services detail scroll', wheel)
   await page.goto(new URL('/careers', base).href)
   await page.waitForTimeout(1700)
   await hover('.career-portrait')

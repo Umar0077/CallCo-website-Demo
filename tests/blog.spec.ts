@@ -90,9 +90,10 @@ test('blog artwork responds to pointer movement and both motion preferences', as
   await expect.poll(loops).toBe(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect.poll(loops).toBeGreaterThan(0)
-  await expect(page.locator('html')).toHaveClass(/lenis/)
-  await art.hover({ position: { x: 60, y: 80 } })
-  await expect.poll(() => art.evaluate(el => el.style.transform)).toContain('rotateX')
+  await expect.poll(async () => {
+    await art.hover({ position: { x: 60, y: 80 } })
+    return art.evaluate(el => el.style.transform)
+  }).toContain('rotateX')
   await page.getByRole('button', { name: 'Pause motion' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-paused', '')
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
