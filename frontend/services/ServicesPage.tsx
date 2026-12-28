@@ -1,8 +1,9 @@
 import type { Site } from '@/shared/content'
-import { Check } from 'lucide-react'
+import { ArrowDown, Check, PhoneCall } from 'lucide-react'
 import { Action, Label, TextLink } from '@/frontend/components/ui'
 import { WorkplaceImage } from '@/frontend/components/Offerings'
-import { ServiceArt } from '@/frontend/components/ServiceArt'
+import ServiceIndex from './ServiceIndex'
+import { ServiceArt, ServiceMarker } from '@/frontend/components/ServiceArt'
 import styles from './services.module.css'
 
 // Match the form's machine values, never the order or icon of an edited service.
@@ -37,14 +38,7 @@ const checklist = [
 function ServicesList({ services }: { services: Site['services'] }) {
   return (
     <section className="wrap service-list" aria-label="Service details">
-      <nav className={styles.index} aria-label="On this page">
-        {services.map((service, index) => (
-          <a key={service.title} href={'#service-' + index}>
-            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            {service.title}
-          </a>
-        ))}
-      </nav>
+      <ServiceIndex titles={services.map(service => service.title)} />
       {services.map((service, index) => {
         const example = examples.get(service.title)
         return (
@@ -55,12 +49,12 @@ function ServicesList({ services }: { services: Site['services'] }) {
             tabIndex={-1}
             data-service={service.icon}
           >
-            <div className={styles.definition}>
-              <p className="micro">Service {String(index + 1).padStart(2, '0')}</p>
+            <div className={styles.definition} data-reveal>
+              <ServiceMarker shape={service.icon} index={index} />
               <h2>{service.title}</h2>
               <p className="lead">{service.details}</p>
             </div>
-            <div className={styles.example}>
+            <div className={styles.example} data-service-example data-reveal>
               <div className={`service-visual ${styles.art}`}>
                 <ServiceArt shape={service.icon} />
               </div>
@@ -89,26 +83,33 @@ function ServicesList({ services }: { services: Site['services'] }) {
   )
 }
 
-// Group the bars into four paths so each phrase can move as a unit.
+// Short groups of bars animate independently, like syllables in a call.
 const phrases = [
   [2, 3, 4, 7, 4, 8, 15, 11, 21, 14, 9, 12, 6, 4, 3, 2, 3, 6, 4, 3],
   [4, 8, 5, 12, 18, 12, 27, 36, 22, 31, 19, 9, 15, 9, 5, 4, 7, 4, 3, 5],
   [8, 4, 10, 13, 21, 12, 18, 9, 5, 3, 6, 10, 17, 22, 14, 9, 7, 4, 5, 3],
   [4, 9, 6, 13, 22, 15, 24, 12, 9, 4, 7, 4, 4, 2, 3, 2, 1, 2, 1, 1],
-].map((levels, index) =>
-  levels.map((h, i) => `M${40 + index * 120 + i * 6} ${50 - h}v${h * 2}`).join(' '),
+].flatMap((levels, group) =>
+  [0, 5, 10, 15].map(start =>
+    levels.slice(start, start + 5).map((h, i) =>
+      `M${40 + group * 120 + (start + i) * 6} ${50 - h}v${h * 2}`,
+    ).join(' '),
+  ),
 )
 
 function VoiceSignal() {
   return (
-    <div className={`${styles.signal} ${styles.voice}`} aria-hidden="true">
-      <svg viewBox="0 0 560 100" fill="none" strokeLinecap="round" strokeWidth="2.6">
-        {phrases.map((phrase) => (
-          <path key={phrase} d={phrase} />
-        ))}
-      </svg>
-      <i className={styles.pulse} />
-      <i className={styles.node} />
+    <div className={styles.voice} aria-hidden="true">
+      <span><PhoneCall size={21} strokeWidth={1.75} /></span>
+      <div className={styles.signal}>
+        <svg viewBox="0 0 560 100" fill="none" strokeLinecap="round" strokeWidth="3">
+          {phrases.map((phrase, i) => (
+            <path key={phrase} d={phrase} style={{ animationDelay: `${-i * .13}s` }} />
+          ))}
+        </svg>
+        <i className={styles.pulse} />
+        <i className={styles.node} />
+      </div>
     </div>
   )
 }
@@ -128,6 +129,7 @@ export default function ServicesPage({ site }: { site: Site }) {
             <path
               key={i}
               d={`M-10 ${392 + 6 * i} C270 ${610 - i * 4} 355 ${320 - i * 8} 560 ${277 - i * 5} S902 ${-64 + 8 * i} 1120 ${164 + 11 * i}`}
+              className={i === 8 ? styles.current : undefined}
               stroke="currentColor"
               strokeWidth={i === 8 ? 1.5 : 0.8}
               opacity={i === 8 ? 0.6 : 0.22}
@@ -137,15 +139,24 @@ export default function ServicesPage({ site }: { site: Site }) {
         <div className="wrap grid12">
           <div className={`service-intro-copy ${styles.copy}`}>
             <Label>Services for businesses</Label>
-            <h1>Customer calls and the <span className="ink">work that follows</span></h1>
+            <h1>
+              <span>Customer calls</span>{' '}
+              <span>and the <span className="ink">work</span></span>{' '}
+              <span className="ink">that follows</span>
+            </h1>
             <p className={`lead ${styles.description}`}>
               You decide where you need help. We can discuss a single step, such as returning a
               requested call, or a longer process that includes the conversation, a written update
               and follow-up by another team.
             </p>
-            <TextLink href="#brief">What to send us</TextLink>
+            <div className={`actions ${styles.introActions}`}>
+              <Action href="/contact#inquiry">Talk to our team</Action>
+              <a className="text-link" href="#brief">What to send us <ArrowDown size={18} aria-hidden="true" /></a>
+            </div>
           </div>
           <div className={styles.studio}>
+            <div className={styles.dial} aria-hidden="true" />
+            <div className={styles.orbit} aria-hidden="true"><i /><i /></div>
             <WorkplaceImage gallery={site.gallery} index={2} preload />
             <VoiceSignal />
           </div>

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 
 test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } })
 
@@ -114,6 +114,79 @@ test('campaign hover, callback and service artwork respect motion preferences', 
   await expect.poll(() => backdrop.evaluate((el) => el.getAnimations().length)).toBe(0)
   await expect(service.locator('.service-art')).toHaveCSS('transform', 'none')
 })
+
+// Sample the rendered properties. A running timeline alone could be a
+// scroll reveal or an animation that never changes the visible illustration.
+function serviceFrame(art: Locator) {
+  return art.evaluateAll(elements => elements.flatMap(el =>
+    el.getAnimations({ subtree: true }).flatMap(({ effect, playState }) => {
+      if (playState !== 'running' || effect?.getTiming().iterations !== Infinity) return []
+      if (!(effect instanceof KeyframeEffect) || !effect.target) return []
+      const s = getComputedStyle(effect.target)
+      return [s.transform, s.translate, s.scale, s.rotate, s.opacity, s.offsetDistance, s.strokeDashoffset]
+    }),
+  ))
+}
+
+test('services hero animates without hover and the index follows scrolling', async ({ page }) => {
+  await page.goto('/services')
+  const hero = page.locator('.service-intro')
+  const waveform = hero.locator('div svg[viewBox="0 0 560 100"]')
+  await expect(hero.getByRole('link', { name: 'Talk to our team' })).toHaveAttribute('href', '/contact#inquiry')
+  await expect.poll(() => serviceFrame(waveform)).not.toEqual([])
+  const before = await serviceFrame(waveform)
+  await expect.poll(() => serviceFrame(waveform)).not.toEqual(before)
+
+  const selected = page.locator('.service-list nav a[aria-current="location"]')
+  for (const index of [1, 2, 0]) {
+    const id = '#service-' + index
+    await page.locator(id).evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect(selected).toHaveAttribute('href', id)
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await hero.scrollIntoViewIfNeeded()
+  await expect.poll(() => serviceFrame(hero)).toEqual([])
+})
+
+for (const route of ['/', '/services']) {
+  test.describe(`idle service illustrations on ${route}`, () => {
+    if (route === '/') test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+    test('each illustration moves without hover and respects visibility and motion preferences', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('callco-intro', 'seen'))
+      await page.goto(route)
+      const art = page.locator('[data-service] .service-art')
+      const center = (item: Locator) => item.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
+      await expect(art).toHaveCount(3)
+      for (const item of await art.all()) {
+        await center(item)
+        await expect(item).toBeInViewport()
+        await expect(page.locator('[data-service]:hover')).toHaveCount(0)
+        await expect.poll(() => serviceFrame(item)).not.toEqual([])
+        const before = await serviceFrame(item)
+        await expect.poll(async () => {
+          const after = await serviceFrame(item)
+          return after.length === before.length && after.some((value, i) => value !== before[i])
+        }).toBe(true)
+      }
+
+      const toggle = page.getByRole('button', { name: 'Pause motion' })
+      await center(toggle)
+      await expect(art.last()).not.toBeInViewport()
+      await expect.poll(() => serviceFrame(art)).toEqual([])
+      await center(art.first())
+      await expect.poll(() => serviceFrame(art.first())).not.toEqual([])
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await expect.poll(() => serviceFrame(art)).toEqual([])
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await expect.poll(() => serviceFrame(art.first())).not.toEqual([])
+      await toggle.click()
+      await expect(page.locator('html')).toHaveAttribute('data-paused', '')
+      await center(art.first())
+      await expect.poll(() => serviceFrame(art)).toEqual([])
+    })
+  })
+}
 
 test('the lower homepage keeps its controls stable while the artwork responds', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('callco-intro', 'seen'))

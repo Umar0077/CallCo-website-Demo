@@ -1,14 +1,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight, Headphones, Network, PhoneOutgoing, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import type { Site } from '@/shared/content'
 import { brandName } from '@/shared/public-site'
 import { Label, TextLink } from './ui'
 import { CampaignList, CampaignNotice } from './CampaignList'
-import { ServiceArt } from './ServiceArt'
+import { ServiceArt, ServiceMarker } from './ServiceArt'
 import './offerings.css'
-
-const icons: Record<string, LucideIcon> = { headphones: Headphones, phone: PhoneOutgoing, network: Network }
 
 type WorkplaceImageProps = { gallery: Site['gallery']; index: number; preload?: boolean }
 
@@ -43,32 +41,29 @@ export function ServicesPreview({ services }: { services: Site['services'] }) {
           <TextLink href="/services">Explore all services</TextLink>
         </div>
         <ul className="service-tiles">
-          {services.map((service, index) => {
-            const Icon = icons[service.icon] ?? Network
-            return (
-              <li
-                key={service.title}
-                data-tilt
-                data-stagger={index % 3}
-                data-service={service.icon}
-                data-reveal
-              >
-                <Link href={'/services#service-' + index}>
-                  <div className="service-visual">
-                    <ServiceArt shape={service.icon} />
-                  </div>
-                  <div className="service-tile-body">
-                    <div>
-                      <Icon size={22} aria-hidden="true" />
-                      <ArrowUpRight size={23} aria-hidden="true" />
-                    </div>
-                    <h3>{service.title}</h3>
-                    <p>{service.summary}</p>
-                  </div>
-                </Link>
-              </li>
-            )
-          })}
+          {services.map((service, index) => (
+            <li
+              key={service.title}
+              data-tilt
+              data-stagger={index % 3}
+              data-service={service.icon}
+              data-reveal
+            >
+              <Link href={'/services#service-' + index}>
+                <div className="service-tile-top">
+                  <ServiceMarker shape={service.icon} index={index} />
+                  <span className="service-arrow"><ArrowUpRight size={20} aria-hidden="true" /></span>
+                </div>
+                <div className="service-visual">
+                  <ServiceArt shape={service.icon} />
+                </div>
+                <div className="service-tile-body">
+                  <h3>{service.title}</h3>
+                  <p>{service.summary}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

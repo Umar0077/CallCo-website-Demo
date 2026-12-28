@@ -1,91 +1,111 @@
-/* Resting poses. SVG transforms below operate in viewBox units. */
-.packet {
+.marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--service-accent);
+  font: 600 .75rem/1 var(--font-geist-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .1em;
+}
+.marker::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+  opacity: .55;
+}
+.marker svg { order: -1; }
+
+/* One coordinate system for the ink, flight paths and moving lights. */
+.packet, .spark {
   offset-anchor: 0 0;
   offset-rotate: 0deg;
   offset-distance: 29%;
 }
-.band:last-child .packet {
-  offset-distance: 78%;
-}
+.band:last-child .packet { offset-distance: 78%; }
 @supports not (offset-path: path('M0 0L1 1')) {
-  .packet {
-    display: none;
-  }
+  .packet, .spark { display: none; }
 }
-.beam {
-  opacity: 0;
-}
-.deck {
-  --depth: 0;
-  --edge: -77px;
-}
-.deck:first-child {
-  --depth: -1;
-  --edge: -42px;
-}
-.deck:last-child {
-  --depth: 1;
-  --edge: -56px;
-}
-.trace {
-  stroke-dashoffset: var(--edge);
-}
+.beam { opacity: 0; }
+.deck { --depth: 0; --phase: -3.6s; }
+.deck:first-child { --depth: -1; --phase: -1.2s; }
+.deck:last-child { --depth: 1; --phase: -2.4s; }
+.trace { stroke-dashoffset: -22px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The parent card controls --lit for focus, pointer and press. Keep these
-     transformations separate from the card tilt and the initial reveal. */
+  /* Hover and scroll use outer groups, so neither restarts an idle loop. */
   html:not([data-paused]) .wave {
     transform-origin: 180px 120px;
-    transform: scaleY(calc(1 + 0.095 * var(--lit, 0)));
+    transform: scaleY(calc(1 + 0.08 * var(--lit, 0)));
     transition: transform 620ms var(--ease);
   }
+  html:not([data-paused]) .swell {
+    transform-origin: 180px 120px;
+    animation: resonate 5.4s ease-in-out infinite;
+  }
+  html:not([data-paused]) .band:nth-child(2) .swell { animation-delay: -.65s; }
+  html:not([data-paused]) .band:last-child .swell { animation-delay: -1.3s; }
   html:not([data-paused]) .packet {
-    offset-distance: calc(29% + 55% * var(--lit, 0));
-    transition: offset-distance 1.25s cubic-bezier(0.28, 0.24, 0.16, 1);
+    animation: relay 4.2s linear -1.2s infinite;
   }
   html:not([data-paused]) .band:last-child .packet {
-    offset-distance: calc(78% - 59% * var(--lit, 0));
-    transition-duration: 1.55s;
+    animation: relay 5.5s linear -1s infinite reverse;
   }
 
   html:not([data-paused]) .cone {
     transform-origin: 72px 110px;
-    transform: rotate(calc(5deg * var(--lit, 0))) scaleY(calc(1 + 0.14 * var(--lit, 0)));
+    transform: rotate(calc(5deg * var(--lit, 0))) scaleY(calc(1 + .1 * var(--lit, 0)));
     transition: transform 720ms var(--ease);
   }
-  .ripple {
+  html:not([data-paused]) .ripple {
     transform-box: fill-box;
     transform-origin: center;
+    animation: transmit 3.9s linear infinite;
   }
-  html:not([data-paused]) [data-service]:is(:hover, :focus-within, :active) .ripple {
-    animation: transmit 1.12s cubic-bezier(0.32, 0.05, 0.34, 1);
-  }
-  html:not([data-paused]) [data-service]:is(:hover, :focus-within, :active) .ripple + .ripple {
-    animation-delay: 0.19s;
-  }
-  html:not([data-paused]) [data-service]:is(:hover, :focus-within, :active) .beam {
-    animation: transmit-light 1.12s cubic-bezier(0.32, 0.05, 0.34, 1);
+  html:not([data-paused]) .ripple + .ripple { animation-delay: -1.3s; }
+  html:not([data-paused]) .ripple + .ripple + .ripple { animation-delay: -2.6s; }
+  html:not([data-paused]) .beam {
+    animation: transmit-light 3.9s ease-in-out -.5s infinite;
   }
 
   html:not([data-paused]) .layer {
     --turn: calc(var(--depth) * var(--lit, 0));
-    transform: translate(calc(13px * var(--turn)), calc(10px * var(--turn)))
+    transform: translate(calc(13px * var(--turn)), calc(7px * var(--turn)))
       rotate(calc(4deg * var(--turn))) skewX(calc(8deg * var(--turn)))
       scaleY(calc(1 - 0.09 * var(--lit, 0)));
     transition: transform 640ms var(--ease);
+    animation: float 4.8s ease-in-out var(--phase) infinite;
   }
   html:not([data-paused]) .trace {
-    stroke-dashoffset: calc(var(--edge) - 100px * var(--lit, 0));
-    transition: stroke-dashoffset 1.3s cubic-bezier(0.3, 0.12, 0.18, 1);
+    animation: circuit 6s linear var(--phase) infinite;
   }
-  html:not([data-paused]) .deck:nth-child(2) :is(.layer, .trace) {
-    transition-delay: 60ms;
+  html:not([data-paused]) .spark {
+    animation: orbit 6s linear var(--phase) infinite;
   }
-  html:not([data-paused]) .deck:last-child :is(.layer, .trace) {
-    transition-delay: 120ms;
-  }
+  html:not([data-paused]) .deck:nth-child(2) .layer { transition-delay: 60ms; }
+  html:not([data-paused]) .deck:last-child .layer { transition-delay: 120ms; }
 }
-
+@keyframes resonate {
+  0%, 100% { transform: scaleY(.8) skewX(-4deg); }
+  50% { transform: scaleY(1.08) skewX(4deg); }
+}
+@keyframes relay {
+  0% { offset-distance: 0%; opacity: 0; }
+  10%, 90% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes float {
+  0%, 100% { translate: 0 -7px; }
+  50% { translate: 0 7px; }
+}
+@keyframes circuit {
+  from { stroke-dashoffset: 7px; }
+  to { stroke-dashoffset: -93px; }
+}
+@keyframes orbit {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
 @keyframes transmit {
   from {
     transform: translateX(0) scale(1);
@@ -101,11 +121,11 @@
 @keyframes transmit-light {
   from { transform: translateX(0); opacity: 0 }
   14%, 78% { opacity: 1 }
-  to { transform: translateX(263px); opacity: 0 }
+  to { transform: translateX(305px); opacity: 0 }
 }
 
 /* Use the unclipped card as the timeline subject. The clipped SVG wrapper
-   would otherwise treat its own bounds as the scrollport. No idle loops. */
+   would otherwise treat its own bounds as the scrollport. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     html:not([data-paused]) [data-service]:has(.slices) {
