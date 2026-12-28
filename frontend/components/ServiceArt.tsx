@@ -179,7 +179,7 @@ export function CampaignArt() {
       </defs>
       <g transform="translate(270 170)" fill="none" stroke={`url(#${id}arc)`}>
         {[-38, -12, 14, 39].map((rotation, i) => (
-          <g key={rotation} transform={`rotate(${rotation})`}>
+          <g key={rotation} className="campaign-orbit" transform={`rotate(${rotation})`}>
             {[-12, -6, 0, 6, 12].map((offset) => (
               <ellipse
                 key={offset}
@@ -190,13 +190,28 @@ export function CampaignArt() {
                 strokeDasharray={Math.abs(offset) === 12 ? '1 4' : undefined}
               />
             ))}
-            <g fill={`url(#${id})`} stroke="none">
-              <circle cx={i % 2 ? 181 : -181} cy="36" r="25" />
-              <circle cx={i % 2 ? -218 : 218} cy="-17" r="17" />
+            {/* Mirror alternate orbits so signals pass each other at the crossings. */}
+            <g transform={i % 2 ? 'scale(-1 1)' : undefined} fill={`url(#${id})`} stroke="none">
+              <ellipse
+                className="campaign-trail"
+                rx="227" ry="60" pathLength="100"
+                fill="none" stroke="#ffbd68" strokeWidth="2.2" strokeLinecap="round"
+                strokeDasharray=".2 1 .5 .8 1 .6 3.9 92"
+              />
+              <g className="campaign-signal" transform="translate(-181 36)">
+                <circle r="25" />
+              </g>
+              <g transform="rotate(180)">
+                <g className="campaign-signal" transform="translate(-218 17)">
+                  <circle r="17" />
+                </g>
+              </g>
             </g>
           </g>
         ))}
         <circle r="60" fill={`url(#${id})`} stroke="none" className="campaign-pulse" />
+        <circle r="40" className="campaign-echo" stroke="#ffbc66" />
+        <circle r="40" className="campaign-echo" stroke="#ffddac" />
       </g>
     </svg>
   )

@@ -129,6 +129,43 @@ function serviceFrame(art: Locator) {
   ))
 }
 
+test('Campaigns signals orbit without hover and rest during scroll, offscreen and with reduced motion', async ({ page }) => {
+  await page.goto('/campaigns')
+  const art = page.locator('.campaign-art')
+  const signal = art.locator('.campaign-signal').first()
+  const position = () => signal.evaluate(el => {
+    const { e, f } = (el as SVGGraphicsElement).getCTM()!
+    return { x: e, y: f }
+  })
+  await expect(art).toBeInViewport()
+  await expect.poll(() => serviceFrame(art)).not.toEqual([])
+  const start = await position()
+  await expect.poll(async () => {
+    const next = await position()
+    return Math.hypot(next.x - start.x, next.y - start.y)
+  }).toBeGreaterThan(5)
+
+  await page.locator('footer').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
+  await expect(art).not.toBeInViewport()
+  await expect.poll(() => serviceFrame(art)).toEqual([])
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await expect.poll(() => serviceFrame(art)).not.toEqual([])
+
+  // Sample inside the scroll event so slow test runners don't miss the short pause.
+  const paused = await art.evaluate(el => new Promise<boolean>(resolve => {
+    window.addEventListener('scroll', () => {
+      const loops = el.getAnimations({ subtree: true }).filter(a => a.effect?.getTiming().iterations === Infinity)
+      resolve(loops.length > 0 && loops.every(a => a.playState === 'paused'))
+    }, { once: true })
+    window.scrollBy({ top: 40, behavior: 'instant' })
+  }))
+  expect(paused).toBe(true)
+  await expect.poll(() => serviceFrame(art)).not.toEqual([])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => serviceFrame(art)).toEqual([])
+  await expect(art).toBeVisible()
+})
+
 test('Services allows repeated native wheel input and reversal over artwork and navigation', async ({ page }) => {
   await page.goto('/services')
   const art = page.locator('#service-1 .service-art')

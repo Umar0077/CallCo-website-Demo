@@ -82,7 +82,7 @@ export function Motion() {
         return
       }
       document
-        .querySelectorAll('footer, .hero, .closer, .service-intro, .service-visual, .career-stage, [data-cover]')
+        .querySelectorAll('footer, .hero, .closer, .service-intro, .service-visual, .campaign-art, .career-stage, [data-cover]')
         .forEach((section) => backgrounds.observe(section))
       stopReveals ??= revealSections()
       if (desktop.matches) {

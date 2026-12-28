@@ -362,18 +362,67 @@
   grid-column: span 5;
   width: 100%;
 }
-.campaign-pulse {
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: campaign-pulse 2.4s ease-in-out 2 alternate;
+.campaign-trail,
+.campaign-echo {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .campaign-pulse {
+    animation: campaign-pulse 2.8s ease-in-out infinite;
+  }
+  html:not([data-paused]) .campaign-echo {
+    animation: campaign-echo 2.8s ease-out infinite;
+  }
+  html:not([data-paused]) .campaign-echo + .campaign-echo {
+    animation-delay: -1.4s;
+  }
+  /* Each pair of lights and its trail share one period and phase. */
+  @supports (offset-path: path('M0 0L1 1')) {
+    .campaign-orbit { --lap: 9s; --phase: -3.8s; }
+    .campaign-orbit:nth-child(2) { --lap: 7.6s; --phase: -3.6s; }
+    .campaign-orbit:nth-child(3) { --lap: 10.4s; --phase: -4s; }
+    .campaign-orbit:nth-child(4) { --lap: 8.4s; --phase: -3.8s; }
+    html:not([data-paused]) .campaign-signal {
+      transform: none;
+      offset-anchor: 0 0;
+      offset-rotate: 0deg;
+      offset-path: path('M227 0A227 60 0 1 1 -227 0A227 60 0 1 1 227 0Z');
+      animation: campaign-lap var(--lap) linear var(--phase) infinite;
+    }
+    html:not([data-paused]) .campaign-trail {
+      opacity: .95;
+      animation: campaign-trail var(--lap) linear var(--phase) infinite;
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .campaign-orbit {
+    transition: rotate .85s var(--ease);
+  }
+  html:not([data-paused]) .campaign-art:hover .campaign-orbit {
+    rotate: 5deg;
+  }
+  html:not([data-paused]) .campaign-art:hover .campaign-orbit:nth-child(even) {
+    rotate: -5deg;
+  }
+}
+@keyframes campaign-lap {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+/* The last dash ends at the light, eight units into a 100-unit path. */
+@keyframes campaign-trail {
+  from { stroke-dashoffset: 8; }
+  to { stroke-dashoffset: -92; }
 }
 @keyframes campaign-pulse {
-  from {
-    transform: scale(0.82);
-  }
-  to {
-    transform: scale(1.15);
-  }
+  0%, 100% { transform: scale(1.12); }
+  50% { transform: scale(.8); }
+}
+@keyframes campaign-echo {
+  from { transform: scale(.4); opacity: 0; }
+  18% { opacity: .64; }
+  to { transform: scale(2.2); opacity: 0; }
 }
 .campaign-directory {
   padding-block: 24px var(--space);
